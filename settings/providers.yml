@@ -96,7 +96,7 @@ providers:
       - https://ai.google.dev/gemini-api/docs/billing
       - https://ai.google.dev/gemini-api/docs/rate-limits
     confirmed: "An OpenAI-compatible endpoint at this base URL. New accounts start on a free tier with limits per model and per project. Linking a billing account moves the project to a paid tier, where prompts are not used to improve Google products."
-    notes: "On the free tier the data is used to improve products. A project with billing linked is charged, so the owner confirms the project has none."
+    notes: "On the free tier the data is used to improve products. A project with billing linked is charged, so the owner confirms the project has none. This API key path (or Vertex AI) is the only supported way to call Gemini from third-party executors such as OpenCode or orchestrate.py delegate api."
   cloudflare:
     name: Cloudflare Workers AI
     status: adapter
@@ -173,10 +173,11 @@ providers:
     confirmed: "Cloud models are billed per token. The 0 dollar tier is pay as you go, and included monthly usage comes only with a paid plan."
     notes: "A cloud tag in the local Ollama runs on Ollama's servers. It is listed as remote and never tested, because nothing here can tell a starter model from a billed one."
   antigravity-cli:
-    name: Antigravity CLI
+    name: Antigravity App and CLI
     status: no-adapter
-    cost: unknown
+    cost: subscription
     sources:
       - https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/
-    confirmed: "Replaced Gemini CLI for free individual use on 2026-06-18."
-    notes: "A command line tool, not an API. Its free quota and its use without a person were not confirmed."
+      - https://antigravity.google/docs/plugins.md
+    confirmed: "Replaced Gemini CLI for free individual use on 2026-06-18. Native client surface (Antigravity Desktop App and agy CLI) integrated through its own native plugin (`python scripts/standard.py antigravity-plugin`)."
+    notes: "Native client only, never a headless OAuth executor for third-party agents (Claude Code or orchestrate.py). Programmatic Gemini calls from OpenCode or delegate api must use the gemini provider above with GEMINI_API_KEY or Vertex AI."

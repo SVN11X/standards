@@ -11,8 +11,8 @@ Check the dimensions that apply to the repository's profile. Record evidence for
 
 ## 2. Documentation
 
-- `README.md` says what the project is, for whom, how to use it, its status, its layout and its license.
-- `docs/goals.md`, `docs/glossary.md` and the decision records exist and are filled.
+- `README.md` says what the project is, for whom, how to use it, its layout and its license, with no leftover `TODO(owner)` markers.
+- `docs/goals.md`, `docs/glossary.md` and the decision records exist and are filled (skip for `lab` tier).
 - `docs/how-it-works.md` exists, is confirmed by the owner, matches the code and names only paths that exist.
 - Repository documentation is in English. Content for end users stays in their language.
 
@@ -60,9 +60,18 @@ When the code is substantial, run the maintainability pass of code-review's deep
 
 ## 10. Presentation and GitHub settings
 
-What a visitor sees first: the About panel (description, website, topics), a README that opens with what the project does and a link to the live site or demo, and screenshots that are real.
+What a visitor sees in the first 30 seconds: the About panel (description, website, at least 3 relevant topics), a README that opens with what the project solves, real output or screenshots, and a working quick start.
 
-- Run `python <standard>/scripts/standard.py github .` to see the difference between the repository and the standard: About panel, features, merge settings, security features, labels.
+- Run `python <standard>/scripts/standard.py github .` to see the difference between the repository and the standard: About panel, discoverability, features, merge settings, security features and labels (`good first issue` and `help wanted` included).
 - Sections with nothing in them are turned off: wiki and projects unless they are used, and Packages or Deployments on the home page unless the repository publishes them.
 - Releases come from version tags, with notes taken from `CHANGELOG.md` by the release workflow.
 - The owner applies the settings with `--apply`, because it needs their GitHub login.
+
+## 11. Open-source readiness and catalog hygiene
+
+Evaluate whether the repository deserves to be public and how easy it is for an outside developer to contribute.
+
+- Tier fit: check `tier` in `.standard.yml` (`flagship`, `standard` or `lab`). If the repository is an experiment, coursework or unfinished prototype, recommend setting `tier: lab` and making it private or archived so it does not dilute the public profile.
+- Contributor onboarding (required for `flagship`): `CONTRIBUTING.md`, bug report and feature request issue forms, and a pull request template that links back to an issue.
+- Active entry points (recommended for `flagship`): keep 2 to 5 scoped, real issues open with the `good first issue` label and clear acceptance criteria.
+- Release visibility: public projects with working functionality should have at least one tagged release and a non-empty `CHANGELOG.md`.

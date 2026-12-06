@@ -4,6 +4,20 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-11-22
+
+### Added
+
+- Native Antigravity plugin generator `standard.py antigravity-plugin <out_dir>` producing a strict `plugin.json`, root `hooks.json`, the packaged skills plus the Antigravity-only `/assigned-tasks` skill, and 9 translated subagent cards mapped to Antigravity tiers (`haiku` -> `flash`, `sonnet` -> `pro`, `opus` -> `inherit`) and exact Antigravity tool names.
+- Antigravity lifecycle hook adapter `hooks/antigravity_hook.py` translating camelCase payloads (`SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `Stop`) onto shared `guard`, `secret_scan`, `session_probe`, `route_prompt`, `shift_notice`, `autopilot`, and `style` rules with `antigravity-` session prefixes and per-session prompt deduplication.
+- Router client `antigravity` in `scripts/router.py`, `hooks/route_prompt.py`, `settings/recipes.yml`, and `schemas/route-decision.schema.json`, keeping `owner="session"` so Antigravity uses native subagents, `/swarm`, and browser tools without invoking `claude -p`.
+- Google AI Pro model catalog for Antigravity (`23` models under `executor: antigravity`, `cost: subscription`, `scope: antigravity-native`) in `settings/models.yml`, alongside `settings/providers.yml`, `settings/orchestration.yml`, and `verify.py` ToS checks keeping `agy` out of third-party OAuth delegation.
+- Shared Claude Code to Antigravity task queue `scripts/handoff.py` (`~/.standards/handoff.sqlite`), automatic `Stop`-hook continuation while open tasks remain (bounded by `MAX_HANDOFF_STALLS = 2`), owner-only CLI launchers `scripts/agy-assigned.ps1` and `scripts/agy-assigned.sh`, installer scripts `scripts/install-antigravity.ps1` and `scripts/install-antigravity.sh`, and [Antigravity guide](docs/014-antigravity.md).
+
+### Changed
+
+- `scripts/release.ps1` and `scripts/release.sh` refresh the owner's local Antigravity plugin through `install-antigravity` whenever `agy` is installed on `PATH`, falling back cleanly on Windows when the Desktop App holds a file lock on the plugin directory.
+
 ## [1.25.0] - 2026-11-21
 
 ### Added

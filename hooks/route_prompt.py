@@ -9,6 +9,7 @@ on any error it prints nothing. It routes the owner's words, without the reminde
 adds around the prompt. It starts one thing, a supervisor pass in the background when the owner says
 continúa, sigue or retoma, and that pass only resumes plans already started.
 """
+import contextlib
 import json
 import os
 import re
@@ -19,9 +20,10 @@ from pathlib import Path
 def router_dir() -> Path | None:
     """The scripts folder that holds router.py: the standards checkout, or the copy the plugin ships."""
     candidates = [Path(__file__).resolve().parents[1] / "scripts"]
-    root = os.environ.get("CLAUDE_PLUGIN_ROOT")
-    if root:
-        candidates.append(Path(root) / "skills" / "repo-setup" / "standard" / "scripts")
+    for env_key in ("CLAUDE_PLUGIN_ROOT", "PLUGIN_ROOT"):
+        root = os.environ.get(env_key)
+        if root:
+            candidates.append(Path(root) / "skills" / "repo-setup" / "standard" / "scripts")
     return next((path for path in candidates if (path / "router.py").is_file()), None)
 
 
@@ -41,7 +43,7 @@ def own_words(prompt: str) -> str:
     return text.strip()
 
 
-def context(data: dict) -> str | None:
+def context(data: dict, client: str = "claude") -> str | None:
     prompt = str(data.get("prompt") or "")
     scripts = router_dir()
     if not prompt.strip() or scripts is None:
@@ -53,11 +55,11 @@ def context(data: dict) -> str | None:
     # A question needs no context, and a folder outside any repository has nothing to route.
     if router.classify(prompt)[0] == "query" or repo_fingerprint.git(cwd, "rev-parse", "--show-toplevel") is None:
         return None
-    decision = router.decide(prompt, cwd, "claude", session=data.get("session_id"), permission_mode=data.get("permission_mode"))
+    decision = router.decide(prompt, cwd, client, session=data.get("session_id"), permission_mode=data.get("permission_mode"))
     limit = int(router.owner_limits(Path(decision["repository"]["root"])).get("max_context_chars", 1800))
     text = router.render(decision, limit) or ""
     if decision["intent"] == "message":
-        name = peer_name(data)
+        name = peer_name(data, client=client)
         if name is not None:
             text += f" Your name on the peerbox: {name}."
         try:
@@ -83,29 +85,32 @@ def folder_slug(data: dict) -> str:
     return re.sub(r"[^a-z0-9-]+", "-", Path(data.get("cwd") or os.getcwd()).name.lower()).strip("-")[:30] or "repo"
 
 
-def peer_name(data: dict) -> str | None:
+def peer_name(data: dict, client: str = "claude") -> str | None:
     """The peerbox name of this session, or None when the client gave no session id."""
     session = str(data.get("session_id") or "")
     if not session:
         return None
-    return f"claude-{folder_slug(data)}-{re.sub(r'[^a-z0-9]', '', session.lower())[:6]}"
+    prefix = re.sub(r"[^a-z0-9-]+", "-", client.lower()).strip("-") or "claude"
+    max_slug = max(4, 48 - len(prefix) - 8)
+    slug = folder_slug(data)[:max_slug].rstrip("-") or "repo"
+    return f"{prefix}-{slug}-{re.sub(r'[^a-z0-9]', '', session.lower())[:6]}"
 
 
-def inbox(data: dict) -> str | None:
+def inbox(data: dict, client: str = "claude") -> str | None:
     """Register this session on the peerbox and hand it the messages waiting for it. Never blocks a request."""
     scripts = router_dir()
     if scripts is None or os.environ.get("STANDARDS_NO_PEERBOX"):
         return None
-    name = peer_name(data)
+    name = peer_name(data, client=client)
     if name is None:
         return None
     folder = folder_slug(data)
     sys.path.insert(0, str(scripts))
     import peerbox
-    db = peerbox.connect()
-    peerbox.register(db, name, "claude", str(data.get("session_id") or ""))
-    peerbox.group(db, folder if len(folder) > 1 else "repo", [name])
-    text = peerbox.render(peerbox.pull(db, name))
+    with contextlib.closing(peerbox.connect()) as db:
+        peerbox.register(db, name, client, str(data.get("session_id") or ""))
+        peerbox.group(db, folder if len(folder) > 1 else "repo", [name])
+        text = peerbox.render(peerbox.pull(db, name))
     return (text + f" Your name on the peerbox: {name}.") if text else None
 
 

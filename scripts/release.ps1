@@ -75,6 +75,13 @@ try {
         if ($LASTEXITCODE -eq 0) { claude plugin update "standards@$market" }
         if ($LASTEXITCODE -ne 0) { Write-Warning "The standards plugin was not updated. Run: claude plugin update standards@$market" }
     }
+    if (Get-Command agy -ErrorAction SilentlyContinue) {
+        try {
+            & (Join-Path $PSScriptRoot "install-antigravity.ps1")
+        } catch {
+            Write-Warning "The Antigravity plugin was not updated ($($_.Exception.Message)). Run: .\scripts\install-antigravity.ps1"
+        }
+    }
     Write-Host "released $tag ($major now points to $head)"
 } finally {
     Pop-Location

@@ -114,6 +114,8 @@ def check_settings(repo: Path) -> list[dict]:
         unknown = set(candidates) - {"tools", "ollama", "opencode", "api", "claude", "colibri"}
         if unknown:
             problems.append(f"task {task}: unknown executors {sorted(unknown)}")
+    if "antigravity" in (conf.get("executors") or {}):
+        problems.append("antigravity must not be configured as a delegated executor in orchestration.yml")
     classes = conf.get("privacy", {}).get("classes", {})
     if set(classes) != set(conf.get("privacy", {}).get("order", [])):
         problems.append("privacy order and classes differ")
@@ -155,8 +157,10 @@ def check_settings(repo: Path) -> list[dict]:
         if key in seen:
             wrong.append(f"{name}: listed twice")
         seen.add(key)
-        if entry.get("executor") not in {"ollama", "opencode"} or not entry.get("id"):
+        if entry.get("executor") not in {"ollama", "opencode", "antigravity"} or not entry.get("id"):
             wrong.append(f"{name}: executor or id")
+        if entry.get("executor") == "antigravity" and (entry.get("cost") != "subscription" or entry.get("scope") != "antigravity-native"):
+            wrong.append(f"{name}: antigravity models must declare cost subscription and scope antigravity-native")
         if entry.get("cost") not in costs:
             wrong.append(f"{name}: cost")
         if entry.get("evidence") not in {"declared", "candidate"}:

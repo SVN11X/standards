@@ -10,7 +10,7 @@ and how the result is verified. It never edits a file and never starts a tool.
 A work order opens one task. A follow-up updates that task instead of opening another. The task has a key
 and a state in ~/.standards/router/tasks, so a new session finds the work an old one left.
 
-Usage: python scripts/router.py route "REQUEST" [--cwd DIR] [--client claude|opencode|coordinator] [--json]
+Usage: python scripts/router.py route "REQUEST" [--cwd DIR] [--client claude|opencode|coordinator|antigravity] [--json]
        python scripts/router.py tasks [--cwd DIR]
        python scripts/router.py done KEY
        python scripts/router.py check
@@ -34,7 +34,7 @@ sys.path.insert(0, str(HERE))
 import repo_fingerprint  # noqa: E402
 
 SCHEMA = "standards/route-decision/v1"
-CLIENTS = ("claude", "opencode", "coordinator")
+CLIENTS = ("claude", "opencode", "coordinator", "antigravity")
 INTENTS = ("work", "query", "review", "setup", "publish", "control", "message", "other")
 DEFAULTS = {"owner": "session", "task_ttl_h": 12, "max_context_chars": 2400}
 # Words that open a question. A request that starts with one asks for an answer, whatever verb follows.
@@ -230,10 +230,10 @@ def owner_limits(root: Path) -> dict:
 
 
 def mcp_servers(root: Path, folder: str) -> set[str]:
-    """Names of the MCP servers the project already configures, for either client."""
+    """Names of the MCP servers the project already configures, for any supported client."""
     names: set[str] = set()
     for base in {root, root / folder}:
-        for name, key in ((".mcp.json", "mcpServers"), ("opencode.json", "mcp")):
+        for name, key in ((".mcp.json", "mcpServers"), ("opencode.json", "mcp"), (".agents/mcp_config.json", "mcpServers")):
             try:
                 data = json.loads((base / name).read_text(encoding="utf-8"))
                 names |= set((data.get(key) or {}).keys())
@@ -243,10 +243,11 @@ def mcp_servers(root: Path, folder: str) -> set[str]:
 
 
 def skill_present(name: str) -> bool:
-    plugin = os.environ.get("CLAUDE_PLUGIN_ROOT")
     places = [ROOT / "skills" / name, HERE.parents[2] / name if len(HERE.parents) > 2 else ROOT]
-    if plugin:
-        places.append(Path(plugin) / "skills" / name)
+    for env_key in ("CLAUDE_PLUGIN_ROOT", "PLUGIN_ROOT"):
+        plugin = os.environ.get(env_key)
+        if plugin:
+            places.append(Path(plugin) / "skills" / name)
     return any((place / "SKILL.md").is_file() for place in places)
 
 
@@ -303,7 +304,7 @@ def choose_provider(name: str, capability: dict, client: str, signals: set[str],
     if first:
         spec = next(p for p in capability["providers"] if p["id"] == first["provider"])
         detect = spec.get("detect") if isinstance(spec.get("detect"), dict) else {}
-        need = (f"Add it with: python scripts/orchestrate.py mcp config {detect['mcp']} --client {client if client != 'coordinator' else 'claude'}"
+        need = (f"Add it with: python scripts/orchestrate.py mcp config {detect['mcp']} --client {client if client in ('claude', 'opencode') else 'claude'}"
                 if "mcp" in detect else f"{detect['which'][0]} is not installed" if "which" in detect
                 else f"The folder shows no {detect['signal']}" if "signal" in detect
                 else f"It needs a {detect['platform']} machine and this one is not" if "platform" in detect
@@ -687,6 +688,13 @@ def render(decision: dict, limit: int = DEFAULTS["max_context_chars"]) -> str:
         lines.append("Agents: independent parts to item-worker agents at once, each with isolation worktree, up to 3. "
                      "Lookups to repo-scout. Parts that `orchestrate.py route --all --repo .` gives to OpenCode or Ollama "
                      "to delegate-runner. A failed check to ci-fixer."
+                     + "".join(f" {line}" for line in fitting_agents(decision))
+                     + " Before assigning work to Antigravity, ask the owner whether to use Antigravity. "
+                     "If yes, queue tasks with handoff.py add (never run agy).")
+    elif decision["intent"] == "work" and decision["owner"] == "session" and decision["client"] == "antigravity":
+        lines.append("Agents: independent parts to item-worker subagents with workspace share, up to 3. "
+                     "Lookups to repo-scout. Parts that `orchestrate.py route --all --repo .` gives to OpenCode or Ollama "
+                     "to delegate-runner. A failed check to ci-fixer. Use /swarm when a literal model id is needed."
                      + "".join(f" {line}" for line in fitting_agents(decision)))
     pin = decision.get("pinned_executor")
     if pin:

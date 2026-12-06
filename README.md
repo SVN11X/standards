@@ -4,7 +4,7 @@ How SVN11X repositories are organized, documented and reviewed. One source of tr
 
 ## Read first
 
-`SETUP.md` sets up the standard with any AI tool. `docs/how-it-works.md` explains how this repository works inside. The `docs/` folder explains the standard in order: `000-philosophy.md`, `001-profiles.md`, `002-intent.md`, `003-autopilot-and-hooks.md`, `004-radar.md`, `005-verification-and-orchestration.md`, `006-model-analyzer.md`, `007-autonomous-execution.md`, `009-natural-language-autopilot.md`, `010-multiagent-autopilot.md`, `011-request-router.md` and `012-learning-visuals-writing.md`.
+`SETUP.md` sets up the standard with any AI tool. `docs/how-it-works.md` explains how this repository works inside. The `docs/` folder explains the standard in order: `000-philosophy.md`, `001-profiles.md`, `002-intent.md`, `003-autopilot-and-hooks.md`, `004-radar.md`, `005-verification-and-orchestration.md`, `006-model-analyzer.md`, `007-autonomous-execution.md`, `009-natural-language-autopilot.md`, `010-multiagent-autopilot.md`, `011-request-router.md`, `012-learning-visuals-writing.md`, `013-desktop-ux.md` and `014-antigravity.md`.
 
 ## How a repository uses it
 
@@ -127,7 +127,7 @@ python scripts/analyze.py report
 
 1. Edit the YAML files, templates or skills here.
 2. Add an entry to `CHANGELOG.md` and raise `version` in `base/base.yml`.
-3. Run `scripts/release.ps1` in Windows PowerShell or `scripts/release.sh` in bash. It runs the selftest, commits, tags the version, moves the major tag, pushes, and publishes the skills and the templates. Then it updates the standards plugin of your own Claude Code, so new sessions load the hooks just published.
+3. Run `scripts/release.ps1` in Windows PowerShell or `scripts/release.sh` in bash. It runs the selftest, commits, tags the version, moves the major tag, pushes, and publishes the skills and the templates. Then it updates the local standards plugin in Claude Code and, when `agy` is installed, in Antigravity.
 4. In each repository, run `agents` to refresh `AGENTS.md`. Until then the check only warns.
 
 A breaking change gets a new major tag (`v2`). Each repository moves to it when the owner decides.
@@ -143,7 +143,7 @@ A breaking change gets a new major tag (`v2`). Each repository moves to it when 
 - `hooks/`: Claude Code hooks published with the skills: guardrails, secret scan, executors at startup, rules after compaction, notifications and the autopilot.
 - `radar/`: evaluated tools with their status.
 - `docs/`: the standard explained in reading order.
-- `scripts/`: `standard.py` (init, agents, check, migrate, subprofile, templates, package-skills, skills-repo, selftest), `verify.py`, `adversarial.py`, `orchestrate.py`, `analyze.py`, `providers.py`, `bench_tasks.py`, `preserve.py`, `safe_patch.py`, `memory.py`, and `release`, `publish-templates`, `publish-skills`, `protect-repo`, `setup-opencode`, `verify-all` and `analyze-models`, each in `.sh` and `.ps1`.
+- `scripts/`: `standard.py` (init, agents, check, migrate, subprofile, templates, package-skills, skills-repo, antigravity-plugin, selftest), `verify.py`, `adversarial.py`, `orchestrate.py`, `analyze.py`, `providers.py`, `bench_tasks.py`, `preserve.py`, `safe_patch.py`, `memory.py`, `handoff.py`, and `release`, `publish-templates`, `publish-skills`, `install-antigravity`, `agy-assigned`, `protect-repo`, `setup-opencode`, `verify-all` and `analyze-models`, each in `.sh` and `.ps1`.
 - `schemas/`: JSON Schema of the verification report.
 - `tests/`: unit tests of the scripts with fake executors, run with `python -m unittest discover -s tests`, `tests/web/gallery.test.mjs`, which checks the pattern gallery in a browser, and `tests/web/control.test.mjs`, which checks the Autopilot view of Standards AI Control the same way.
 - `settings/`: repository and tool settings as code, such as the branch ruleset, the OpenCode setup, the routing, privacy and cost policy (`orchestration.yml`), the settings of models (`models.yml`), the remote providers (`providers.yml`) and the MCP catalog.

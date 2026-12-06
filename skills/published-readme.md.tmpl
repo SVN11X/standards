@@ -48,6 +48,22 @@ Code execution must be on in Settings, Capabilities.
 
 Then open `/plugin`, go to Marketplaces, select `svn11x` and choose Enable auto-update.
 
+## Install in Antigravity (App and CLI)
+
+From a clone of [SVN11X/standards](https://github.com/SVN11X/standards), build, validate and install the native Antigravity plugin (syncs between Antigravity Desktop App and `agy` CLI):
+
+```powershell
+.\scripts\install-antigravity.ps1
+```
+
+Or run the steps directly:
+
+```bash
+python scripts/standard.py antigravity-plugin ./dist-antigravity
+agy plugin validate --strict ./dist-antigravity
+agy plugin install ./dist-antigravity
+```
+
 ## Install in other agents
 
 With Node.js installed, this installs into Codex, Gemini CLI, GitHub Copilot, Cursor and others. Run it again to update.
