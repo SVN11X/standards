@@ -63,6 +63,12 @@ class Guardrails(unittest.TestCase):
         self.assertEqual(len(broken), 3)
         self.assertEqual(guardrails.check(self.repo, self.files, {})[0], [])
 
+    def test_media_budget_gate_blocks_unconfirmed_overlimit_and_local_only(self):
+        self.assertFalse(guardrails.check_media_budget(0.25, limit_usd=1.0, confirmed=False)["allowed"])
+        self.assertFalse(guardrails.check_media_budget(1.50, limit_usd=1.0, confirmed=True)["allowed"])
+        self.assertFalse(guardrails.check_media_budget(0.10, limit_usd=1.0, confirmed=True, cost_mode="local-only")["allowed"])
+        self.assertTrue(guardrails.check_media_budget(0.25, limit_usd=1.0, confirmed=True)["allowed"])
+
 
 if __name__ == "__main__":
     unittest.main()

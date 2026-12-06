@@ -86,7 +86,7 @@ class AutopilotViewTests(unittest.TestCase):
             finally:
                 orchestrate.home = original
         self.assertEqual([a["id"] for a in data["agents"]], ["u1"])
-        self.assertEqual(data["limits"]["pools"], {"remote_free": 2, "local": 1})
+        self.assertEqual(data["limits"]["pools"], {"remote_free": 2, "local": 1, "heavy_job": 1})
 
     def test_page_has_the_autopilot_view_with_folded_logs(self):
         text = control.PAGE.read_text(encoding="utf-8")

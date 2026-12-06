@@ -12,6 +12,7 @@ Run: python scripts/readiness.py <change> [--repo .] [--ci green|red|unknown]
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -77,13 +78,62 @@ def markdown(result: dict) -> str:
     return "\n".join(lines)
 
 
+OPTIONAL_TOOLS = (
+    ("ffmpeg", "video rendering and extract-keyframes", "skip video-check/extract-keyframes and warn in report"),
+    ("ffprobe", "video stream and duration probe", "skip duration probe and emit missing_dependency JSON"),
+    ("rembg", "deterministic background removal", "keep original sprite or manual PNG cutout"),
+    ("realesrgan-ncnn-vulkan", "image upscaling (heavy_job serialized)", "keep native resolution without AI upscaling"),
+    ("blender", "Blender 3D scenes and multi-angle viewport renders", "degrade to Three.js web scene or static SVG diagram"),
+    ("manimgx", "GPU-accelerated technical explainer renders", "degrade to Manim CPU or HTML/SVG interactive widget"),
+    ("node", "Node.js runtime for Playwright, Remotion and measure_page.mjs", "run Python static audit_site.py only"),
+    ("npx", "package runner for Remotion and Playwright CLIs", "skip JS CLI steps cleanly"),
+    ("playwright", "standard local and CI browser testing", "fall back to unit tests and static HTML checks"),
+    ("axe", "WCAG accessibility audits via @axe-core/playwright", "emit missing_dependency and rely on static contrast/HTML checks"),
+    ("storybook", "component story builds when .storybook/ is present", "verify components directly in app routes"),
+    ("penpot-mcp", "on-demand Penpot prototype and token sync", "read tokens solely from DESIGN.md"),
+    ("comfyui", "on-demand local ComfyUI image workflow", "use scripts/media.py open-licensed search/attach"),
+    ("cloakbrowser", "public external anti-bot fallback only (never localhost)", "report WAF block and ask the owner"),
+    ("cargo", "Rust toolchain for perf-hotpath-rust builds", "keep pure-language baseline without compiling Rust"),
+    ("rustc", "Rust compiler for perf-hotpath-rust ports", "keep pure-language baseline without compiling Rust"),
+    ("fast-anything", "replay-verified hotspot porting to Rust", "profile manually and keep pure-language implementation"),
+    ("gemini-api", "budget-gated external media generation CLI", "skip paid generation and use open-licensed or local assets"),
+)
+
+
+def tools_readiness(which=shutil.which, env=None) -> dict:
+    """Inspect optional media, 3D, accessibility and Rust hotpath binaries with deterministic fallbacks."""
+    rows = []
+    available = 0
+    for name, purpose, fallback in OPTIONAL_TOOLS:
+        found = which(name)
+        present = bool(found)
+        if present:
+            available += 1
+        rows.append({"tool": name, "available": present, "path": found, "purpose": purpose, "degradation": fallback})
+    return {"schema": "standards/tools-readiness/v1", "total": len(rows), "available": available,
+            "missing": len(rows) - available, "tools": rows}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("change")
+    parser.add_argument("change", nargs="?")
     parser.add_argument("--repo", type=Path, default=Path("."))
     parser.add_argument("--ci", choices=["green", "red", "unknown"], default="unknown")
+    parser.add_argument("--tools", action="store_true", help="check readiness of optional media, 3D, axe and Rust tools")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    if args.tools:
+        report = tools_readiness()
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print(f"Optional tools ready: {report['available']} / {report['total']}")
+            for row in report["tools"]:
+                state = "OK" if row["available"] else "MISSING"
+                print(f"- {row['tool']}: {state} ({row['degradation']})")
+        return 0
+    if not args.change:
+        parser.error("change is required unless --tools is passed")
     result = assess(args.repo.resolve(), args.change, args.ci)
     print(json.dumps(result, ensure_ascii=False, indent=1) if args.json else markdown(result))
     return {"READY": 0, "NEEDS_DECISION": 3, "BLOCKED": 4}[result["verdict"]]

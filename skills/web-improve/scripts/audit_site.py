@@ -3,6 +3,8 @@
 import argparse
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 SKIP = {".git", "node_modules", ".next", ".astro", ".venv", "venv", "dist", "build", ".cache", "coverage",
@@ -129,10 +131,38 @@ def analyze(folder: Path) -> dict:
     return result
 
 
+def run_axe_audit(target: str, run=subprocess.run, which=shutil.which) -> dict:
+    """Run @axe-core/playwright WCAG check via measure_page.mjs --axe, degrading cleanly if absent."""
+    if not which("node"):
+        return {"ok": True, "status": "missing_dependency", "tool": "node", "critical": 0, "serious": 0, "violations": []}
+    script = Path(__file__).resolve().with_name("measure_page.mjs")
+    done = run(["node", str(script), target, "--axe"], capture_output=True, text=True, timeout=120)
+    try:
+        payload = json.loads(done.stdout or "{}")
+    except ValueError:
+        payload = {}
+    axe = payload.get("axe") or {}
+    if done.returncode == 3 or axe.get("status") == "missing_dependency":
+        return {"ok": True, "status": "missing_dependency", "tool": axe.get("tool", "playwright/@axe-core/playwright"),
+                "critical": 0, "serious": 0, "violations": []}
+    if not axe:
+        return {"ok": False, "status": "error", "error": (done.stderr or "axe audit failed")[:300],
+                "critical": 0, "serious": 0, "violations": []}
+    crit = int(axe.get("critical") or 0)
+    ser = int(axe.get("serious") or 0)
+    return {"ok": crit == 0 and ser == 0, "status": "ok", "critical": crit, "serious": ser,
+            "violations": axe.get("violations") or []}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", nargs="?", default=".", help="Root of the web project (read only)")
+    parser.add_argument("--axe-url", help="Optional URL or HTML file to check with measure_page.mjs --axe")
     args = parser.parse_args()
+    if args.axe_url:
+        res = run_axe_audit(args.axe_url)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        raise SystemExit(0 if res["ok"] else 1)
     root = Path(args.folder)
     if not root.is_dir():
         parser.error("The folder does not exist.")

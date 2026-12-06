@@ -7,7 +7,8 @@ A model that looks at a screenshot and gives an opinion is not a reliable judge 
 A program opens the page on a phone and a desktop size and measures what is there.
 
 - `python scripts/audit_site.py <site-folder>` reads the files: font families, distinct colors, durations outside the tokens of `DESIGN.md`, images without size or alt text, heading order, a missing `lang`, and scripts that animate without reading the reduced motion setting.
-- `node scripts/measure_page.mjs <url-or-file>` opens the page in a real browser at 360 and 1280 px and reports horizontal scroll, touch targets under 24 px, text contrast under the WCAG ratio, lines over 80 characters, clipped text and the number of font families in use. It needs Playwright in the project.
+- `node scripts/measure_page.mjs <url-or-file>` opens the page in a real browser at 360 and 1280 px and reports horizontal scroll, touch targets under 24 px, text contrast under the WCAG ratio, lines over 80 characters, clipped text and the number of font families in use. Pass `--axe` to run `@axe-core/playwright` WCAG audits (gate on 0 `critical` and 0 `serious` violations). It needs Playwright in the project.
+- When `penpot` or `.penpot` tokens are targeted in the request, enable `penpot-mcp` on demand (never globally) to compare component tokens against `DESIGN.md`.
 - The antislop skills cover wording and layout habits.
 
 A finding from this layer carries its measurement: the element, the value and the limit.

@@ -7,9 +7,10 @@ Use it to create a repository or to adopt the standard in an existing one. Copy 
 Interview me to set up this repository under SVN11X/standards. Ask one short round of questions at a time, and offer choices with a default.
 
 1. Profile: web, software, data-ai, hardware, docs or infra. Are there parts (subfolders that follow another profile)?
-2. The setup questions in the attached profile.yml under options.
-3. The language of user-facing content.
-4. Goals: vision, users, objectives, non-goals, success criteria, priorities and constraints.
+2. Tier: `lab`, `standard` (default) or `flagship`.
+3. The setup questions in the attached profile.yml under options.
+4. The language of user-facing content.
+5. Goals: vision, users, objectives, non-goals, success criteria, priorities and constraints.
 
 Rules for you:
 

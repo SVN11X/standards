@@ -23,6 +23,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import orchestrate  # noqa: E402
 
 SEVERITIES = ("high", "medium", "low")
+DOC_SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
+REQ_ID_RE = re.compile(r"\b(?:FR|NFR|REQ|US)-\d+\b")
+DOC_CLARITY_RE = re.compile(r"\b(?:NEEDS CLARIFICATION|TODO|TBD|FIXME)\b", re.IGNORECASE)
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 HUNK_FULL = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$")
 # With num_ctx 4096 and a reply of 1500 tokens, 6000 characters of diff plus the instructions fit for code.
@@ -248,13 +251,90 @@ def review(diff: str, author: str, reviewer_model: str, reviewer, fixer=None, pa
     return result
 
 
+def analyze_docs(repo: Path, spec_dir: Path, plan_path: Path | None = None) -> dict:
+    """Doc-vs-doc consistency audit across constitution.md, spec.md, plan.md and tasks.md."""
+    base = spec_dir if spec_dir.is_absolute() else (Path(repo) / spec_dir)
+    spec_file = base / "spec.md"
+    plan_file = Path(plan_path) if plan_path else (base / "plan.md")
+    tasks_file = base / "tasks.md"
+    const_file = base / "constitution.md" if (base / "constitution.md").is_file() else (Path(repo) / ".specify" / "memory" / "constitution.md")
+    findings: list[dict] = []
+
+    def add(severity: str, file_label: str, message: str) -> None:
+        findings.append({"severity": severity, "file": file_label, "message": message})
+
+    if not spec_file.is_file():
+        add("CRITICAL", "spec.md", "missing spec.md in spec directory")
+        return {"verdict": "blocked", "blocked": True, "findings": findings,
+                "counts": {s: sum(1 for f in findings if f["severity"] == s) for s in DOC_SEVERITIES}}
+
+    spec_text = spec_file.read_text(encoding="utf-8", errors="ignore")
+    plan_text = plan_file.read_text(encoding="utf-8", errors="ignore") if plan_file.is_file() else ""
+    tasks_text = tasks_file.read_text(encoding="utf-8", errors="ignore") if tasks_file.is_file() else ""
+    const_text = const_file.read_text(encoding="utf-8", errors="ignore") if const_file.is_file() else ""
+
+    for name, body in (("spec.md", spec_text), ("plan.md", plan_text), ("tasks.md", tasks_text)):
+        if not body:
+            continue
+        hit = DOC_CLARITY_RE.search(body)
+        if hit:
+            add("HIGH", name, f"contains unresolved clarification marker ({hit.group(0)})")
+
+    if not re.search(r"^##\s+(?:Requirements|Acceptance|User Stories|Scope)\b", spec_text, re.IGNORECASE | re.MULTILINE) and not REQ_ID_RE.search(spec_text):
+        add("HIGH", "spec.md", "missing requirements or acceptance section")
+
+    spec_reqs = set(REQ_ID_RE.findall(spec_text))
+    for name, body in (("plan.md", plan_text), ("tasks.md", tasks_text)):
+        if not body:
+            continue
+        unknown = sorted(set(REQ_ID_RE.findall(body)) - spec_reqs)
+        if spec_reqs and unknown:
+            add("HIGH", name, f"references unknown requirement IDs not in spec.md: {', '.join(unknown)}")
+
+    if spec_reqs and tasks_text:
+        task_reqs = set(REQ_ID_RE.findall(tasks_text))
+        uncovered = sorted(spec_reqs - task_reqs)
+        if uncovered:
+            add("HIGH", "tasks.md", f"spec requirements missing from tasks.md: {', '.join(uncovered)}")
+
+    if const_text and plan_text:
+        for m in re.finditer(r"^\s*[-*]?\s*(?:MUST NOT|NEVER|FORBIDDEN:)\s+([^\n.;]+)", const_text, re.IGNORECASE | re.MULTILINE):
+            phrase = m.group(1).strip().lower()
+            tokens = [t for t in re.findall(r"[a-z0-9_-]{3,}", phrase) if t not in {"use", "add", "run", "any"}]
+            if tokens and all(tok in plan_text.lower() for tok in tokens[:3]):
+                add("CRITICAL", "plan.md", f"contradicts constitution rule: {phrase[:80]}")
+
+    for pair_neg, pair_pos in ((r"\boffline[- ]only\b|\bno external network\b", r"\bexternal api\b|\bremote webhook\b"),
+                               (r"\bstatic[- ]only\b", r"\bpostgresql\b|\bserver database\b")):
+        if re.search(pair_neg, spec_text, re.IGNORECASE) and re.search(pair_pos, plan_text, re.IGNORECASE):
+            add("CRITICAL", "plan.md", "architecture in plan.md contradicts constraint in spec.md")
+
+    import plan_contract
+    for issue in plan_contract.constitution_check(None, Path(repo), spec_text=spec_text):
+        if issue["field"] == "spec_separation":
+            add("MEDIUM", "spec.md", issue["problem"])
+
+    blocked = any(f["severity"] in ("CRITICAL", "HIGH") for f in findings)
+    counts = {s: sum(1 for f in findings if f["severity"] == s) for s in DOC_SEVERITIES}
+    verdict = "blocked" if blocked else ("warn" if findings else "pass")
+    return {"verdict": verdict, "blocked": blocked, "findings": findings, "counts": counts}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("diff_file")
-    parser.add_argument("--author", required=True)
-    parser.add_argument("--reviewer", required=True)
+    parser.add_argument("diff_file", nargs="?")
+    parser.add_argument("--author")
+    parser.add_argument("--reviewer")
     parser.add_argument("--repo", default=".")
+    parser.add_argument("--analyze-docs", dest="analyze_docs", help="path to SDD spec folder for doc-vs-doc analysis")
+    parser.add_argument("--plan", help="optional path to plan.md when running --analyze-docs")
     args = parser.parse_args(argv)
+    if args.analyze_docs:
+        result = analyze_docs(Path(args.repo), Path(args.analyze_docs), Path(args.plan) if args.plan else None)
+        print(json.dumps(result, indent=2))
+        return 1 if result["blocked"] else 0
+    if not args.diff_file or not args.author or not args.reviewer:
+        parser.error("diff_file, --author and --reviewer are required unless --analyze-docs is set")
     diff = Path(args.diff_file).read_text(encoding="utf-8")
     result = review(diff, args.author, args.reviewer, ollama_reviewer(Path(args.repo), args.reviewer),
                     **limits(orchestrate.policy()))

@@ -125,3 +125,9 @@ Eleven small patterns for buttons, forms, links, values and sections. Patterns 1
 
 Patterns 9 to 11 cover the purposeful part of what React Bits offers as React components. They are written here from scratch, without React, because its license forbids redistributing its components.
 
+## 12. Reduced-motion UI transition and dotLottie rules (`web-motion-upgrade`)
+
+- Bind shared state transitions (`View Transitions API` or Motion `layoutId`) to `DESIGN.md` duration tokens, collapsing spatial translation to `0ms` or cross-fade when `prefers-reduced-motion: reduce` matches.
+- Pause `dotLottie` players off-screen via `IntersectionObserver` and render frame 0 statically under reduced motion.
+- Keep component stories in sync when `.storybook/` is detected, checking keyboard focus rings before shipping.
+

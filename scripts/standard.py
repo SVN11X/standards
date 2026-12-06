@@ -42,8 +42,13 @@ DEFAULT_REPO = "SVN11X/standards"
 DEFAULT_OWNER = "SVN11X"
 OWNER_TODO = "TODO(owner)"
 LANGUAGES = {"en": "English", "es": "Spanish", "pt": "Portuguese", "fr": "French", "de": "German", "it": "Italian"}
-CONFIG_KEYS = ["standard", "owner", "name", "profile", "setup", "license", "content_language",
+CONFIG_KEYS = ["standard", "owner", "name", "profile", "tier", "setup", "license", "content_language",
                "github", "options", "parts", "part_options", "extra_folders", "skills", "guardrails"]
+FLAGSHIP_ONLY_FILES = {
+    "CONTRIBUTING.md",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
+    ".github/ISSUE_TEMPLATE/feature_request.yml",
+}
 
 PLACEHOLDER = re.compile(r"(?<!\$)\{\{([a-z_]+)\}\}")
 STANDARD_REF = re.compile(r"^(?P<repo>[\w.-]+/[\w.-]+)@(?P<ref>v\d+(?:\.\d+){0,2})$")
@@ -79,6 +84,17 @@ def load_yaml(path: Path) -> dict:
 
 def base_config() -> dict:
     return load_yaml(BASE / "base.yml")
+
+
+def resolve_tier(config: dict, base: dict | None = None) -> tuple[str, dict]:
+    """Return (tier_name, tier_spec) from config, defaulting to base.default_tier ('standard')."""
+    base = base or base_config()
+    tiers = base.get("tiers") or {}
+    default = base.get("default_tier", "standard")
+    name = config.get("tier") or default
+    if name not in tiers:
+        raise StandardError(f"Unknown tier '{name}'. Tiers: {', '.join(tiers)}")
+    return name, dict(tiers[name] or {})
 
 
 def profile_names() -> list[str]:
@@ -449,10 +465,15 @@ def license_text(key: str, owner: str) -> str | None:
             .replace("[fullname]", owner))
 
 
-def copy_tree(source: Path, repo: Path, ctx: dict, created: list[str]) -> None:
+def copy_tree(source: Path, repo: Path, ctx: dict, created: list[str], skip: set[str] | None = None) -> None:
+    skip = skip or set()
     for path in sorted(source.rglob("*")):
         if path.is_file():
-            copy_file(path, path.relative_to(source).as_posix(), repo, ctx, created)
+            rel = path.relative_to(source).as_posix()
+            norm = rel[: -len(".tmpl")] if rel.endswith(".tmpl") else rel
+            if rel in skip or norm in skip:
+                continue
+            copy_file(path, rel, repo, ctx, created)
 
 
 def copy_file(path: Path, rel: str, repo: Path, ctx: dict, created: list[str]) -> None:
@@ -532,11 +553,17 @@ def build_config(repo: Path, config: dict, profile: dict, settings: dict) -> dic
     if not content_language and settings.get("interactive"):
         content_language = ask("Language of user-facing content (for example en, es)", None, "en")
     setup_done = settings.get("interactive") or settings.get("setup_done")
-    return {
+    out = {
         "standard": settings.get("standard") or config.get("standard") or f"{DEFAULT_REPO}@v{major}",
         "owner": owner,
         "name": name,
         "profile": profile["name"],
+    }
+    tier = settings.get("tier") or config.get("tier")
+    if tier:
+        resolve_tier({"tier": tier})
+        out["tier"] = tier
+    out.update({
         "setup": "done" if setup_done else config.get("setup", "pending"),
         "license": settings.get("license") or config.get("license") or profile.get("license", "MIT"),
         "content_language": content_language or "en",
@@ -547,7 +574,8 @@ def build_config(repo: Path, config: dict, profile: dict, settings: dict) -> dic
         "extra_folders": config.get("extra_folders") or {},
         "skills": config.get("skills") or list(dict.fromkeys(
             list(base_config().get("skills") or []) + list(profile.get("skills") or []))),
-    }
+    })
+    return out
 
 
 def init_repo(repo: Path, settings: dict) -> list[str]:
@@ -570,10 +598,24 @@ def init_repo(repo: Path, settings: dict) -> list[str]:
 
     created: list[str] = []
     ctx = common_context(repo, config)
-    copy_tree(BASE / "files", repo, ctx, created)
+    tier_name, tier_spec = resolve_tier(config)
+    skip = set() if tier_name == "flagship" else set(FLAGSHIP_ONLY_FILES)
+    if tier_spec.get("require_docs") is False:
+        for path in (BASE / "files").rglob("*"):
+            if path.is_file():
+                rel = path.relative_to(BASE / "files").as_posix()
+                norm = rel[: -len(".tmpl")] if rel.endswith(".tmpl") else rel
+                if norm.startswith(("docs/", ".github/ISSUE_TEMPLATE/")) or norm in (
+                    ".github/pull_request_template.md", ".github/workflows/release.yml"
+                ):
+                    skip.add(norm)
+    copy_tree(BASE / "files", repo, ctx, created, skip=skip)
     for rel in resolved["files"]:
         copy_file(profile["_dir"] / "files" / rel, rel, repo, ctx, created)
-    for rel in profile.get("required_files") or []:
+    optional_required = list(tier_spec.get("extra_required_files") or [])
+    if tier_spec.get("require_docs", True):
+        optional_required = list(profile.get("required_files") or []) + optional_required
+    for rel in dict.fromkeys(optional_required):
         optional = BASE / "optional" / rel
         if optional.exists():
             copy_file(optional, rel, repo, ctx, created)
@@ -680,6 +722,7 @@ def check_config(repo: Path, config: dict, report: Report) -> tuple[dict, dict] 
     try:
         parse_standard(config.get("standard"))
         profile = load_profile(config.get("profile"))
+        resolve_tier(config)
     except StandardError as error:
         report.error(".standard.yml", str(error))
         return None
@@ -767,8 +810,14 @@ def check_layout(files: list[str], config: dict, profile: dict, resolved: dict, 
 
 
 def check_required(repo: Path, files: list[str], config: dict, profile: dict, resolved: dict, report: Report) -> None:
-    required = list(base_config()["required_files"]) + list(profile.get("required_files") or [])
-    required += [rel[: -len(".tmpl")] if rel.endswith(".tmpl") else rel for rel in resolved["files"]]
+    base = base_config()
+    _, tier_spec = resolve_tier(config, base)
+    if tier_spec.get("required_files") is not None:
+        required = list(tier_spec["required_files"])
+    else:
+        required = list(base["required_files"]) + list(profile.get("required_files") or [])
+        required += [rel[: -len(".tmpl")] if rel.endswith(".tmpl") else rel for rel in resolved["files"]]
+    required += list(tier_spec.get("extra_required_files") or [])
     license_key = str(config.get("license", "none"))
     if license_key.lower() != "none":
         required.append("LICENSE")
@@ -780,6 +829,25 @@ def check_required(repo: Path, files: list[str], config: dict, profile: dict, re
             report.error(rel, "Required file is missing. Run init --existing to add it.")
     if os.environ.get("REPO_PRIVATE") == "false" and license_key.lower() == "none":
         report.error("LICENSE", "Public repository without a license. Set license in .standard.yml and run init --existing.")
+
+
+def check_readme_contract(repo: Path, config: dict, report: Report) -> None:
+    tier_name, tier_spec = resolve_tier(config)
+    contract = tier_spec.get("readme_contract") or {}
+    if not contract:
+        return
+    readme = repo / "README.md"
+    if not readme.exists():
+        return
+    text = readme.read_text(encoding="utf-8", errors="ignore")
+    if contract.get("forbid_placeholders") and OWNER_TODO in text:
+        report.error("README.md", f"{tier_name} README.md must not contain {OWNER_TODO} placeholders.")
+    headings = {h.strip().lower() for h in re.findall(r"(?m)^##\s+(.+?)\s*$", text)}
+    for heading in contract.get("required_headings") or []:
+        if str(heading).strip().lower() not in headings:
+            report.error("README.md", f"{tier_name} README.md is missing required section '## {heading}'.")
+    if contract.get("require_example_block") and not re.search(r"```[\s\S]+?```", text):
+        report.error("README.md", f"{tier_name} README.md needs at least one fenced code example block.")
 
 
 def check_generated(repo: Path, config: dict, report: Report) -> None:
@@ -1000,8 +1068,10 @@ def run_check(repo: Path, pull_request: bool = False) -> Report:
     result = check_config(repo, config, report)
     if result:
         profile, resolved = result
+        _, tier_spec = resolve_tier(config)
         files = list_files(repo)
         check_required(repo, files, config, profile, resolved, report)
+        check_readme_contract(repo, config, report)
         check_layout(files, config, profile, resolved, report)
         check_generated(repo, config, report)
         check_content(repo, files, report)
@@ -1009,9 +1079,10 @@ def run_check(repo: Path, pull_request: bool = False) -> Report:
         check_guardrails(repo, files, config, report)
         check_github(config, report)
         check_plan(repo, report)
-        check_decisions(repo, report)
-        check_how_it_works(repo, report)
-        check_feature_map(repo, report)
+        if tier_spec.get("require_docs", True):
+            check_decisions(repo, report)
+            check_how_it_works(repo, report)
+            check_feature_map(repo, report)
     if pull_request:
         check_pull_request(report)
     return report
@@ -1347,8 +1418,21 @@ def apply_ruleset(slug: str) -> tuple[bool, str]:
 def cmd_github(repo: Path, slug_arg: str | None, apply: bool, prune: bool, protect: bool) -> int:
     config = read_config(repo)
     slug = github_slug(repo, slug_arg)
-    if not (config.get("github") or {}).get("description"):
+    tier_name, tier_spec = resolve_tier(config)
+    settings = repository_settings()
+    discoverability = settings.get("discoverability") or {}
+    gh_contract = tier_spec.get("github_contract") or {}
+    about = config.get("github") or {}
+    require_desc = gh_contract.get("require_description", discoverability.get("require_description", True))
+    if require_desc and not (about.get("description") or "").strip():
         raise StandardError("Write github.description in .standard.yml first. It is the text of the About panel.")
+    min_topics = int(gh_contract.get("min_topics") or discoverability.get("min_topics") or 0)
+    topics = [t for t in (about.get("topics") or []) if str(t).strip()]
+    if min_topics and len(topics) < min_topics:
+        msg = f"Add at least {min_topics} github.topics in .standard.yml (found {len(topics)})."
+        if tier_name == "flagship":
+            raise StandardError(msg)
+        print(f"warning: {msg}", file=sys.stderr)
     prune_list = labels_to_prune(slug) if (apply and prune) else []
     commands = github_commands(config, slug, prune_list)
     if not apply:
@@ -1383,14 +1467,33 @@ def changelog_notes(repo: Path, version: str) -> str:
 
 
 def check_github(config: dict, report: Report) -> None:
+    tier_name, tier_spec = resolve_tier(config)
+    discoverability = repository_settings().get("discoverability") or {}
+    gh_contract = tier_spec.get("github_contract") or {}
     about = config.get("github") or {}
     description = (about.get("description") or "").strip()
-    if not description:
+    require_desc = gh_contract.get("require_description", discoverability.get("require_description", True))
+    if require_desc and not description:
         message = "Write github.description in .standard.yml: one sentence for the About panel."
-        if config.get("setup") == "done":
+        if config.get("setup") == "done" and tier_name != "lab":
             report.error(".standard.yml", message)
         else:
             report.warn(".standard.yml", message)
+    min_topics = int(gh_contract.get("min_topics") or discoverability.get("min_topics") or 0)
+    topics = [t for t in (about.get("topics") or []) if str(t).strip()]
+    if min_topics and len(topics) < min_topics:
+        msg = f"Discoverability requires at least {min_topics} github.topics in .standard.yml (found {len(topics)})."
+        if tier_name == "flagship":
+            report.error(".standard.yml", msg)
+        elif tier_name == "standard" and os.environ.get("REPO_PRIVATE") == "false":
+            report.warn(".standard.yml", msg)
+    homepage_profiles = discoverability.get("require_homepage_for") or []
+    if config.get("profile") in homepage_profiles and not (about.get("homepage") or "").strip():
+        msg = "Set github.homepage in .standard.yml for a public web repository."
+        if tier_name == "flagship" and config.get("setup") == "done":
+            report.error(".standard.yml", msg)
+        elif tier_name != "lab" and os.environ.get("REPO_PRIVATE") == "false":
+            report.warn(".standard.yml", msg)
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return
     live = {"description": os.environ.get("REPO_DESCRIPTION", "").strip(),
@@ -2189,6 +2292,34 @@ def cmd_selftest() -> int:
         else:
             print("positive case passed: init --existing keeps existing files")
 
+        lab = root / "tier-lab"
+        init_repo(lab, {"profile": "software", "tier": "lab", "name": "tier-lab", "setup_done": True, "description": "Lab repo."})
+        git_add_all(lab)
+        if (lab / "CONTRIBUTING.md").exists() or (lab / "docs" / "goals.md").exists():
+            failures.append("lab tier should not create docs/ or CONTRIBUTING.md")
+        elif run_check(lab).errors:
+            failures.append(f"lab tier failed check: {run_check(lab).errors}")
+        else:
+            print("positive case passed: lab tier")
+
+        flagship = root / "tier-flagship"
+        init_repo(flagship, {"profile": "software", "tier": "flagship", "name": "tier-flagship", "setup_done": True, "description": "Flagship repo."})
+        git_add_all(flagship)
+        flag_errors = [m for _, m in run_check(flagship).errors]
+        if not any("TODO(owner)" in m for m in flag_errors) or not any("github.topics" in m for m in flag_errors):
+            failures.append(f"flagship tier should fail on TODO(owner) and <3 topics: {flag_errors}")
+        else:
+            write_text(flagship / "README.md", "# tier-flagship\n\nSolves a real problem.\n\n## Quick start\n\n```bash\npython -V\n```\n\n## Contributing\n\nSee CONTRIBUTING.md.\n\n## License\n\nMIT.\n")
+            cfg = read_config(flagship)
+            cfg["github"]["topics"] = ["python", "cli", "automation"]
+            write_config(flagship, cfg)
+            write_instruction_files(flagship, cfg)
+            git_add_all(flagship)
+            if run_check(flagship).errors:
+                failures.append(f"filled flagship tier failed check: {run_check(flagship).errors}")
+            else:
+                print("positive case passed: flagship tier")
+
     if failures:
         print("\nSELFTEST FAILED")
         for failure in failures:
@@ -2207,6 +2338,7 @@ def main(argv: list[str] | None = None) -> int:
     init = commands.add_parser("init", help="create a repository or add missing files")
     init.add_argument("path")
     init.add_argument("--profile", choices=profile_names())
+    init.add_argument("--tier", choices=list(base_config().get("tiers") or ("lab", "standard", "flagship")))
     init.add_argument("--name")
     init.add_argument("--owner")
     init.add_argument("--license", help="MIT, Apache-2.0, GPL-3.0, CERN-OHL-P-2.0, CC-BY-4.0 or none")
@@ -2271,7 +2403,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "init":
             created = init_repo(Path(args.path), {
-                "profile": args.profile, "name": args.name, "owner": args.owner, "license": args.license,
+                "profile": args.profile, "tier": args.tier, "name": args.name, "owner": args.owner, "license": args.license,
                 "standard": args.standard, "content_language": args.content_language, "description": args.description,
                 "options": parse_pairs(args.option), "parts": parse_pairs(args.part),
                 "part_options": parse_pairs(args.part_option), "existing": args.existing,

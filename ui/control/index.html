@@ -111,7 +111,7 @@ function Autopilot(){const a=S.autopilot||{plans:[],agents:[],jobs:[],planners:[
  <p>Planner <select id="ap-planner">${a.planners.map(x=>`<option${x===apPlanner?" selected":""}>${esc(x)}</option>`).join("")}</select> <button id="ap-plan">Create plan</button></p>
  <p class="muted">auto picks the smallest planner that is enough. A plan changes no code.</p>`)}
  ${card("Active agents",agents?`<table><tr><th>Task</th><th>Model and provider</th><th>Time</th></tr>${agents}</table>`:`<div class="big">0</div><div class="muted">No unit is running.</div>`)}
- ${card("Shared resources",`<div>Units at once: ${num(l.max_parallel,0)}</div><div>Free remote slots: ${num((l.pools||{}).remote_free,0)}</div><div>Local model slots: ${num((l.pools||{}).local,0)}</div><div>Test suites at once: ${num(l.tests,0)}</div>`)}</div>
+ ${card("Shared resources",`<div>Units at once: ${num(l.max_parallel,0)}</div><div>Free remote slots: ${num((l.pools||{}).remote_free,0)}</div><div>Local model slots: ${num((l.pools||{}).local,0)}</div><div>Heavy CPU/GPU job slots: ${num((l.pools||{}).heavy_job,0)}</div><div>Test suites at once: ${num(l.tests,0)}</div>`)}</div>
  <h2>Plans</h2>${a.plans.map(planCard).join("")||`<div class="card muted">No plan yet.</div>`}
  <h2>Jobs started here</h2><div class="card">${jobs||`<span class="muted">None in this dashboard session.</span>`}</div>`}
 let apDraft="",apPlanner="auto";

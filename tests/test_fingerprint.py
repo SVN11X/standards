@@ -70,9 +70,9 @@ class FingerprintTests(Base):
 
     def test_the_owners_declaration_is_read_before_the_files(self):
         data = fingerprint.fingerprint(repo(self.root / "web", WEB))
-        self.assertEqual(data["standard"], {"present": True, "profile": "web", "experience": "editorial", "privacy": None, "own_source": False, "parts": []})
+        self.assertEqual(data["standard"], {"present": True, "profile": "web", "tier": "standard", "experience": "editorial", "privacy": None, "own_source": False, "parts": []})
         bare = fingerprint.fingerprint(repo(self.root / "go", GO))
-        self.assertEqual((bare["standard"]["present"], bare["standard"]["profile"]), (False, None))
+        self.assertEqual((bare["standard"]["present"], bare["standard"]["profile"], bare["standard"]["tier"]), (False, None, "standard"))
 
     def test_a_tkinter_interface_is_its_own_signal(self):
         tk_app = {"pyproject.toml": "[project]\nname = 'tutor'\n", "src/tutor/__init__.py": "",
@@ -202,6 +202,49 @@ class NewSignalTests(Base):
         found = self.signals(fingerprint.fingerprint(repo(self.root / "many", files)))
         for name in ("openapi", "android", "godot", "unity", "dbt", "sql", "kubernetes", "pester", "quarto", "vale", "reuse"):
             self.assertIn(name, found)
+
+    def test_tier_sdd_ui_3d_media_and_fast_anything_signals(self):
+        files = {
+            ".standard.yml": "standard: SVN11X/standards@v1\nprofile: web\ntier: flagship\n",
+            ".specify/feature.json": '{"phase": "plan"}',
+            ".specify/memory/constitution.md": "# Constitution\n",
+            "specs/auth.md": "# Spec\n",
+            "components.json": "{}",
+            ".storybook/main.ts": "export default {};\n",
+            "design/home.penpot": "{}",
+            "scenes/logo.blend": "BLENDER",
+            "assets/hero.lottie": "LOTTIE",
+            "fast.toml": "[fast]\n",
+            "package.json": {
+                "dependencies": {
+                    "@radix-ui/react-dialog": "1",
+                    "tailwindcss": "4",
+                    "lucide-react": "0.4",
+                    "motion": "12",
+                    "@floating-ui/react": "0.26",
+                    "cmdk": "1",
+                    "sonner": "1",
+                    "embla-carousel-react": "8",
+                    "@dnd-kit/core": "6",
+                    "recharts": "2",
+                    "@react-three/fiber": "9",
+                    "tone": "15",
+                    "@lottiefiles/dotlottie-web": "0.3",
+                },
+                "devDependencies": {"@storybook/react-vite": "8", "@remotion/cli": "4"},
+            },
+            "requirements.txt": "manimgx\n",
+        }
+        data = fingerprint.fingerprint(repo(self.root / "rich", files))
+        self.assertEqual(data["standard"]["tier"], "flagship")
+        found = self.signals(data)
+        for sig in (
+            "speckit", "speckit-feature", "speckit-constitution", "specs",
+            "shadcn", "storybook", "penpot", "blender", "lottie", "fast-anything",
+            "radix", "tailwind", "lucide", "motion", "floating-ui", "cmdk",
+            "sonner", "embla-carousel", "dnd-kit", "recharts", "three", "tone", "remotion", "manimgx",
+        ):
+            self.assertIn(sig, found, sig)
 
 
 class CacheTests(Base):

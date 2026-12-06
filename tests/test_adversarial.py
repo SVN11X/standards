@@ -91,6 +91,12 @@ class BrokenInput(unittest.TestCase):
         with mock.patch.object(plan_autopilot, "ci_status", return_value=passed):
             self.assertEqual(status(IDS[10]), "FAIL")
 
+    def test_evidence_helpers_enforce_media_axe_and_rust_gates(self):
+        import evidence
+        self.assertEqual(evidence.axe_evidence({"status": "ok", "critical": 1, "serious": 0})["status"], "FAIL")
+        self.assertEqual(evidence.perf_rust_evidence(100.0, 1.0)["status"], "FAIL")
+        self.assertEqual(evidence.perf_rust_evidence(100.0, 1.8)["status"], "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()

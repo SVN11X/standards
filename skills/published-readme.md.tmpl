@@ -8,6 +8,7 @@ Skills for working with [SVN11X/standards](https://github.com/SVN11X/standards),
 | `repo-setup` | Create a repository or reorganize an existing one under the standard. | all |
 | `code-review` | Review code or a pull request against the standard, with a deep mode for security and maintainability. | all |
 | `web-improve` | Audit and improve a website: UX, interactive explanations, accessibility, performance, GitHub Pages, verified delivery. | web |
+| `motion-create` | Programmatic video (Remotion/HyperFrames), UI choreography, Three.js 3D, Blender on demand, explainers and 5-keyframe verification. | web |
 | `docs-review` | Review a thesis, paper, report or documentation for purpose, consistency, evidence, citations, figures and build. | docs |
 | `tool-radar` | Evaluate a new tool, library or skill and record it in the radar with a status. | all |
 
@@ -64,15 +65,20 @@ agy plugin validate --strict ./dist-antigravity
 agy plugin install ./dist-antigravity
 ```
 
-## Install in other agents
+## Install in other agents (Gemini CLI, Cursor, OpenCode, Codex)
 
-With Node.js installed, this installs into Codex, Gemini CLI, GitHub Copilot, Cursor and others. Run it again to update.
+With Node.js installed, this installs into Codex, Gemini CLI, GitHub Copilot, Cursor, OpenCode and compatible agents. Run it again to update.
 
 ```bash
 npx skills add SVN11X/skills
 ```
 
-By hand, copy each folder in `skills/` into the skills folder of your tool: `~/.codex/skills/`, `~/.gemini/skills/`, `~/.copilot/skills/`, `~/.cursor/skills/`, or `.agents/skills/` inside one project.
+By hand, copy each folder in `skills/` into the target tool's skills folder:
+
+- Gemini CLI: `~/.gemini/skills/` or `.gemini/skills/`
+- Cursor: `~/.cursor/skills/` or `.cursor/skills/`
+- OpenCode: `~/.opencode/skills/` or `.agents/skills/` (plus `settings/opencode/commands/` for `/route` and `/who-does-what`)
+- Codex / Copilot / portable agents: `~/.codex/skills/`, `~/.copilot/skills/`, or `.agents/skills/` inside one project.
 
 ## Recommended skills from other authors
 

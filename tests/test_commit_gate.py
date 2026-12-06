@@ -68,5 +68,33 @@ class BranchDeletion(unittest.TestCase):
             self.assertEqual(self.decision(command), "ask", command)
 
 
+class SecurityAndHygieneGates(unittest.TestCase):
+    def test_stealth_browser_is_denied_on_localhost_and_private_networks(self):
+        for cmd in (
+            "cloakbrowser-agent https://localhost:3000",
+            "cloakbrowser --url http://127.0.0.1:8080",
+            "browser-stealth http://192.168.1.25/admin",
+            "cloakbrowser file:///tmp/index.html",
+        ):
+            out = guard.decide({"tool_input": {"command": cmd}, "cwd": tempfile.gettempdir()})
+            self.assertEqual(out["hookSpecificOutput"]["permissionDecision"], "deny", cmd)
+        self.assertIsNone(guard.decide({"tool_input": {"command": "cloakbrowser https://example.com"}, "cwd": tempfile.gettempdir()}))
+
+    def test_heavy_artifacts_and_sdd_layer_writes_are_blocked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            standard.init_repo(repo, {"profile": "web", "name": "site", "setup_done": True, "content_language": "en", "description": "Site."})
+            standard.git_add_all(repo)
+            git(repo, "-c", "user.name=t", "-c", "user.email=t@localhost", "commit", "-q", "-m", "chore: init")
+            (repo / "scene.blend").write_bytes(b"BLEND")
+            out = guard.decide({"tool_input": {"command": "git add scene.blend"}, "cwd": str(repo)})
+            self.assertEqual(out["hookSpecificOutput"]["permissionDecision"], "deny")
+            (repo / ".specify").mkdir()
+            (repo / ".specify" / ".phase").write_text("specify", encoding="utf-8")
+            self.assertIsNotNone(guard.sdd_write_guard(repo, repo / "src" / "app.py"))
+            (repo / ".specify" / ".phase").write_text("implement", encoding="utf-8")
+            self.assertIsNone(guard.sdd_write_guard(repo, repo / "src" / "app.py"))
+
+
 if __name__ == "__main__":
     unittest.main()

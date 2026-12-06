@@ -40,7 +40,7 @@ REVIEWED = "reviewed"
 AGENTS = ("opencode", "colibri")
 # A unit in one of these states has ended for this run. Each end appends one outcome row to the telemetry.
 ENDED = (DONE, "failed", "blocked", "cancelled")
-POOLS = {"remote_free": 2, "local": 1}
+POOLS = {"remote_free": 2, "local": 1, "heavy_job": 1}
 
 
 def state_file(plan_id: str) -> Path:
@@ -314,18 +314,36 @@ class Executor:
         decision = self.decisions.get(uid)
         if decision is None:
             decision = self.decisions[uid] = self.route(self.units[uid])
-        if decision.get("executor") not in AGENTS:
+        unit = self.units[uid]
+        need_heavy = (
+            unit.get("pool") == "heavy_job"
+            or resources.is_heavy_command(unit_test(unit, self.plan) or "")
+            or resources.is_heavy_command(unit.get("command") or "")
+            or resources.is_heavy_command(unit.get("goal") or "")
+        )
+        if decision.get("executor") not in AGENTS and not need_heavy:
             self.slots[uid] = []
             return []
-        for index, choice in enumerate(self.choices(decision)):
-            pool = self.pool_of(choice)
-            busy = self.local_busy(choice) if pool == "local" else None
-            if busy or not self.pools.free([pool]):
-                self.waiting[uid] = busy or f"every {pool} slot is in use"
-                continue
-            self.first[uid], self.slots[uid] = index, [pool]
+        if need_heavy:
+            hbusy = resources.heavy_job_busy()
+            if hbusy or not self.pools.free(["heavy_job"]):
+                self.waiting[uid] = hbusy or "heavy_job slot is in use"
+                return None
+        choices = self.choices(decision) if decision.get("executor") in AGENTS else []
+        if not choices and need_heavy:
+            self.first[uid], self.slots[uid] = 0, ["heavy_job"]
             self.waiting.pop(uid, None)
-            return [pool]
+            return ["heavy_job"]
+        for index, choice in enumerate(choices):
+            pool = self.pool_of(choice)
+            slots = [pool, "heavy_job"] if need_heavy and pool != "heavy_job" else [pool]
+            busy = self.local_busy(choice) if pool == "local" else None
+            if busy or not self.pools.free(slots):
+                self.waiting[uid] = busy or f"every {'+'.join(slots)} slot is in use"
+                continue
+            self.first[uid], self.slots[uid] = index, slots
+            self.waiting.pop(uid, None)
+            return slots
         return None
 
     def control(self) -> dict:

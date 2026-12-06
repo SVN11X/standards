@@ -458,6 +458,30 @@ def failed_evidence(results: list[dict]) -> list[str]:
             for item in results if item["status"] in ("FAIL", "ERROR") and (item["error"] or item["evidence"])]
 
 
+def converge_check(repo: Path, spec_dir: Path, tasks_path: Path | None = None) -> dict:
+    """Verify Spec Kit spec-to-tasks convergence as an independent check result."""
+    import workplan
+    res = workplan.converge(repo, spec_dir, tasks_path, apply=False)
+    status = "PASS" if res["converged"] else "FAIL"
+    evidence = (f"{len(res['preserved_done'])} completed tasks converged" if res["converged"] else
+                f"missing={len(res['missing'])}, partial={len(res['partial'])}, contradicts={len(res['contradicts'])}")
+    return R("SDD.converge", "sdd", status, severity="high", evidence=evidence,
+             repro=f"python scripts/workplan.py converge --repo {repo} --spec-dir {spec_dir}")
+
+
+def verify_axe_gate(url: str) -> dict:
+    """Run axe-core WCAG gate on a URL/HTML target and return a standard evidence result."""
+    sys.path.insert(0, str(ROOT / "skills" / "web-improve" / "scripts"))
+    import audit_site
+    return evidence.axe_evidence(audit_site.run_axe_audit(url))
+
+
+def verify_media_bundle(keyframes_report: dict | None, video_report: dict | None = None,
+                        storyboard_report: dict | None = None) -> dict:
+    """Wrap media_evidence for verify callers."""
+    return evidence.media_evidence(keyframes_report, video_report, storyboard_report)
+
+
 def default_out(repo: Path) -> Path:
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     try:

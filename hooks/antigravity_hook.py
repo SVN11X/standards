@@ -213,9 +213,19 @@ def handle_pre_tool(data: dict) -> dict:
             return {"decision": "force_ask", "reason": reason}
         return {"decision": "allow"}
     if name in WRITE_TOOLS:
+        import guard
         import secret_scan
         raw_path = _extract_path(args)
         path = Path(raw_path) if raw_path else Path("")
+        sdd_reason = guard.sdd_write_guard(cwd, path) if raw_path else None
+        if sdd_reason:
+            return {"decision": "deny", "reason": sdd_reason}
+        path_hits = secret_scan.scan_path(path) if raw_path else []
+        if path_hits:
+            return {
+                "decision": "deny",
+                "reason": f"{path.name or 'This path'} stores {', '.join(path_hits)} and must stay ignored outside git.",
+            }
         if path.name == ".env.example" or (path.suffix and path.suffix.lower() in secret_scan.SKIP_SUFFIXES):
             return {"decision": "allow"}
         content = _extract_write_content(args)

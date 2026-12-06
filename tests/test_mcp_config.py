@@ -71,6 +71,13 @@ class McpConfigTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             orchestrate.mcp_config("no-such-server", "opencode", "v2")
 
+    def test_five_new_conditional_mcp_servers_are_assess_and_disabled_by_default(self):
+        catalog = {s["name"]: s for s in orchestrate.mcp_catalog()}
+        for name in ("blender-mcp", "penpot-mcp", "comfyui", "cloakbrowser", "fast-anything"):
+            self.assertIn(name, catalog)
+            self.assertEqual(catalog[name]["status"], "assess")
+            self.assertTrue(catalog[name].get("recipe"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -155,5 +155,43 @@ class Split(unittest.TestCase):
         self.assertEqual(u, before)
 
 
+class ConvergeTests(unittest.TestCase):
+    def test_converge_classifies_gaps_and_preserves_completed_tasks(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            spec_dir = repo / ".specify" / "specs" / "002-sdd"
+            spec_dir.mkdir(parents=True)
+            (repo / "src").mkdir()
+            (repo / "src" / "ok.py").write_text("ok = True\n", encoding="utf-8")
+            (spec_dir / "spec.md").write_text(
+                "## Requirements\n"
+                "- FR-001 Done requirement\n"
+                "- FR-002 Partial pending requirement\n"
+                "- FR-003 Missing requirement\n"
+                "- FR-004 [DEPRECATED] Old toggle\n",
+                encoding="utf-8",
+            )
+            tasks_file = spec_dir / "tasks.md"
+            tasks_file.write_text(
+                "- [X] FR-001 implemented in `src/ok.py`\n"
+                "- [ ] FR-002 still pending\n"
+                "- [x] FR-004 still referenced\n"
+                "- [ ] FR-999 extra unrequested task\n",
+                encoding="utf-8",
+            )
+            res = workplan.converge(repo, spec_dir, apply=True)
+            self.assertFalse(res["converged"])
+            self.assertEqual([m["req"] for m in res["missing"]], ["FR-003"])
+            self.assertEqual([p["req"] for p in res["partial"]], ["FR-002"])
+            self.assertEqual([c["req"] for c in res["contradicts"]], ["FR-004"])
+            self.assertEqual([u["req"] for u in res["unrequested"]], ["FR-999"])
+            self.assertTrue(res["applied"])
+            updated = tasks_file.read_text(encoding="utf-8")
+            self.assertIn("- [X] FR-001 implemented in `src/ok.py`", updated)
+            self.assertIn("- [x] FR-004 still referenced", updated)
+            self.assertIn("- [ ] FR-003:", updated)
+
+
 if __name__ == "__main__":
     unittest.main()

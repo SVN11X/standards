@@ -26,6 +26,8 @@ class SkillEval(unittest.TestCase):
 
     def test_the_shipped_evals_are_valid(self):
         self.assertEqual(skill_eval.check_all(), [])
+        motion = skill_eval.load("motion-create")
+        self.assertGreaterEqual(len(motion.get("cases") or []), 8)
 
     def test_a_step_most_runs_skip_is_flagged_as_a_gap_of_the_skill(self):
         report = skill_eval.grade(self.spec, {"new-dependency-and-slop": [GOOD, LAZY, LAZY]})

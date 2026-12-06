@@ -12,7 +12,10 @@
 | Diagrams | Mermaid syntax, rendered by Pele or Mermaid in the site | An image only when the diagram cannot be written as text |
 | Microinteractions | CSS, Motion for advanced coordination | Never two animation libraries for the same job |
 | Useful interactive 3D | Three.js or React Three Fiber, loaded lazily with a 2D fallback | Nothing for decorative spinning icons |
-| Character or diagram animation | SVG and CSS, or Rive | Justify the runtime and asset cost |
+| Character or diagram animation | SVG and CSS, or dotLottie | Justify the runtime and asset cost; use dotLottie over raw Lottie JSON for size |
+| Multi-step UI microinteractions | Native CSS + `DESIGN.md` tokens, or Motion | Follow `transitions.dev` token patterns without duplicating timeline engines |
+| Prototype design tokens | `DESIGN.md` + component props | Enable `penpot-mcp` on demand only when a Penpot file or instance is named |
+| Component visual regression | Lightweight HTML gallery + Playwright | Add or update Storybook only when the project already uses Storybook |
 | Heavy local computation | Web Worker, WebAssembly after profiling | WebGPU only with proven support and a fallback |
 | Icons and illustrations | Optimized SVG from one consistent set | Not a full icon pack for three icons |
 | Images | AVIF or WebP with fallbacks, srcset and sizes | Balance compression against relevant detail |

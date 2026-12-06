@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a failure or behavior that does not match the documentation.
+title: "fix: "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Describe the failure or wrong behavior in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Describe the expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands, inputs, or steps to trigger the issue.
+      placeholder: |
+        1. Run '...'
+        2. Pass input '...'
+        3. Observe error '...'
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, runtime versions, and commit SHA or release tag.
+      placeholder: |
+        - OS:
+        - Runtime:
+        - Version or commit:
+    validations:
+      required: true

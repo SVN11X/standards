@@ -79,6 +79,15 @@ gitignore:
   - Thumbs.db
   - "*.log"
   - .idea/
+  - .cloakbrowser/
+  - .fast/
+  - fast/target/
+  - "*.replay.json"
+  - "*.safetensors"
+  - "*.pth"
+  - "*.blend"
+  - "*.mp4"
+  - "*.mov"
 
 fixed:
   - Keep the top-level layout listed above. A new top-level folder is a yellow change.

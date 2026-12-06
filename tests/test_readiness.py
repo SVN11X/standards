@@ -64,6 +64,15 @@ class ReadinessTests(unittest.TestCase):
         self.assertIn("**BLOCKED**", section)
         self.assertEqual(plan_autopilot.readiness_section({"repo": str(self.repo)}), "")
 
+    def test_optional_tools_readiness_and_degradation_matrix(self):
+        report = readiness.tools_readiness(which=lambda n: f"/usr/bin/{n}" if n in {"ffmpeg", "cargo"} else None)
+        self.assertEqual(report["available"], 2)
+        self.assertGreaterEqual(report["total"], 17)
+        by_name = {t["tool"]: t for t in report["tools"]}
+        self.assertTrue(by_name["ffmpeg"]["available"])
+        self.assertFalse(by_name["rembg"]["available"])
+        self.assertTrue(by_name["rembg"]["degradation"])
+
 
 if __name__ == "__main__":
     unittest.main()

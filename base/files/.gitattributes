@@ -15,7 +15,11 @@
 *.otf binary
 *.mp3 binary
 *.mp4 binary
+*.mov binary
 *.webm binary
+*.blend binary
+*.safetensors binary
+*.pth binary
 *.glb binary
 *.stl binary
 *.step binary

@@ -132,6 +132,26 @@ class SchedulerTests(unittest.TestCase):
         result.run()
         self.assertEqual(result.final, {"a": "failed", "b": "passed"})
 
+    def test_heavy_job_pool_clamps_to_one_and_lock_serializes(self):
+        import resources
+        import tempfile
+        pools = scheduler.Pools({"heavy_job": 4})
+        self.assertEqual(pools.ceiling["heavy_job"], 1)
+        self.assertEqual(pools.limits["heavy_job"], 1)
+        metrics = loop(["a", "b"], work=lambda uid: time.sleep(0.05) or "passed",
+                       claim=lambda uid: ["heavy_job"], pools=pools, max_parallel=4).run()
+        self.assertEqual(metrics["pool_peak"], {"heavy_job": 1})
+        self.assertTrue(resources.is_heavy_command("npx remotion render out.mp4"))
+        self.assertFalse(resources.is_heavy_command("pytest tests/"))
+        with tempfile.TemporaryDirectory() as tmp:
+            lp = Path(tmp) / "heavy.lock"
+            with resources.heavy_job_lock("blender -b scene.blend", lock_path=lp):
+                self.assertIsNotNone(resources.heavy_job_busy(lock_path=lp))
+                with self.assertRaises(RuntimeError):
+                    with resources.heavy_job_lock("manimgx render", lock_path=lp, timeout_s=0.0):
+                        pass
+            self.assertIsNone(resources.heavy_job_busy(lock_path=lp))
+
 
 if __name__ == "__main__":
     unittest.main()

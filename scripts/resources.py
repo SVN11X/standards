@@ -8,14 +8,26 @@ Usage: python scripts/resources.py
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import orchestrate  # noqa: E402
+
+HEAVY_COMMAND_TOKENS = (
+    "remotion render",
+    "blender",
+    "manimgx",
+    "realesrgan",
+    "real-esrgan",
+    "comfyui",
+    "fast-anything",
+)
 
 
 def ram_free_bytes() -> int | None:
@@ -72,6 +84,65 @@ def local_busy(model: str | None, conf: dict, gpu=None, loaded: list[str] | None
     if free < need:
         return f"the graphics card has {free} MiB free and a local model needs {need} MiB"
     return None
+
+
+def is_heavy_command(command: str | list[str] | None) -> bool:
+    """True when command invokes a heavy CPU/GPU/compile workload capped at concurrency 1."""
+    if not command:
+        return False
+    text = " ".join(str(x) for x in command) if isinstance(command, (list, tuple)) else str(command)
+    low = text.lower()
+    return any(token in low for token in HEAVY_COMMAND_TOKENS)
+
+
+def heavy_job_lock_path(lock_path: Path | None = None) -> Path:
+    return Path(lock_path) if lock_path else (orchestrate.home() / "locks" / "heavy-job.lock")
+
+
+def heavy_job_busy(lock_path: Path | None = None) -> str | None:
+    """Explain why a heavy job cannot start now, or None when the single heavy_job slot is free."""
+    path = heavy_job_lock_path(lock_path)
+    if not path.exists():
+        return None
+    try:
+        info = json.loads(path.read_text(encoding="utf-8"))
+        return f"heavy job concurrency = 1: '{info.get('command', 'unknown')}' is running (pid {info.get('pid')})"
+    except (OSError, ValueError):
+        return "heavy job concurrency = 1: lock file is currently held"
+
+
+@contextlib.contextmanager
+def heavy_job_lock(command: str | list[str], lock_path: Path | None = None, timeout_s: float = 0.0):
+    """Exclusive filesystem lock serializing heavy CPU/GPU/compile jobs to concurrency 1."""
+    path = heavy_job_lock_path(lock_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cmd_text = " ".join(str(x) for x in command) if isinstance(command, (list, tuple)) else str(command)
+    deadline = time.monotonic() + max(0.0, float(timeout_s))
+    fd = None
+    while True:
+        try:
+            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            payload = json.dumps({"pid": os.getpid(), "command": cmd_text[:200], "at": orchestrate.now()})
+            os.write(fd, payload.encode("utf-8"))
+            os.close(fd)
+            fd = None
+            break
+        except FileExistsError:
+            if time.monotonic() >= deadline:
+                raise RuntimeError(heavy_job_busy(path) or "heavy job concurrency = 1: lock busy")
+            time.sleep(0.05)
+    try:
+        yield path
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        try:
+            path.unlink()
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":

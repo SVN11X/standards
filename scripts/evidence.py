@@ -134,3 +134,47 @@ def markdown(report: dict) -> str:
             lines.append(f"- {item['id']}: run `{item['repro'] or 'n/a'}`. Expected: {item['expected'] or 'n/a'}. "
                          f"Fix: {item['fix'] or 'see the evidence'}.")
     return "\n".join(lines) + "\n"
+
+
+def media_evidence(keyframes_report: dict | None, video_report: dict | None = None,
+                   storyboard_report: dict | None = None) -> dict:
+    """Build a verifiable evidence item from 5-keyframe extraction, video-check and storyboard validation."""
+    if not keyframes_report or keyframes_report.get("status") == "missing_dependency":
+        return result("E.media", "media", "SKIP", severity="medium", required=False,
+                      evidence="ffmpeg/ffprobe unavailable for media extraction")
+    kf_ok = bool(keyframes_report.get("ok")) and len(keyframes_report.get("frames") or []) == 5
+    vid_ok = True if video_report is None else bool(video_report.get("ok"))
+    sb_ok = True if storyboard_report is None else bool(storyboard_report.get("ok"))
+    passed = kf_ok and vid_ok and sb_ok
+    return result("E.media", "media", "PASS" if passed else "FAIL", severity="high",
+                  evidence=f"keyframes={len(keyframes_report.get('frames') or [])}/5, video_ok={vid_ok}, storyboard_ok={sb_ok}",
+                  repro="python scripts/media.py extract-keyframes <video> --out-dir <dir>")
+
+
+def scene3d_evidence(console_errors: list[str], has_dispose: bool) -> dict:
+    """Verify Three.js WebGL scene health and GPU resource disposal."""
+    passed = not console_errors and bool(has_dispose)
+    return result("E.scene3d", "3d", "PASS" if passed else "FAIL", severity="high",
+                  evidence=f"console_errors={len(console_errors)}, dispose_cleanup={bool(has_dispose)}",
+                  repro="check Playwright WebGL console logs and dispose() cleanup")
+
+
+def axe_evidence(axe_report: dict | None) -> dict:
+    """Verify WCAG @axe-core/playwright gate (0 critical and 0 serious violations)."""
+    if not axe_report or axe_report.get("status") == "missing_dependency":
+        return result("E.axe", "accessibility", "SKIP", severity="medium", required=False,
+                      evidence="@axe-core/playwright not installed")
+    crit = int(axe_report.get("critical") or 0)
+    ser = int(axe_report.get("serious") or 0)
+    passed = crit == 0 and ser == 0
+    return result("E.axe", "accessibility", "PASS" if passed else "FAIL", severity="high",
+                  evidence=f"critical={crit}, serious={ser}",
+                  repro="node skills/web-improve/scripts/measure_page.mjs <url> --axe")
+
+
+def perf_rust_evidence(replay_equivalence_pct: float, speedup: float) -> dict:
+    """Verify 100% replay equivalence and measurable speedup before keeping a Rust hotpath port."""
+    passed = float(replay_equivalence_pct) == 100.0 and float(speedup) > 1.0
+    return result("E.perf-hotpath-rust", "performance", "PASS" if passed else "FAIL", severity="high",
+                  evidence=f"replay_equivalence={replay_equivalence_pct}%, speedup={speedup}x",
+                  repro="run fast-anything replay verification and benchmark")

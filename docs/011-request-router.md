@@ -61,6 +61,12 @@ The first recipes:
 | `repo-onboarding` | A setup request | repo-setup, unit-test | Profile, restrictions and one verifying command are recorded |
 | `general-code` | Any other code folder | code-navigation, unit-test | A test that fails without the change passes with it |
 
+Ten explicit opt-in recipes extend the router without affecting normal sessions:
+
+- `web-motion-upgrade`, `video-explainer`, `repo-launch-video`, `technical-explainer`, `scene-3d-web`, `scene-3d-blender`, `media-asset-prep`, `external-web-audit-stealth`, `sdd-feature`, and `perf-hotpath-rust`.
+- Out-of-domain guard: every new recipe sets `require_explicit: true`. `perf-hotpath-rust` forbids `docs`/`infra` and requires `fast-anything` or `rust` + hotspot/bottleneck/port/benchmark terms (never triggered by bare "fast" or "profile"). `external-web-audit-stealth` refuses `localhost`, `file://`, `*.local` and RFC 1918 networks.
+- Single-pass composition (`steps`), conditional on-demand MCPs (`mcp_required`: `blender-mcp`, `penpot-mcp`, `comfyui`, `cloakbrowser`, `fast-anything`), and `.standard.yml` `tier` (`standard` default) are emitted only when relevant, keeping 0 overhead outside domain.
+
 `library-docs` is added to any recipe when the request talks about a version, an upgrade or a migration. The project's own lockfile and documentation come first, Context7 after.
 
 ## The decision

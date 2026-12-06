@@ -1,0 +1,31 @@
+name: Feature request
+description: Propose a new capability or improvement.
+title: "feat: "
+labels: [feature]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What goal or user need does this serve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Concrete behavior, interface, or workflow to add.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Simpler options or workarounds already checked.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How to verify
+      description: Verifiable command, test, or Given/When/Then criterion.
+    validations:
+      required: true

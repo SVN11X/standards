@@ -42,6 +42,85 @@ ASK = [
     (r"\b(winget|choco|scoop)\s+install\b", "installing software on the machine"),
 ]
 COMMIT = re.compile(r"\bgit\s+commit\b")
+STEALTH_CMD = re.compile(r"\b(cloakbrowser(?:-agent)?|browser-stealth)\b", re.IGNORECASE)
+PRIVATE_TARGET = re.compile(
+    r"(?:file://|\b(?:localhost|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|0\.0\.0\.0|"
+    r"10\.\d{1,3}\.\d{1,3}\.\d{1,3}|"
+    r"172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|"
+    r"192\.168\.\d{1,3}\.\d{1,3}|"
+    r"[a-z0-9-]+\.local)\b|\[::1\]|(?<![\w:])::1(?![\w:]))",
+    re.IGNORECASE,
+)
+HEAVY_BINARY_EXTS = (".mp4", ".mov", ".blend", ".safetensors", ".pth", ".replay.json")
+HEAVY_ARTIFACT_PARTS = (".cloakbrowser/", "fast/target/", ".fast/")
+RENDER_FRAME_PNG = re.compile(r"(?:^|/)(?:renders?/.*\.png|frame[-_]?\d+\.png)$", re.IGNORECASE)
+CODE_WRITE_SUFFIXES = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".rs", ".go")
+
+
+def stealth_local_block(command: str) -> str | None:
+    """Block stealth browser invocations targeting localhost, file://, *.local or RFC 1918 networks."""
+    if STEALTH_CMD.search(command) and PRIVATE_TARGET.search(command):
+        return ("browser-stealth is strictly blocked on localhost, file://, *.local and private RFC 1918 networks. "
+                "Use standard Playwright instead.")
+    return None
+
+
+def _lfs_tracked_suffixes(root: Path) -> set[str]:
+    attrs = root / ".gitattributes"
+    if not attrs.is_file():
+        return set()
+    lfs: set[str] = set()
+    for line in attrs.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if "filter=lfs" in line and not line.strip().startswith("#"):
+            token = line.strip().split()[0].lower()
+            if token.startswith("*."):
+                lfs.add(token[1:])
+    return lfs
+
+
+def heavy_artifact_gate(cwd: Path, command: str = "") -> str | None:
+    """Prevent accidental git add / commit of heavy renders, model weights, stealth profiles or fast-anything replays."""
+    if not (COMMIT.search(command) or ADD.search(command)):
+        return None
+    root = repository_root(cwd)
+    if root is None:
+        return None
+    paths = committed_paths(root, command) or set()
+    lfs = _lfs_tracked_suffixes(root)
+    blocked = []
+    for rel in sorted(paths):
+        low = rel.replace("\\", "/").lower()
+        if any(part in f"/{low}/" or low.startswith(part) for part in HEAVY_ARTIFACT_PARTS):
+            blocked.append(rel)
+            continue
+        if RENDER_FRAME_PNG.search(low):
+            blocked.append(rel)
+            continue
+        for ext in HEAVY_BINARY_EXTS:
+            if low.endswith(ext) and ext not in lfs:
+                blocked.append(rel)
+                break
+    if not blocked:
+        return None
+    return ("Git binary hygiene blocked heavy artifacts, profiles or replay recordings from being staged/committed: "
+            + ", ".join(blocked[:8]))
+
+
+def sdd_write_guard(cwd: Path, file_path: Path) -> str | None:
+    """Prevent direct source-code edits when .specify/.phase indicates specify or plan stage."""
+    root = repository_root(cwd)
+    if root is None:
+        return None
+    phase_file = root / ".specify" / ".phase"
+    if not phase_file.is_file():
+        return None
+    phase = phase_file.read_text(encoding="utf-8", errors="ignore").strip().lower()
+    if phase not in ("specify", "plan"):
+        return None
+    norm = str(file_path).replace("\\", "/").lower()
+    if norm.endswith(CODE_WRITE_SUFFIXES) or any(seg in norm for seg in ("/src/", "/scripts/", "/app/")):
+        return f"SDD layer isolation: cannot edit source code ({file_path.name}) while .specify/.phase is '{phase}'."
+    return None
 
 
 def find_standard_script() -> Path | None:
@@ -215,6 +294,10 @@ def merge_decision(command: str) -> dict:
 
 def decide(data: dict) -> dict | None:
     command = (data.get("tool_input") or {}).get("command") or ""
+    stealth_reason = stealth_local_block(command)
+    if stealth_reason:
+        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                       "permissionDecisionReason": stealth_reason}}
     if MERGE.search(command):
         return merge_decision(command)
     checked = without_scratch_deletions(without_owned_deletions(command))
@@ -222,8 +305,13 @@ def decide(data: dict) -> dict | None:
         if re.search(pattern, checked, re.IGNORECASE):
             return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
                                            "permissionDecisionReason": f"This is {what}. The owner decides."}}
+    cwd = Path(data.get("cwd") or os.getcwd())
+    heavy_reason = heavy_artifact_gate(cwd, command)
+    if heavy_reason:
+        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                       "permissionDecisionReason": heavy_reason}}
     if COMMIT.search(command):
-        reason = commit_gate(Path(data.get("cwd") or os.getcwd()), command)
+        reason = commit_gate(cwd, command)
         if reason:
             return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                            "permissionDecisionReason": reason}}

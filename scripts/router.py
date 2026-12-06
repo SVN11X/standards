@@ -76,10 +76,11 @@ CHANGE = verbs(
     "documenta/documénta/documentar/documente redacta/redácta/redactar/redacte graba/grába/grabar/grabe anima/ánima/animar/anime "
     "incluye/inclúye/incluir/incluya adjunta/adjúnta/adjuntar/adjunte sustituye/sustitúye/sustituir/sustituya "
     "guarda/guárda/guardar/guarde continua/continúa/continuar/continúe sigue/sigue/seguir/siga retoma/retóma/retomar/retome "
-    "reemplaza/reempláza/reemplazar/reemplace acelera/aceléra/acelerar/acelere reduce/redúce/reducir/reduzca",
+    "reemplaza/reempláza/reemplazar/reemplace acelera/aceléra/acelerar/acelere reduce/redúce/reducir/reduzca "
+    "ejecuta/ejecúta/ejecutar/ejecute perfila/perfíla/perfilar/perfile prepara/prepára/preparar/prepare extrae/extráe/extraer/extraiga",
     "fix add improve implement create change update refactor remove delete optimi[sz]e rewrite migrate convert make "
     "build write rename move translate finish integrate simplify repair solve clean find search draw design generate "
-    "illustrate document include attach replace reduce speed")
+    "illustrate document include attach replace reduce speed run use execute port profile prepare extract upscale")
 PUBLISH = verbs("sube/súbe/subir/suba publica/publíca/publicar/publique despliega/despliéga/desplegar/despliegue "
                 "fusiona/fusióna/fusionar/fusione lanza/lánza/lanzar/lance", "push deploy merge release publish ship")
 REVIEW = verbs("revisa/revísa/revisar/revise audita/audíta/auditar/audite critica/critíca/criticar/critique", "review audit critique")
@@ -107,6 +108,29 @@ THIRD_PARTY = ("remote",)
 # A request that names who should do the work, such as "con Colibri". The router then says which model that executor
 # serves, the bench evidence it has and whether it may do the task, and never offers another executor in its place.
 EXECUTOR_NAME = re.compile(r"\b(?:con|usando|using|with|via|en|in|por|by)\s+(colibri|ollama|opencode)\b", re.IGNORECASE)
+PRIVATE_HOST_RE = re.compile(
+    r"(?:file://|\b(?:localhost|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|0\.0\.0\.0|"
+    r"10\.\d{1,3}\.\d{1,3}\.\d{1,3}|"
+    r"172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|"
+    r"192\.168\.\d{1,3}\.\d{1,3}|"
+    r"[a-z0-9-]+\.local)\b|\[::1\]|(?<![\w:])::1(?![\w:]))",
+    re.IGNORECASE,
+)
+RUST_HOTPATH_TERMS = (
+    "hotpath", "hotpaths", "hotspot", "hotspots", "bottleneck", "bottlenecks",
+    "cuello de botella", "cuellos de botella", "port", "portar", "rewrite", "reescribir",
+    "perfilar", "profiling", "benchmark",
+)
+COMPOSABLE_ORDER = (
+    "sdd-feature",
+    "media-asset-prep",
+    "scene-3d-blender",
+    "scene-3d-web",
+    "technical-explainer",
+    "repo-launch-video",
+    "video-explainer",
+    "web-motion-upgrade",
+)
 
 
 def home() -> Path:
@@ -327,6 +351,21 @@ def words_in(text: str, words: list[str]) -> list[str]:
     return [w for w in words or [] if f" {w} " in low]
 
 
+def is_private_or_local_url(text: str) -> bool:
+    """True when text targets localhost, file://, *.local, or private RFC 1918 networks."""
+    return bool(PRIVATE_HOST_RE.search(str(text or "")))
+
+
+def perf_hotpath_explicit(prompt: str) -> bool:
+    """True only when fast-anything or Rust hotpath/bottleneck porting is explicitly requested."""
+    low = " " + re.sub(r"[^\w\sáéíóúñ./-]", " ", str(prompt or "").lower()) + " "
+    if " fast-anything " in low:
+        return True
+    if " rust " not in low:
+        return False
+    return any(f" {term} " in low for term in RUST_HOTPATH_TERMS)
+
+
 def pick_recipe(intent: str, signals: set[str], prompt: str, recipes: list[dict],
                 profile: str | None = None) -> tuple[dict | None, list[dict], str, int]:
     """(recipe, the others that matched, why, subject score). The subject score counts only the words that
@@ -337,16 +376,26 @@ def pick_recipe(intent: str, signals: set[str], prompt: str, recipes: list[dict]
     for order, recipe in enumerate(recipes):
         if intent not in recipe.get("intents", []):
             continue
+        if profile and profile in (recipe.get("forbid_profiles") or []):
+            continue
+        if recipe.get("id") == "perf-hotpath-rust" and not perf_hotpath_explicit(prompt):
+            continue
+        if recipe.get("id") == "external-web-audit-stealth" and is_private_or_local_url(prompt):
+            continue
         hits = [s for s in recipe.get("signals_any") or [] if s in signals]
         if recipe.get("signals_any") and not hits:
             continue
         words = words_in(prompt, recipe.get("words") or [])
         verbs = words_in(prompt, recipe.get("verbs") or [])
         named = words_in(prompt, recipe.get("wins_on") or [])
-        if profile and recipe.get("profile") and recipe["profile"] != profile and not (words + named):
+        explicit_hit = bool(words or named) or (recipe.get("id") == "perf-hotpath-rust" and perf_hotpath_explicit(prompt))
+        if recipe.get("require_explicit") and not explicit_hit:
+            continue
+        if profile and recipe.get("profile") and recipe["profile"] != profile and not explicit_hit:
             continue
         # A request that names the recipe's object (a PR, a diff) beats any signal of the folder.
-        score = len(hits) * 2 + (len(words) + len(verbs)) * 3 + (1000 if named else 0)
+        bonus = 50 if recipe.get("require_explicit") and explicit_hit else 0
+        score = len(hits) * 2 + (len(words) + len(verbs)) * 3 + bonus + (1000 if named else 0)
         scored.append((score, -order, recipe, hits, named + words + verbs, len(words) * 3))
     if not scored:
         return None, [], "no recipe matches this request in this folder", 0
@@ -355,6 +404,48 @@ def pick_recipe(intent: str, signals: set[str], prompt: str, recipes: list[dict]
     why = "; ".join(part for part in (f"the folder shows {', '.join(hits)}" if hits else "",
                                       f"the request says {', '.join(words)}" if words else "") if part) or "the kind of request"
     return best, [{"recipe": item[2]["id"], "score": item[0]} for item in scored[1:]], why, subject
+
+
+def compose_steps(prompt: str, recipe: dict | None, signals: set[str], recipes: list[dict] | None = None) -> list[str]:
+    """Single-pass ordered recipe pipeline when one request explicitly combines multiple stages."""
+    if not recipe:
+        return []
+    by_id = {r.get("id"): r for r in (recipes or []) if r.get("id") in COMPOSABLE_ORDER}
+    matched = []
+    for rid in COMPOSABLE_ORDER:
+        candidate = by_id.get(rid)
+        if not candidate:
+            continue
+        if rid == "perf-hotpath-rust" and not perf_hotpath_explicit(prompt):
+            continue
+        if words_in(prompt, candidate.get("words") or []):
+            matched.append(rid)
+    if len(matched) >= 2:
+        return matched
+    if matched == ["sdd-feature"] and words_in(prompt, ["feature", "funcionalidad", "implement", "implementa", "build", "construye"]):
+        if signals & {"web", "static-web"}:
+            return ["sdd-feature", "web-experience"]
+        if signals & {"node", "python", "go", "rust", "typescript", "dotnet", "powershell"}:
+            return ["sdd-feature", "general-code"]
+    return []
+
+
+def required_mcps(prompt: str, recipe: dict | None, capability_names: list[str], stealth_allowed: bool) -> list[str]:
+    """MCP servers strictly required on demand; empty for standard and out-of-domain work."""
+    rid = (recipe or {}).get("id")
+    low = prompt.lower()
+    mcps: list[str] = []
+    if rid == "scene-3d-blender":
+        mcps.append("blender-mcp")
+    if "penpot-design" in capability_names or (rid == "web-motion-upgrade" and "penpot" in low):
+        mcps.append("penpot-mcp")
+    if rid == "media-asset-prep" and "comfyui" in low:
+        mcps.append("comfyui")
+    if rid == "external-web-audit-stealth" and stealth_allowed:
+        mcps.append("cloakbrowser")
+    if rid == "perf-hotpath-rust":
+        mcps.append("fast-anything")
+    return sorted(set(mcps))
 
 
 def find_focus(fp: dict, cwd: Path, prompt: str, intent: str, recipes: list[dict]) -> tuple[str, str, list[str]]:
@@ -554,6 +645,18 @@ def decide(prompt: str, cwd: Path, client: str = "claude", session: str | None =
                    else "not declared and no recipe names one")
     names = list((recipe or {}).get("capabilities") or [])
     notes = [recipe["notes"]] if recipe and recipe.get("notes") else []
+    stealth_recipe = next((r for r in recipes.get("recipes") or [] if r.get("id") == "external-web-audit-stealth"), None)
+    stealth_words = words_in(prompt, (stealth_recipe or {}).get("words") or [])
+    stealth_blocked = bool(stealth_words) and is_private_or_local_url(prompt)
+    stealth_allowed = bool(recipe and recipe.get("id") == "external-web-audit-stealth")
+    stealth_fallback = None
+    if stealth_allowed:
+        stealth_fallback = {"allowed": True, "reason": "authorized public external URL after standard Playwright block"}
+    elif stealth_blocked:
+        stealth_fallback = {"allowed": False, "reason": "blocked on localhost, file:// or private RFC 1918 network; use standard Playwright"}
+        notes.append("browser-stealth is blocked on localhost, file:// and private RFC 1918 networks; use standard Playwright")
+    steps = compose_steps(prompt, recipe, signals, recipes.get("recipes") or [])
+    tier = standard.get("tier") or "standard"
     for extra in recipes.get("additions") or []:
         if extra.get("intents") and intent not in extra["intents"]:
             continue
@@ -561,6 +664,7 @@ def decide(prompt: str, cwd: Path, client: str = "claude", session: str | None =
         if recipe and hit and extra["capability"] not in names:
             names.append(extra["capability"])
             notes.append(f"{extra['capability']} added: {extra['why']} (the request says {', '.join(hit)})")
+    mcp_req = required_mcps(prompt, recipe, names, stealth_allowed)
     servers = mcp_servers(root, folder)
     chosen = [choose_provider(name, recipes["capabilities"][name], client, signals, servers, limits, known)
               for name in names if name in (recipes.get("capabilities") or {})]
@@ -596,7 +700,8 @@ def decide(prompt: str, cwd: Path, client: str = "claude", session: str | None =
         "repository": {"name": fp["name"], "root": str(root), "revision": fp.get("revision"), "standard": bool(standard.get("present"))},
         "folder": folder, "folder_why": folder_why, "profile": profile, "profile_why": profile_why,
         "experience": experience_for(prompt, root) if recipe and recipe.get("experience") and signals & {"web", "static-web"} else None,
-        "signals": signal_rows, "recipe": recipe["id"] if recipe else None, "recipe_why": recipe_why, "alternatives": alternatives,
+        "signals": signal_rows, "recipe": recipe["id"] if recipe else None, "recipe_why": recipe_why, "tier": tier,
+        "mcp_required": mcp_req, "steps": steps, "alternatives": alternatives,
         "capabilities": chosen,
         "verification": {"command": commands.get("test"), "where": where, "proof": (recipe or {}).get("proof"),
                          "install": commands.get("install") if commands.get("test") else None},
@@ -607,6 +712,8 @@ def decide(prompt: str, cwd: Path, client: str = "claude", session: str | None =
         "pinned_executor": pinned_executor(prompt, root, intent),
         "task": {"key": None, "state": "none"},
     }
+    if stealth_fallback is not None:
+        decision["stealth_fallback"] = stealth_fallback
     if save:
         decision["task"] = track(decision, prompt, session, float(limits.get("task_ttl_h", DEFAULTS["task_ttl_h"])))
         if decision["task"]["state"] == "updated":
@@ -673,6 +780,12 @@ def render(decision: dict, limit: int = DEFAULTS["max_context_chars"]) -> str:
                      + (f", experience {exp['subprofile']} ({exp['why']})." if exp.get("subprofile") else "."))
     if decision["recipe"]:
         lines.append(f"Recipe {decision['recipe']}: {decision['recipe_why']}.")
+    if decision.get("tier") and decision.get("tier") != "standard":
+        lines.append(f"Tier: {decision['tier']}.")
+    if decision.get("steps"):
+        lines.append("Steps: " + " -> ".join(decision["steps"]) + ".")
+    if decision.get("mcp_required"):
+        lines.append("MCP required (on demand): " + ", ".join(decision["mcp_required"]) + ".")
     for item in decision["capabilities"]:
         if item["provider"]:
             lines.append(f"- {item['capability']}: {item['provider']} ({item['why']}).")

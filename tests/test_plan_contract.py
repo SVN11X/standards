@@ -208,6 +208,19 @@ class BuildTests(Base):
                                     repair=lambda m: seen.append(m) or json.dumps({"units": [unit(criteria=["ok"])]}))
         self.assertEqual((len(calls), len(seen)), (1, 1))
 
+    def test_constitution_check_flags_spec_leaks_and_forbidden_rules(self):
+        mem = self.repo / ".specify" / "memory"
+        mem.mkdir(parents=True)
+        (mem / "constitution.md").write_text("- MUST NOT use external telemetry\n- All units require tests\n", encoding="utf-8")
+        bad_spec = "# Feature\nUse PostgreSQL and CREATE TABLE users for storage.\n"
+        plan = {"units": [unit(goal="Add external telemetry client", criteria=["verify endpoint"])]}
+        issues = contract.constitution_check(plan, self.repo, spec_text=bad_spec)
+        fields = {i["field"] for i in issues}
+        self.assertIn("spec_separation", fields)
+        self.assertIn("constitution", fields)
+        clean = {"units": [unit(goal="Add local offline validator", criteria=["Unit tests pass"])]}
+        self.assertEqual(contract.constitution_check(clean, self.repo, spec_text="# Feature\nFR-001 Validate locally.\n"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

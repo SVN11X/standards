@@ -794,6 +794,12 @@ class OllamaOptions(unittest.TestCase):
         self.conf["executors"]["ollama"]["full_gpu_margin_mib"] = None
         self.assertNotIn("num_gpu", orchestrate.ollama_options("qwen2.5:7b", "classify", self.conf, {"vram_total_mib": 6144}, 4683073952))
 
+    def test_distilled_motion_and_perf_hotpath_references_stay_compact(self):
+        motion_skill = ROOT / "skills" / "motion-create" / "SKILL.md"
+        self.assertTrue(motion_skill.is_file())
+        self.assertLessEqual(len(motion_skill.read_text(encoding="utf-8").splitlines()), 130)
+        self.assertTrue((ROOT / "skills" / "repo-improve" / "references" / "perf-hotpath-rust.md").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

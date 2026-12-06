@@ -83,3 +83,63 @@ servers:
     leaves_machine: nothing by itself
     overlap: Claude Code and OpenCode already read and edit files with their own permissions.
     profiles: [software]
+  - name: blender-mcp
+    purpose: drive Blender scenes, meshes, materials and viewport renders on demand
+    status: assess
+    mode: read-write
+    recipe: scene-3d-blender
+    source: https://github.com/ahujasid/mcp-for-blender
+    launch: [uvx, mcp-for-blender]
+    pinned_tag: false
+    license: GPL-3.0
+    leaves_machine: nothing locally unless PolyHaven or Sketchfab asset fetches are enabled
+    overlap: Three.js web scenes (scene-3d-web). Enable only when .blend modeling or Blender rendering is requested.
+    profiles: [web, hardware]
+  - name: penpot-mcp
+    purpose: inspect and update Penpot prototypes, design tokens and vector layers on demand
+    status: assess
+    mode: read-write
+    recipe: web-motion-upgrade
+    source: https://github.com/penpot/penpot-mcp
+    launch: [npx, -y, "@penpot/mcp"]
+    pinned_tag: false
+    license: MPL-2.0
+    leaves_machine: design queries sent to the configured Penpot instance
+    overlap: web-improve from specs or screenshots. Enable only when .penpot files or Penpot design tokens are targeted.
+    profiles: [web]
+  - name: comfyui
+    purpose: execute local ComfyUI JSON workflows on demand for media generation
+    status: assess
+    mode: read-write
+    recipe: media-asset-prep
+    source: https://github.com/Comfy-Org/comfy-mcp
+    launch: [comfy-mcp]
+    pinned_tag: false
+    license: GPL-3.0
+    leaves_machine: nothing; runs on local ComfyUI server (serialized by heavy_job lock)
+    overlap: scripts/media.py search/attach for stock assets. Enable only for explicit local workflow generation.
+    profiles: [web, data-ai]
+  - name: cloakbrowser
+    purpose: stealth Chromium fallback only when standard Playwright is blocked on an authorized public external URL
+    status: assess
+    mode: browser
+    recipe: external-web-audit-stealth
+    source: https://github.com/CloakHQ/CloakBrowser-Agent
+    launch: [uvx, --from, cloakbrowser-agent, cloak-agent-mcp]
+    pinned_tag: false
+    license: MIT
+    leaves_machine: only the authorized public external pages it opens
+    overlap: Playwright Test and Playwright MCP. Never used for localhost, RFC 1918 networks, or local tests.
+    profiles: [web]
+  - name: fast-anything
+    purpose: profile bottlenecks and port critical hotpath functions to Rust with replay verification
+    status: assess
+    mode: read-write
+    recipe: perf-hotpath-rust
+    source: https://github.com/EL4CTEO/fast-anything
+    launch: [fast-anything, mcp]
+    pinned_tag: false
+    license: MIT
+    leaves_machine: nothing locally; replay recordings must never be committed to git
+    overlap: native language profilers. Enable only when explicit Rust hotpath porting is requested.
+    profiles: [software, data-ai, hardware, web]
