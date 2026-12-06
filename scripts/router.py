@@ -232,13 +232,20 @@ def owner_limits(root: Path) -> dict:
 def mcp_servers(root: Path, folder: str) -> set[str]:
     """Names of the MCP servers the project already configures, for any supported client."""
     names: set[str] = set()
+    candidates = []
     for base in {root, root / folder}:
         for name, key in ((".mcp.json", "mcpServers"), ("opencode.json", "mcp"), (".agents/mcp_config.json", "mcpServers")):
-            try:
-                data = json.loads((base / name).read_text(encoding="utf-8"))
-                names |= set((data.get(key) or {}).keys())
-            except (OSError, ValueError, AttributeError):
-                continue
+            candidates.append((base / name, key))
+    ag_global = Path(os.environ["ANTIGRAVITY_MCP_CONFIG"]) if os.environ.get("ANTIGRAVITY_MCP_CONFIG") else (
+        Path.home() / ".gemini" / "antigravity" / "mcp_config.json"
+    )
+    candidates.append((ag_global, "mcpServers"))
+    for path, key in candidates:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            names |= set((data.get(key) or {}).keys())
+        except (OSError, ValueError, AttributeError):
+            continue
     return names
 
 
@@ -304,7 +311,7 @@ def choose_provider(name: str, capability: dict, client: str, signals: set[str],
     if first:
         spec = next(p for p in capability["providers"] if p["id"] == first["provider"])
         detect = spec.get("detect") if isinstance(spec.get("detect"), dict) else {}
-        need = (f"Add it with: python scripts/orchestrate.py mcp config {detect['mcp']} --client {client if client in ('claude', 'opencode') else 'claude'}"
+        need = (f"Add it with: python scripts/orchestrate.py mcp config {detect['mcp']} --client {client if client in ('claude', 'opencode', 'antigravity') else 'claude'}"
                 if "mcp" in detect else f"{detect['which'][0]} is not installed" if "which" in detect
                 else f"The folder shows no {detect['signal']}" if "signal" in detect
                 else f"It needs a {detect['platform']} machine and this one is not" if "platform" in detect

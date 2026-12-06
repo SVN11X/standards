@@ -62,6 +62,35 @@ models:
      data: {stores: "no", trains: "no"}, capabilities: [tools], try_first: [tool-call],
      evidence: declared, checked: 2026-11-18, license: Llama-3-Community, size_gb: 4.7, context: 8K,
      notes: "Tool use. By size it can split with the CPU on a 6 GB card."}
+  # Lote 1 models downloaded and verified on 2026-12-06 from `ollama show` / `/api/show` and Hugging Face model cards.
+  - {id: "bonsai-2:9b", executor: ollama, provider: ollama-local, source: "https://ollama.com/library/bonsai-2", cost: local,
+     data: {stores: "no", trains: "no"}, capabilities: [vision, tools], try_first: [],
+     evidence: declared, checked: 2026-12-06, license: Apache-2.0, size_gb: 3.18, context: 256K,
+     notes: "Ternary weights (Q2_0 in Ollama, 9.0B). /api/show reports completion, vision, tools and thinking (default true)."}
+  - {id: "lfm3:1.7b", executor: ollama, provider: ollama-local, source: "https://ollama.com/library/lfm3", cost: local,
+     data: {stores: "no", trains: "no"}, capabilities: [tools], try_first: [classify, tool-call],
+     evidence: declared, checked: 2026-12-06, license: LFM-Open-1.0, size_gb: 1.1, context: 256K,
+     notes: "Tri-hybrid lightweight agent model (1.7B, Q4_K_M). /api/show reports completion, tools and thinking."}
+  - {id: "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M", executor: ollama, provider: ollama-local, source: "https://huggingface.co/openbmb/MiniCPM5-2B-GGUF", cost: local,
+     data: {stores: "no", trains: "no"}, capabilities: [tools], try_first: [tool-call],
+     evidence: declared, checked: 2026-12-06, license: Apache-2.0, size_gb: 1.56, context: 128K,
+     notes: "GGUF Q4_K_M (2.52B). /api/show reports tools, thinking and completion. License read from Hugging Face cardData."}
+  - {id: "granite4.2:3b", executor: ollama, provider: ollama-local, source: "https://ollama.com/library/granite4.2", cost: local,
+     data: {stores: "no", trains: "no"}, capabilities: [tools], try_first: [classify, extract, tool-call],
+     evidence: declared, checked: 2026-12-06, license: Apache-2.0, size_gb: 2.24, context: 128K,
+     notes: "3.7B Q4_K_M. /api/show reports tools, thinking and completion."}
+  - {id: "glm-ocr", executor: ollama, provider: ollama-local, source: "https://ollama.com/library/glm-ocr", cost: local,
+     data: {stores: "no", trains: "no"}, capabilities: [vision, tools], try_first: [], kind: ocr,
+     evidence: declared, checked: 2026-12-06, license: MIT, size_gb: 2.66, context: 128K,
+     notes: "Document OCR only (891.14M F16), never general chat. License MIT from zai-org/GLM-OCR on Hugging Face."}
+  - {id: "hf.co/mradermacher/DeepCoder-1.5B-Preview-GGUF:Q4_K_M", executor: ollama, provider: ollama-local, source: "https://huggingface.co/mradermacher/DeepCoder-1.5B-Preview-GGUF", cost: local,
+     data: {stores: "no", trains: "no"}, capabilities: [tools], try_first: [fix-bug],
+     evidence: declared, checked: 2026-12-06, license: MIT, size_gb: 1.12, context: 128K,
+     notes: "GGUF Q4_K_M (1.78B) for parallel code reasoning. License MIT from Hugging Face cardData."}
+  - {id: "embeddinggemma-2:440m", executor: ollama, provider: ollama-local, source: "https://ollama.com/library/embeddinggemma-2", cost: local,
+     data: {stores: "no", trains: "no"}, capabilities: [embedding, vision], try_first: [], kind: embedding,
+     evidence: declared, checked: 2026-12-06, license: Apache-2.0, size_gb: 0.67, context: 256K,
+     notes: "Multimodal text+image embeddings only (271M Q8_0), never chat. License Apache-2.0 from google/embeddinggemma-2 on Hugging Face."}
 
   # Free models served by OpenCode. All were listed as free for a limited time and usable only from OpenCode.
   # A model that was withdrawn leaves `opencode models`, and the analyzer then reports it as retired.
@@ -242,6 +271,26 @@ models:
      evidence: declared, checked: 2026-11-22, role: cross-family-review,
      notes: "Cross-family second opinion for code reviews and plan critiques inside Antigravity."}
 
+  # Native session aliases for Claude Code (Anthropic subscription).
+  # Scope: claude-code-native only. Distinct from the claude-* entries under executor: antigravity above
+  # (which live under Antigravity's own Google AI Pro subscription and scope: antigravity-native).
+  # Numeric limits, context windows, licenses, and retention policies stay null/unknown until verified on an official page.
+  - {id: sonnet, executor: claude-code, provider: claude-code-subscription,
+     source: "https://docs.anthropic.com/en/docs/claude-code/model-config", cost: subscription, scope: claude-code-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: candidate, requests_per_day: null, context: null, license: null, role: daily-default,
+     notes: "Balanced Claude Code session alias for daily multi-file work and fast implementation."}
+  - {id: opus, executor: claude-code, provider: claude-code-subscription,
+     source: "https://docs.anthropic.com/en/docs/claude-code/model-config", cost: subscription, scope: claude-code-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: candidate, requests_per_day: null, context: null, license: null, role: deep-reasoning,
+     notes: "Strongest Claude Code session alias for architecture, audits, and second opinions."}
+  - {id: haiku, executor: claude-code, provider: claude-code-subscription,
+     source: "https://docs.anthropic.com/en/docs/claude-code/model-config", cost: subscription, scope: claude-code-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools], try_first: [],
+     evidence: candidate, requests_per_day: null, context: null, license: null, role: fast-fallback,
+     notes: "Fast lightweight Claude Code alias for lookups and mechanical runner tasks."}
+
 # Specialists per job, from the owner's plan of 2026-11-21. Nothing here routes or runs: no executor reads this list.
 # It is the order in which to evaluate candidates for a job and the test each one passes before it is wired to a real
 # caller, one specialist per change, for one consumer project and one pending task. Before a download, record the exact
@@ -253,24 +302,42 @@ specialists:
     result: a label, JSON or text
     order:
       - {name: "qwen3.5:4b", evidence: declared, notes: "Installed baseline."}
+      - {name: "lfm3:1.7b", evidence: declared, notes: "Installed Lote 1 lightweight agent and structured extraction model."}
+      - {name: "granite4.2:3b", evidence: declared, notes: "Installed Lote 1 model with controllable thinking."}
       - {name: Granite 4.1 3B, source: "https://huggingface.co/ibm-granite/granite-4.1-3b", evidence: candidate,
          notes: "First to try if Spanish extraction fails. In Ollama as granite4.1:3b, see the entry above."}
-      - {name: MiniCPM5 2B, source: "https://huggingface.co/openbmb", evidence: candidate}
+      - {name: "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M", evidence: declared, notes: "Installed Lote 1 2B GGUF model."}
       - {name: Phi-4-mini, evidence: candidate, notes: "In Ollama as phi4-mini, see the entry above."}
-      - {name: Ministral 3 3B, evidence: candidate, notes: "Only if the job also needs images."}
+      - {name: "phi4-mini-reasoning", evidence: candidate, notes: "Lote 2 reasoning variant."}
+      - {name: "ministral-3:3b", evidence: candidate, notes: "Lote 2. Only if the job also needs images."}
+      - {name: "hf.co/ggml-org/SmolLM3-3B-GGUF:Q4_K_M", source: "https://huggingface.co/ggml-org/SmolLM3-3B-GGUF", evidence: candidate, notes: "Lote 2 compact 3B generalist."}
+      - {name: "hf.co/tiiuae/Falcon-H1-Tiny-R-0.6B-GGUF", source: "https://huggingface.co/tiiuae/Falcon-H1-Tiny-R-0.6B-GGUF", evidence: candidate, notes: "Lote 2 sub-1B reasoning candidate."}
+      - {name: "hf.co/tiiuae/Falcon-H1-1.5B-Instruct-GGUF", source: "https://huggingface.co/tiiuae/Falcon-H1-1.5B-Instruct-GGUF", evidence: candidate, notes: "Lote 2 1.5B hybrid candidate."}
+      - {name: "qwen3.5:0.8b", evidence: candidate, notes: "Lote 2 ultralight parallel candidate."}
+      - {name: "qwen3.5:2b", evidence: candidate, notes: "Lote 2 ultralight parallel candidate."}
+      - {name: "bonsai-2:4b", evidence: candidate, notes: "Lote 2 ternary parallel candidate."}
+      - {name: "bonsai-2:2b", evidence: candidate, notes: "Lote 2 ternary ultralight candidate."}
     test: "Required fields, values, accents and facts kept. Count the deviations on Spanish and English cases and the median time."
   - job: plan and program
     result: a plan, a function call or a patch
     order:
       - {name: "qwen3.5:9b", evidence: declared, notes: "Plans. planning.local_model in settings/orchestration.yml."}
+      - {name: "bonsai-2:9b", evidence: declared, notes: "Installed Lote 1 ternary 9B with thinking/tools."}
+      - {name: "hf.co/mradermacher/DeepCoder-1.5B-Preview-GGUF:Q4_K_M", evidence: declared, notes: "Installed Lote 1 parallel code reasoning model."}
+      - {name: "mimo-v2.6:9b", evidence: candidate, notes: "Lote 2 coding/agent 9B candidate."}
+      - {name: "qwen2.5-coder:7b", evidence: candidate, notes: "Lote 2 coding 7B candidate."}
+      - {name: "deepseek-r1:8b", evidence: candidate, notes: "Lote 2 reasoning 8B candidate."}
+      - {name: "deepseek-r1:1.5b", evidence: candidate, notes: "Lote 2 compact reasoning 1.5B candidate."}
       - {name: FunctionGemma 270M, evidence: candidate, notes: "Closed function calls. In Ollama as functiongemma:270m."}
-      - {name: StarCoder2 3B, evidence: candidate, notes: "Code completion."}
-      - {name: Qwen2.5-Coder 1.5B, evidence: candidate, notes: "Control."}
+      - {name: "starcoder2:3b", evidence: candidate, notes: "Lote 2 code completion."}
+      - {name: "qwen2.5-coder:1.5b", evidence: candidate, notes: "Lote 2 lightweight code control."}
     test: "Plan files and criteria validated. For tools, valid arguments and the turn after the call. An edit is measured with OpenCode on fix-bug or fix-multi."
   - job: inspect screenshots
     result: a finding with its place on the screen
     order:
       - {name: "qwen3.5:4b", evidence: declared}
+      - {name: "bonsai-2:9b", evidence: declared, notes: "Installed Lote 1 vision-capable model."}
+      - {name: "gemma4:e4b-it-qat", evidence: candidate, notes: "Lote 2 vision upgrade over e2b."}
       - {name: "MiniCPM V 4.7 (explicit tag :1b)", source: "https://huggingface.co/openbmb", evidence: candidate,
          notes: "A GGUF needs its weights and its projector from the same release."}
       - {name: Gemma 4 E2B QAT, evidence: candidate, notes: "If the others miss controls. In Ollama as gemma4:e2b-it-qat."}
@@ -278,19 +345,32 @@ specialists:
   - job: digitize documents
     result: pages, blocks and cells
     order:
-      - {name: PaddleOCR-VL-1.5, source: "https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.5", evidence: candidate,
-         notes: "Spanish and English. First to try when a table of the notes extractor is misread, before another chat model."}
-      - {name: Granite Docling 258M, source: "https://huggingface.co/ibm-granite/granite-docling-258M", evidence: candidate,
-         notes: "Structure."}
+      - {name: "glm-ocr", evidence: declared, notes: "Installed Lote 1 OCR specialist (kind: ocr)."}
+      - {name: "hf.co/PaddlePaddle/PaddleOCR-VL-1.8-GGUF", source: "https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8-GGUF", evidence: candidate,
+         notes: "Lote 2 (updates PaddleOCR-VL-1.5). Spanish and English tables."}
+      - {name: "hf.co/infil00p/granite-docling-258M-GGUF:Q4_K_M", source: "https://huggingface.co/infil00p/granite-docling-258M-GGUF", evidence: candidate,
+         notes: "Lote 2 document structure GGUF."}
       - {name: MiniCPM-OCR-1.0, source: "https://huggingface.co/openbmb", evidence: candidate, notes: "English."}
       - {name: OCR-Jev, evidence: candidate, notes: "To compare doubtful readings."}
     test: "One table, two columns and one scan, compared with a human correction for numbers and order. Page and reference saved to resume."
+  - job: rerank and route decisions
+    result: ranked search passages or structured routing/yes-no decisions
+    order:
+      - {name: "embeddinggemma-2:440m", evidence: declared, notes: "Installed Lote 1 multimodal text+image embedding model (kind: embedding)."}
+      - {name: "d3:2b", source: "https://ollama.com/library/d3", evidence: candidate,
+         notes: "Compatible with Ollama /api/chat (kind: decision, ~3.62 GB in VRAM: pairs only with an embedding model on 6 GB)."}
+      - {name: "hf.co/giladgd/Qwen3-Reranker-0.6B-GGUF:Q4_K_M", source: "https://huggingface.co/giladgd/Qwen3-Reranker-0.6B-GGUF", evidence: candidate,
+         notes: "kind: reranker. Needs a custom /api/generate scorer or llama-server because Ollama lacks a native /api/rerank endpoint."}
+      - {name: "pplx-decider-flash:4b", evidence: candidate, notes: "Lote 2 decision/routing candidate."}
+    test: "Reranker improves recall@5 over FTS+vector baseline on memory.py eval; decision models stay excluded from general chat."
   - job: transcribe or read aloud
     result: text with times, or an audio file
     order:
       - {name: Whisper large-v3, evidence: in use, notes: "Already used by the notes extractor. Turbo for new audio."}
       - {name: Kokoro 82M, source: "https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md", evidence: candidate,
          notes: "Fixed questions read in Spanish."}
+      - {name: "lfm3-omni:2b", evidence: candidate, notes: "Lote 2 speech/omni candidate (kind: speech)."}
+      - {name: "phonon:40m", evidence: candidate, notes: "Lote 2 ultralight voice candidate (kind: speech)."}
       - {name: VoxCPM2, evidence: candidate, notes: "Interactive voice only."}
       - {name: MiniCPM-o 4.5, source: "https://huggingface.co/openbmb", evidence: candidate, notes: "Interactive voice only."}
     test: "Reuse the 131 transcriptions of the extractor. Listen for service names and acronyms. Check the language and that the WAV plays."

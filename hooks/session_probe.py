@@ -102,6 +102,9 @@ def context(cwd: Path, client: str = "claude") -> str | None:
             try:
                 sys.path.insert(0, str(handoff_script.parent))
                 import handoff
+                incoming = handoff.summary_line(root, assigned_to="claude-code")
+                if incoming:
+                    text += "\n" + incoming
                 status_line = handoff.claude_status_line(root)
                 if status_line:
                     text += "\n" + status_line

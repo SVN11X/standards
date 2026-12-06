@@ -5,10 +5,11 @@ Translates Antigravity camelCase hook payloads (SessionStart, PreToolUse,
 PostToolUse, PreInvocation, Stop) to the shared hook modules in this folder
 without duplicating rules or changing Claude Code's hook contracts.
 
-Usage: python hooks/antigravity_hook.py <session-start|pre-tool|post-tool|pre-invocation|stop>
+Usage: python hooks/antigravity_hook.py <session-start|pre-tool|post-tool|pre-invocation|reinject|stop|check>
 """
 from __future__ import annotations
 
+import argparse
 import contextlib
 import hashlib
 import json
@@ -305,7 +306,8 @@ def handle_pre_invocation(data: dict) -> dict:
     session_key = session or raw_session
     last_input = str(data.get("lastUserInput") or "")
 
-    styled = messages = resumed = routed = shifts = assigned_text = None
+    styled = messages = resumed = shifts = assigned_text = None
+    parts: dict = {}
     if _prompt_changed(session_key, last_input):
         try:
             import route_prompt
@@ -345,7 +347,7 @@ def handle_pre_invocation(data: dict) -> dict:
                 pass
         try:
             import route_prompt
-            routed = route_prompt.context(prompt_data, client="antigravity")
+            parts = route_prompt.context_parts(prompt_data, client="antigravity")
         except Exception:  # noqa: BLE001
             pass
 
@@ -354,10 +356,97 @@ def handle_pre_invocation(data: dict) -> dict:
     except Exception:  # noqa: BLE001
         pass
 
-    combined = "\n\n".join(part for part in (styled, shifts, assigned_text, messages, resumed, routed) if part)
+    blocks = [
+        ("style", styled, "always"),
+        ("shifts", shifts, "always"),
+        ("handoff", assigned_text, "always"),
+        ("peerbox", messages, "always"),
+        ("supervisor", resumed, "always"),
+        ("router", parts.get("router"), "once"),
+        ("recall", parts.get("recall"), "lines"),
+    ]
+    log_data = {"session_id": session_key, "transcript_path": str(data.get("transcriptPath") or "")}
+    try:
+        import context_log
+        sent, row = context_log.select(log_data, blocks)
+        context_log.log({**row, "hook": "Antigravity:PreInvocation"})
+    except Exception:  # noqa: BLE001 (the log never changes what the session gets)
+        sent = [text for _, text, _ in blocks if text]
+    combined = "\n\n".join(t for t in sent if t)
     if not combined:
         return {}
     return {"injectSteps": [{"systemMessage": {"systemMessage": combined}}]}
+
+
+def handle_reinject(data: dict) -> dict:
+    """Restore key AGENTS.md and plan rules after compaction, resetting context_log for this session."""
+    _bootstrap_env()
+    cwd = resolve_cwd(data)
+    session = shift_session_id(data)
+    session_key = session or raw_session_id(data)
+    text = None
+    try:
+        import reinject
+        text = reinject.context(cwd)
+    except Exception:  # noqa: BLE001
+        text = None
+    try:
+        import style
+        styled = style.startup_lines(session)
+        text = "\n".join(t for t in (text, styled) if t) or None
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import context_log
+        log_data = {"session_id": session_key, "transcript_path": str(data.get("transcriptPath") or "")}
+        context_log.forget(log_data)
+        context_log.log({
+            "date": context_log.now().replace(microsecond=0).isoformat(),
+            "session": context_log.session_key(log_data),
+            "hook": "Antigravity:Reinject",
+            "blocks": {"reinject": len(text or "")},
+            "sent_chars": len(text or ""),
+            "skipped_chars": 0,
+        })
+    except Exception:  # noqa: BLE001
+        pass
+    if not text:
+        return {}
+    return {"injectSteps": [{"systemMessage": {"systemMessage": text}}]}
+
+
+def run_checks(
+    cwd: Path,
+    command: str | None = None,
+    file_path: Path | None = None,
+    with_style: bool = False,
+    session: str = "",
+) -> dict:
+    """Unified hook validation runner for guard.py, secret_scan.py, and style.py."""
+    _bootstrap_env()
+    checks: list[dict] = []
+    overall = "allow"
+    if command is not None:
+        res = handle_pre_tool({"cwd": str(cwd), "toolCall": {"name": "run_command", "args": {"CommandLine": command}}})
+        decision = res.get("decision", "allow")
+        checks.append({"hook": "guard", "decision": decision, **({"reason": res["reason"]} if res.get("reason") else {})})
+        if decision == "deny":
+            overall = "deny"
+        elif decision == "force_ask" and overall == "allow":
+            overall = "force_ask"
+    if file_path is not None:
+        target = file_path if file_path.is_absolute() else (cwd / file_path)
+        content = target.read_text(encoding="utf-8", errors="replace") if target.is_file() else ""
+        res = handle_pre_tool({"cwd": str(cwd), "toolCall": {"name": "write_to_file", "args": {"TargetFile": str(target), "CodeContent": content}}})
+        decision = res.get("decision", "allow")
+        checks.append({"hook": "secret_scan", "path": str(target), "decision": decision, **({"reason": res["reason"]} if res.get("reason") else {})})
+        if decision == "deny":
+            overall = "deny"
+    if with_style:
+        import style
+        lines = style.startup_lines(session)
+        checks.append({"hook": "style", "decision": "allow", "lines": lines or ""})
+    return {"decision": overall, "checks": checks}
 
 
 def _handoff_stop_decision(cwd: Path, session_key: str) -> dict | None:
@@ -428,6 +517,7 @@ HANDLERS = {
     "pre-tool": handle_pre_tool,
     "post-tool": handle_post_tool,
     "pre-invocation": handle_pre_invocation,
+    "reinject": handle_reinject,
     "stop": handle_stop,
 }
 
@@ -442,6 +532,19 @@ def dispatch(event: str, data: dict) -> dict:
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     event = args[0] if args else ""
+    if event == "check":
+        parser = argparse.ArgumentParser(prog="antigravity_hook.py check")
+        parser.add_argument("--cwd", type=Path, default=Path.cwd())
+        parser.add_argument("--command", help="shell command to validate with guard.py")
+        parser.add_argument("--file", dest="file_path", type=Path, help="file path to scan with secret_scan.py")
+        parser.add_argument("--style", action="store_true", help="include direct-answer style rules from style.py")
+        parser.add_argument("--session", default="antigravity-check")
+        parser.add_argument("--json", action="store_true")
+        parsed = parser.parse_args(args[1:])
+        result = run_checks(parsed.cwd, command=parsed.command, file_path=parsed.file_path,
+                            with_style=parsed.style, session=parsed.session)
+        print(json.dumps(result, ensure_ascii=False, indent=2 if parsed.json else None))
+        return 2 if result["decision"] == "deny" else 3 if result["decision"] == "force_ask" else 0
     if hasattr(sys.stdin, "reconfigure"):
         sys.stdin.reconfigure(encoding="utf-8-sig")
     try:

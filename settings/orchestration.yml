@@ -146,8 +146,35 @@ executors:
     # A model split between GPU and CPU was several times slower on a 6 GB card. Below this share it is used
     # only when its own bench history passes for the task.
     min_gpu_share: 0.9
-    # Embedding models answer no chat. They serve local search only.
-    never_chat: [qwen3-embedding:0.6b]
+    # Embedding and OCR models answer no general chat. They serve local search or document OCR only.
+    never_chat: [qwen3-embedding:0.6b, embeddinggemma-2:440m, glm-ocr]
+    # Co-resident profiles sized for a 6 GB GPU (weights + q8_0 KV cache at num_ctx 4096 <= 5120 MiB).
+    parallel_profiles:
+      vram_budget_mib: 5120
+      num_ctx: 4096
+      kv_cache_type: q8_0
+      num_parallel: 2
+      profiles:
+        agents-light:
+          models: [lfm3:1.7b, "hf.co/mradermacher/DeepCoder-1.5B-Preview-GGUF:Q4_K_M", qwen3-embedding:0.6b]
+          num_ctx: 4096
+          num_parallel: 2
+        code-tools:
+          models: ["hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M", "hf.co/mradermacher/DeepCoder-1.5B-Preview-GGUF:Q4_K_M", embeddinggemma-2:440m]
+          num_ctx: 4096
+          num_parallel: 1
+        reasoning-search:
+          models: [bonsai-2:9b, qwen3-embedding:0.6b]
+          num_ctx: 4096
+          num_parallel: 1
+        ocr-agent:
+          models: [glm-ocr, lfm3:1.7b]
+          num_ctx: 4096
+          num_parallel: 1
+        granite-code:
+          models: [granite4.2:3b, "hf.co/mradermacher/DeepCoder-1.5B-Preview-GGUF:Q4_K_M"]
+          num_ctx: 4096
+          num_parallel: 1
     think: false
     num_ctx: 4096
     # Fixed sampling, so two runs of one model and task can be compared, in the bench and in real calls.
@@ -184,6 +211,38 @@ executors:
   # Antigravity App and CLI (agy) are native clients integrated via their own plugin (`standard.py antigravity-plugin`).
   # Never add an antigravity executor here or invoke `agy -p` over personal OAuth from third-party tools.
   # External Gemini calls from OpenCode or `delegate api` must use GEMINI_API_KEY (settings/providers.yml: gemini) or Vertex AI.
+
+# Equivalent client modes (`claude-code` | `antigravity`). Both modes share the same tools, skills, agents, MCP catalog,
+# and local Ollama pool (`executors.ollama`, `planning.local_model`, `memory.model`). Only the native remote models change.
+# Neither `antigravity` nor `claude-code` may appear under `tasks:` or `executors:`.
+provider_modes:
+  default: claude-code
+  shared_local_executor: ollama
+  modes:
+    claude-code:
+      executor: claude-code
+      scope: claude-code-native
+      roles:
+        daily-default: {model: sonnet, alternatives: []}
+        deep-reasoning: {model: opus, alternatives: []}
+        fast-execution: {model: sonnet, alternatives: [haiku]}
+        fast-fallback: {model: haiku, alternatives: []}
+        second-opinion:
+          model: opus
+          alternatives: []
+          note: "In Claude Code, pair with local Ollama/OpenCode/API review via review.py; never invoke agy OAuth."
+    antigravity:
+      executor: antigravity
+      scope: antigravity-native
+      roles:
+        daily-default: {model: gemini-pro-orchestrator-neon, alternatives: [gemini-pro-orchestrator-g1-pro]}
+        deep-reasoning: {model: gemini-4-neon-high, alternatives: [gemini-4-neon-xhigh, gemini-4-argon-high]}
+        fast-execution: {model: gemini-4-hydrogen-medium, alternatives: [gemini-4-hydrogen-high, gemini-4-hydrogen-low]}
+        fast-fallback: {model: gemini-3.8-flash-medium, alternatives: [gemini-3.8-flash-low, gemini-3.8-flash-high]}
+        second-opinion:
+          model: gpt-oss-120b-medium
+          alternatives: [claude-opus-5-5-high, claude-sonnet-5-5-high]
+          note: "Native Antigravity models under scope antigravity-native; never reuse Claude Code credentials."
 
 # Cross-model review (scripts/review.py). A reviewer reads one part of a diff per call, so a long diff is never
 # cut at its context limit. With num_ctx 4096 and a reply of 1500 tokens, 6000 characters of code plus the

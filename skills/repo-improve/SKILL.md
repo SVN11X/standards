@@ -95,11 +95,11 @@ Hand each topic to the skill that owns it:
 
 Each improvement is its own commit, verified with the check before the next one starts, so any of them can be reverted alone. Open the pull request with a Conventional Commits title (for example `refactor: adopt the repository standard`) and a body that copies `.github/pull_request_template.md` with every section filled: Task, What I understood, Assumptions, Decisions, Not done, How to verify. Write the body to a file outside the repository and use `gh pr create --title "..." --body-file <file>`. Then wait for the check and fix it if it fails. Group them in one pull request, or one per improvement if the owner prefers. In a chat without repository access, deliver one patch for `git am` instead, and a ZIP only when the owner asks. Never paste whole files or logs in the reply. Record decisions in `docs/decisions/` and surviving assumptions in `docs/assumptions.md`. Update the task list in `docs/improvement-plan.md` as you go.
 
-## Models in Claude Code
+## Models and subagents
 
-- Plan with the strongest model and execute with a balanced one: the owner can set the model to `opusplan`, which uses Opus in plan mode and Sonnet after the plan is approved. Do the diagnosis and the list in plan mode.
-- Delegate mechanical steps (the check, move plans, regenerating `AGENTS.md`, tests, builds) to the `standard-runner` subagent, which runs on Haiku, when it is available.
-- Delegate deep code audits to the `deep-reviewer` subagent, which runs on Opus, when it is available.
+- Plan with the strongest role and execute with the balanced default: check `python <standard>/scripts/orchestrate.py mode` for the active provider's `deep-reasoning` and `daily-default` models. Do the diagnosis and the list in plan mode.
+- Delegate mechanical steps (the check, move plans, regenerating `AGENTS.md`, tests, builds) to the `standard-runner` subagent (`fast-fallback` role) when it is available.
+- Delegate deep code audits to the `deep-reviewer` subagent (`deep-reasoning` role) when it is available.
 
 ## 6. Leave a trail
 

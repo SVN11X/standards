@@ -153,6 +153,21 @@ def main() -> int:
         data["prompt"] = own_words(str(data.get("prompt") or ""))
     except Exception:  # noqa: BLE001 (fail open, the request must go through)
         pass
+    assigned_text = None
+    continue_assigned = False
+    try:
+        scripts = router_dir()
+        if scripts is not None and (scripts / "handoff.py").is_file():
+            if str(scripts) not in sys.path:
+                sys.path.insert(0, str(scripts))
+            import handoff
+            if handoff.is_continue_assigned(str(data.get("prompt") or "")):
+                continue_assigned = True
+                cwd = Path(data.get("cwd") or os.getcwd())
+                bundle = handoff.resume_bundle(cwd, for_client="claude-code")
+                assigned_text = handoff.render_resume(bundle, scripts / "handoff.py")
+    except Exception:  # noqa: BLE001 (fail open, the request must go through)
+        pass
     try:
         parts = context_parts(data)
     except Exception:  # noqa: BLE001 (fail open, the request must go through)
@@ -161,17 +176,20 @@ def main() -> int:
         messages = inbox(data)
     except Exception:  # noqa: BLE001 (a message never blocks a request)
         messages = None
-    try:
-        resumed = resume_plans(data)
-    except Exception:  # noqa: BLE001 (the supervisor never blocks a request)
-        resumed = None
+    resumed = None
+    if not continue_assigned:
+        try:
+            resumed = resume_plans(data)
+        except Exception:  # noqa: BLE001 (the supervisor never blocks a request)
+            resumed = None
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import style
         styled = style.from_prompt(str(data.get("prompt") or ""), str(data.get("session_id") or ""))
     except Exception:  # noqa: BLE001
         styled = None
-    blocks = [("style", styled, "always"), ("peerbox", messages, "always"), ("supervisor", resumed, "always"),
+    blocks = [("style", styled, "always"), ("handoff", assigned_text, "always"),
+              ("peerbox", messages, "always"), ("supervisor", resumed, "always"),
               ("router", parts.get("router"), "once"), ("recall", parts.get("recall"), "lines")]
     try:
         import context_log
