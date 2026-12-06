@@ -1422,7 +1422,7 @@ def skill_names() -> list[str]:
 
 # Scripts the skills call from the bundled copy of the standard, next to standard.py.
 BUNDLED_SCRIPTS = ("standard.py", "guardrails.py", "orchestrate.py", "verify.py", "evidence.py", "preserve.py", "adversarial.py",
-                   "safe_patch.py", "memory.py", "bench_tasks.py", "analyze.py", "providers.py",
+                   "safe_patch.py", "memory.py", "bench_tasks.py", "analyze.py", "providers.py", "usage.py",
                    # The executor loop, the planner and the router. verify.py and adversarial.py import them.
                    "execute.py", "workplan.py", "review.py", "scheduler.py", "resources.py", "plan_autopilot.py",
                    "plan_contract.py", "planner.py", "repo_fingerprint.py", "router.py", "blockers.py", "supervisor.py", "reuse.py", "readiness.py", "peerbox.py", "recall.py", "handoff.py",
@@ -1454,7 +1454,7 @@ def cmd_package_skills(out_dir: Path) -> None:
     for script in BUNDLED_SCRIPTS:
         shutil.copy2(STANDARD_ROOT / "scripts" / script, snapshot / "scripts" / script)
     (snapshot / "hooks").mkdir()
-    for hook in ("guard.py", "secret_scan.py", "autopilot.py"):
+    for hook in ("guard.py", "secret_scan.py", "autopilot.py", "context_log.py"):
         shutil.copy2(STANDARD_ROOT / "hooks" / hook, snapshot / "hooks" / hook)
     shutil.copytree(STANDARD_ROOT / "schemas", snapshot / "schemas", ignore=ignore)
     (snapshot / "settings").mkdir()
@@ -1533,7 +1533,7 @@ ANTIGRAVITY_ALLOWED_TOOLS = {
 }
 ANTIGRAVITY_HOOK_MODULES = (
     "antigravity_hook.py", "guard.py", "secret_scan.py", "session_probe.py",
-    "route_prompt.py", "shift_notice.py", "autopilot.py", "style.py",
+    "route_prompt.py", "shift_notice.py", "autopilot.py", "style.py", "context_log.py",
 )
 
 
@@ -1741,6 +1741,7 @@ def cmd_antigravity_plugin(out_dir: Path) -> None:
         (out_dir / "skills").mkdir()
         for name in skill_names():
             shutil.copytree(packaged / name, out_dir / "skills" / name)
+    (out_dir / "skills" / "assigned-tasks").mkdir(parents=True, exist_ok=True)
     write_text(out_dir / "skills" / "assigned-tasks" / "SKILL.md", antigravity_assigned_tasks_skill())
     (out_dir / "agents").mkdir()
     for card in sorted((STANDARD_ROOT / "agents").glob("*.md")):

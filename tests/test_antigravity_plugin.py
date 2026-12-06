@@ -4,7 +4,6 @@ from __future__ import annotations
 import contextlib
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -651,7 +650,7 @@ class HandoffWorkflowTests(unittest.TestCase):
         self.assertIn(t1["id"], stop1["reason"])
 
         # Completing t1 changes the snapshot, resets stalls, and continues for t2.
-        handoff.update_task(t1["id"], "start")
+        handoff.update_task(t1["id"], "in_progress")
         handoff.update_task(t1["id"], "done", commit_sha="abc1234", result="done t1")
         stop2 = antigravity_hook.dispatch("stop", {
             "conversationId": "ag-stop-1",

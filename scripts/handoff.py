@@ -180,7 +180,7 @@ def list_tasks(
         params.append(state)
     where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
     with contextlib.closing(connect()) as db:
-        rows = db.execute(f"SELECT * FROM tasks{where} ORDER BY created ASC, id ASC", params).fetchall()
+        rows = db.execute(f"SELECT * FROM tasks{where} ORDER BY created ASC, rowid ASC", params).fetchall()
         return [_row_to_dict(row) for row in rows]
 
 
