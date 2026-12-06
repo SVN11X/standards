@@ -181,6 +181,9 @@ executors:
   claude:
     # Used by bench only. Claude Code itself is the planner and does not delegate to itself.
     command: [claude, -p, --permission-mode, acceptEdits, "{message}"]
+  # Antigravity App and CLI (agy) are native clients integrated via their own plugin (`standard.py antigravity-plugin`).
+  # Never add an antigravity executor here or invoke `agy -p` over personal OAuth from third-party tools.
+  # External Gemini calls from OpenCode or `delegate api` must use GEMINI_API_KEY (settings/providers.yml: gemini) or Vertex AI.
 
 # Cross-model review (scripts/review.py). A reviewer reads one part of a diff per call, so a long diff is never
 # cut at its context limit. With num_ctx 4096 and a reply of 1500 tokens, 6000 characters of code plus the

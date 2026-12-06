@@ -8,6 +8,7 @@ Commands:
   templates OUT_DIR          build one template repository per profile
   package-skills OUT_DIR     bundle the skills with a pinned copy of the standard
   skills-repo OUT_DIR        build the public skills repository and its release archives
+  antigravity-plugin OUT_DIR build the native Antigravity App and CLI plugin bundle
   migrate PATH --profile NAME   propose a move plan for an existing repository, then apply it with --apply
   github PATH [--apply]      show or apply the GitHub settings: About panel, features, security, labels
   notes PATH VERSION         print the CHANGELOG.md section of a version, for release notes
@@ -1424,7 +1425,7 @@ BUNDLED_SCRIPTS = ("standard.py", "guardrails.py", "orchestrate.py", "verify.py"
                    "safe_patch.py", "memory.py", "bench_tasks.py", "analyze.py", "providers.py", "usage.py",
                    # The executor loop, the planner and the router. verify.py and adversarial.py import them.
                    "execute.py", "workplan.py", "review.py", "scheduler.py", "resources.py", "plan_autopilot.py",
-                   "plan_contract.py", "planner.py", "repo_fingerprint.py", "router.py", "blockers.py", "supervisor.py", "reuse.py", "readiness.py", "peerbox.py", "recall.py",
+                   "plan_contract.py", "planner.py", "repo_fingerprint.py", "router.py", "blockers.py", "supervisor.py", "reuse.py", "readiness.py", "peerbox.py", "recall.py", "handoff.py",
                    # Learning, writing and media checks the web-improve and docs-review skills call.
                    "learning_check.py", "text_check.py", "media.py",
                    # The checked merge the guard hook points to when the owner allows merges.
@@ -1493,7 +1494,7 @@ def cmd_skills_repo(out_dir: Path) -> None:
     for folder in ("agents", "hooks"):
         if (STANDARD_ROOT / folder).exists():
             shutil.copytree(STANDARD_ROOT / folder, repo / folder,
-                            ignore=shutil.ignore_patterns("README.md", "__pycache__"))
+                            ignore=shutil.ignore_patterns("README.md", "__pycache__", "antigravity_hook.py"))
     readme = (STANDARD_ROOT / "skills" / "published-readme.md.tmpl").read_text(encoding="utf-8")
     write_text(repo / "README.md", render(readme, {"version": version}))
     shutil.copy2(STANDARD_ROOT / "LICENSE", repo / "LICENSE")
@@ -1511,6 +1512,250 @@ def cmd_skills_repo(out_dir: Path) -> None:
     write_text(repo / ".claude-plugin" / "marketplace.json", json.dumps(marketplace, indent=2) + "\n")
     write_text(out_dir / "VERSION", version + "\n")
     print(f"Built skills repository {version} in {repo}")
+
+
+ANTIGRAVITY_PLUGIN_KEYS = {
+    "name", "displayName", "version", "description", "suggestedPrompts",
+    "author", "homepage", "repository", "license", "keywords",
+}
+ANTIGRAVITY_MODEL_MAP = {"haiku": "flash", "sonnet": "pro", "opus": "inherit", "inherit": "inherit"}
+ANTIGRAVITY_TOOL_MAP = {
+    "Read": ["view_file"],
+    "Glob": ["find_by_name", "list_dir"],
+    "Grep": ["grep_search"],
+    "Bash": ["run_command"],
+    "Edit": ["replace_file_content", "multi_replace_file_content"],
+    "Write": ["write_to_file"],
+}
+ANTIGRAVITY_ALLOWED_TOOLS = {
+    "view_file", "find_by_name", "list_dir", "grep_search", "run_command",
+    "replace_file_content", "multi_replace_file_content", "write_to_file", "send_message",
+}
+ANTIGRAVITY_HOOK_MODULES = (
+    "antigravity_hook.py", "guard.py", "secret_scan.py", "session_probe.py",
+    "route_prompt.py", "shift_notice.py", "autopilot.py", "style.py", "context_log.py",
+)
+
+
+def antigravity_plugin_manifest(version: str) -> dict:
+    owner = DEFAULT_REPO.split("/")[0]
+    return {
+        "name": "standards",
+        "displayName": "SVN11X Standards",
+        "version": version,
+        "description": (
+            "Repository standard, review, testing, guardrails, and request routing for SVN11X/standards "
+            f"({len(skill_names()) + 1} skills, subagents, and lifecycle hooks)."
+        ),
+        "suggestedPrompts": [
+            "Continue with the tasks assigned by Claude Code",
+            "Check this repository against SVN11X/standards and list what needs to be fixed",
+            "Review my current diff or pull request against AGENTS.md and the repository profile",
+        ],
+        "author": {"name": owner, "url": f"https://github.com/{owner}"},
+        "homepage": f"https://github.com/{DEFAULT_REPO}",
+        "repository": f"https://github.com/{DEFAULT_REPO}",
+        "license": "MIT",
+        "keywords": ["standards", "agents-md", "code-review", "repo-setup", "hooks", "workflow"],
+    }
+
+
+def antigravity_hooks_config() -> dict:
+    return {
+        "standards": {
+            "SessionStart": [
+                {
+                    "type": "command",
+                    "command": "python hooks/antigravity_hook.py session-start",
+                    "timeout": 10,
+                }
+            ],
+            "PreToolUse": [
+                {
+                    "matcher": "run_command",
+                    "hooks": [
+                        {
+                            "type": "command",
+                            "command": "python hooks/antigravity_hook.py pre-tool",
+                            "timeout": 120,
+                        }
+                    ],
+                },
+                {
+                    "matcher": "write_to_file|replace_file_content|multi_replace_file_content|write_file|edit_file",
+                    "hooks": [
+                        {
+                            "type": "command",
+                            "command": "python hooks/antigravity_hook.py pre-tool",
+                            "timeout": 15,
+                        }
+                    ],
+                },
+            ],
+            "PostToolUse": [
+                {
+                    "matcher": "view_file|write_to_file|replace_file_content|multi_replace_file_content|read_file|write_file|edit_file",
+                    "hooks": [
+                        {
+                            "type": "command",
+                            "command": "python hooks/antigravity_hook.py post-tool",
+                            "timeout": 10,
+                        }
+                    ],
+                }
+            ],
+            "PreInvocation": [
+                {
+                    "type": "command",
+                    "command": "python hooks/antigravity_hook.py pre-invocation",
+                    "timeout": 15,
+                }
+            ],
+            "Stop": [
+                {
+                    "type": "command",
+                    "command": "python hooks/antigravity_hook.py stop",
+                    "timeout": 10,
+                }
+            ],
+        }
+    }
+
+
+def translate_antigravity_agent(card_path: Path) -> str:
+    """Translate a Claude Code agent card into Antigravity's native subagent frontmatter."""
+    raw = card_path.read_text(encoding="utf-8")
+    parts = raw.split("---", 2)
+    if len(parts) < 3:
+        raise StandardError(f"Agent card {card_path.name} is missing YAML frontmatter")
+    meta = yaml.safe_load(parts[1]) or {}
+    body = parts[2].lstrip("\r\n")
+    name = str(meta.get("name") or card_path.stem)
+    description = str(meta.get("description") or "").strip()
+    source_model = str(meta.get("model") or "inherit")
+    if source_model not in ANTIGRAVITY_MODEL_MAP:
+        raise StandardError(f"Agent {name}: unknown model '{source_model}'")
+    source_tools = [t.strip() for t in str(meta.get("tools") or "").split(",") if t.strip()]
+    mapped_tools: list[str] = []
+    for tool in source_tools:
+        if tool not in ANTIGRAVITY_TOOL_MAP:
+            raise StandardError(f"Agent {name}: unknown tool '{tool}'")
+        for target in ANTIGRAVITY_TOOL_MAP[tool]:
+            if target not in mapped_tools:
+                mapped_tools.append(target)
+    if "send_message" not in mapped_tools:
+        mapped_tools.append("send_message")
+
+    if name == "delegate-runner":
+        description = description.replace("so Claude does not do on its own account", "so the main session does not do on its own account")
+        body = body.rstrip() + (
+            "\n\nNever delegate to agy or Antigravity CLI over OAuth. Only delegate to opencode, ollama, colibri, "
+            "or API providers configured with an explicit key.\n"
+        )
+    elif name == "repo-scout":
+        description = description.replace("Use Grep or Glob directly", "Use grep_search or find_by_name directly")
+    elif name == "deep-reviewer":
+        body = body.replace("Use Bash only to read:", "Use run_command only to read:")
+    elif name == "desktop-tester":
+        body = body.replace("Open every screenshot with Read", "Open every screenshot with view_file")
+
+    frontmatter = {
+        "name": name,
+        "description": description,
+        "model": ANTIGRAVITY_MODEL_MAP[source_model],
+        "subagent": True,
+        "mainAgent": False,
+        "commandExecutionPolicy": "sandbox" if "run_command" in mapped_tools else "off",
+        "tools": mapped_tools,
+    }
+    header = yaml.safe_dump(frontmatter, sort_keys=False, allow_unicode=True, width=120).strip()
+    return f"---\n{header}\n---\n\n{body.strip()}\n"
+
+
+def antigravity_assigned_tasks_skill() -> str:
+    """Return the Antigravity-only /assigned-tasks skill that executes queued Claude Code tasks."""
+    return (
+        "---\n"
+        "name: assigned-tasks\n"
+        "description: Load and execute open tasks queued by Claude Code in handoff.sqlite for the current repository.\n"
+        "---\n\n"
+        "# Assigned Tasks\n\n"
+        "Execute open tasks assigned by Claude Code for the active repository. Claude Code leads and "
+        "Antigravity follows the queue in order while keeping repository safety rules active.\n\n"
+        "## Steps\n\n"
+        "1. Check open tasks with the `handoff.py` path injected by `SessionStart` or `PreInvocation` "
+        "(packaged at `<plugin-root>/skills/repo-setup/standard/scripts/handoff.py`):\n"
+        "   ```bash\n"
+        '   python "<path>/handoff.py" list --repo . --state open\n'
+        "   ```\n"
+        "2. If no open tasks exist for this repository, tell the owner and stop.\n"
+        "3. Execute each task in order:\n"
+        '   - Mark it started: `python "<path>/handoff.py" start <id>`.\n'
+        "   - Respect its allowed paths, instructions, `AGENTS.md`, and hook safety guardrails.\n"
+        "   - Run its verification command (or the repository test suite when none is listed).\n"
+        '   - Mark it done: `python "<path>/handoff.py" done <id> --commit <sha> --summary "<result>"`.\n'
+        '   - If blocked by an ambiguity, failing prerequisite, or red action, run `python "<path>/handoff.py" block <id> --reason "<question>"` and ask the owner.\n'
+    )
+
+
+def antigravity_plugin_readme(version: str) -> str:
+    all_skills = [*skill_names(), "assigned-tasks"]
+    skills_list = ", ".join(f"`{name}`" for name in all_skills)
+    return (
+        f"# SVN11X Standards for Antigravity ({version})\n\n"
+        "Native plugin bundle for Antigravity App (Desktop) and Antigravity CLI (`agy`), generated from "
+        f"[SVN11X/standards](https://github.com/{DEFAULT_REPO}).\n\n"
+        "## Included\n\n"
+        f"- Skills ({len(all_skills)}): {skills_list}.\n"
+        "- Subagents in `agents/`: `repo-scout`, `standard-runner` and `delegate-runner` on `flash`, "
+        "`item-worker`, `ci-fixer`, `content-auditor`, `web-tester` and `desktop-tester` on `pro`, "
+        "and `deep-reviewer` on `inherit` (use `/swarm` when you need a literal model id such as `gemini-4-neon-high`).\n"
+        "- Lifecycle hooks in `hooks.json`: startup executor probe and answer style, command guardrails, "
+        "pre-write secret scanning, shared `shift.db` edit notices, request routing and `peerbox` inbox delivery, "
+        "Claude Code handoff via `/assigned-tasks` or `\"continuar con las tareas asignadas\"` with automatic Stop continuation, "
+        "and autopilot continuation.\n"
+        "- CLI shortcut: run `agy -i \"/assigned-tasks\"` (or `scripts/agy-assigned.ps1` / `scripts/agy-assigned.sh`) "
+        "when Claude Code has queued tasks for this repository.\n\n"
+        "## Validate and install\n\n"
+        "```bash\n"
+        "agy plugin validate --strict .\n"
+        "agy plugin install .\n"
+        "```\n\n"
+        "## Recommended models (Google AI Pro)\n\n"
+        "- Daily multi-file work: `gemini-pro-orchestrator-neon` (default) or `gemini-pro-orchestrator-g1-pro`.\n"
+        "- Deep architecture and critical review: `gemini-4-neon-high` or `gemini-4-neon-xhigh`.\n"
+        "- Fast edits, tests and docs: `gemini-4-hydrogen-medium` or `gemini-3.8-flash-medium`.\n"
+        "- Cross-family second opinion: `claude-opus-5-5-high`, `claude-sonnet-5-5-high` or `gpt-oss-120b-medium`.\n"
+    )
+
+
+def cmd_antigravity_plugin(out_dir: Path) -> None:
+    """Build the native Antigravity plugin bundle in OUT_DIR."""
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True)
+    version = base_config()["version"]
+    with tempfile.TemporaryDirectory() as tmp:
+        packaged = Path(tmp) / "packaged"
+        cmd_package_skills(packaged)
+        (out_dir / "skills").mkdir()
+        for name in skill_names():
+            shutil.copytree(packaged / name, out_dir / "skills" / name)
+    (out_dir / "skills" / "assigned-tasks").mkdir(parents=True, exist_ok=True)
+    write_text(out_dir / "skills" / "assigned-tasks" / "SKILL.md", antigravity_assigned_tasks_skill())
+    (out_dir / "agents").mkdir()
+    for card in sorted((STANDARD_ROOT / "agents").glob("*.md")):
+        if card.name == "README.md":
+            continue
+        write_text(out_dir / "agents" / card.name, translate_antigravity_agent(card))
+    (out_dir / "hooks").mkdir()
+    for module in ANTIGRAVITY_HOOK_MODULES:
+        shutil.copy2(STANDARD_ROOT / "hooks" / module, out_dir / "hooks" / module)
+    write_text(out_dir / "plugin.json", json.dumps(antigravity_plugin_manifest(version), indent=2) + "\n")
+    write_text(out_dir / "hooks.json", json.dumps(antigravity_hooks_config(), indent=2) + "\n")
+    write_text(out_dir / "README.md", antigravity_plugin_readme(version))
+    shutil.copy2(STANDARD_ROOT / "LICENSE", out_dir / "LICENSE")
+    print(f"Built Antigravity plugin {version} in {out_dir}")
 
 
 def git_add_all(repo: Path) -> None:
@@ -1756,6 +2001,34 @@ def cmd_selftest() -> int:
         else:
             print("positive case passed: the packaged hook routes a work request and stays silent on a question")
 
+        ag_out = root / "antigravity-out"
+        cmd_antigravity_plugin(ag_out)
+        ag_expected = [
+            "plugin.json", "hooks.json", "README.md", "LICENSE",
+            "hooks/antigravity_hook.py", "hooks/guard.py", "hooks/secret_scan.py",
+            "skills/repo-setup/SKILL.md", "skills/repo-setup/standard/VERSION",
+            "skills/code-review/SKILL.md", "skills/assigned-tasks/SKILL.md",
+            "agents/item-worker.md", "agents/deep-reviewer.md",
+        ]
+        ag_missing = [rel for rel in ag_expected if not (ag_out / rel).exists()]
+        ag_manifest = json.loads((ag_out / "plugin.json").read_text(encoding="utf-8")) if (ag_out / "plugin.json").exists() else {}
+        ag_hooks = json.loads((ag_out / "hooks.json").read_text(encoding="utf-8")) if (ag_out / "hooks.json").exists() else {}
+        ag_bad_keys = set(ag_manifest) - ANTIGRAVITY_PLUGIN_KEYS
+        ag_env = {**os.environ, "PLUGIN_ROOT": str(ag_out), "STANDARDS_HOME": str(root / "ag-home"), "STANDARDS_NO_SUPERVISOR": "1"}
+        ag_env.pop("CLAUDE_PLUGIN_ROOT", None)
+        ag_payload = json.dumps({"conversationId": "selftest-ag", "cwd": str(routed), "lastUserInput": "Fix the title of this page"})
+        ag_ran = subprocess.run([sys.executable, str(ag_out / "hooks" / "antigravity_hook.py"), "pre-invocation"],
+                                input=ag_payload, capture_output=True, text=True, timeout=60, env=ag_env)
+        try:
+            ag_steps = json.loads(ag_ran.stdout).get("injectSteps") or []
+            ag_msg = ag_steps[0]["systemMessage"]["systemMessage"] if ag_steps else ""
+        except (ValueError, KeyError, IndexError, TypeError):
+            ag_msg = ""
+        if ag_missing or ag_bad_keys or "standards" not in ag_hooks or "work request" not in ag_msg:
+            failures.append(f"antigravity plugin failed: missing={ag_missing} bad_keys={ag_bad_keys} msg={ag_msg[:120]!r}")
+        else:
+            print("positive case passed: Antigravity plugin bundle and packaged hook")
+
         messy = root / "messy"
         messy.mkdir()
         for name in ("extractor.py", "complete_hq.py", "bootstrap_deno.py", "test_extractor.py",
@@ -1979,6 +2252,9 @@ def main(argv: list[str] | None = None) -> int:
     skills_repo = commands.add_parser("skills-repo", help="build the public skills repository")
     skills_repo.add_argument("out_dir")
 
+    ag_plugin = commands.add_parser("antigravity-plugin", help="build the native Antigravity plugin bundle")
+    ag_plugin.add_argument("out_dir")
+
     subprofile = commands.add_parser("subprofile", help="name the web sub-profile a request calls for")
     subprofile.add_argument("request")
     subprofile.add_argument("--repo", help="repository whose stored choice counts")
@@ -2054,6 +2330,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "skills-repo":
             cmd_skills_repo(Path(args.out_dir).resolve())
+            return 0
+        if args.command == "antigravity-plugin":
+            cmd_antigravity_plugin(Path(args.out_dir).resolve())
             return 0
         if args.command == "selftest":
             return cmd_selftest()

@@ -72,7 +72,7 @@ def follows_standard(root: Path) -> bool:
     return (root / ".standard.yml").is_file() or ((root / "base" / "base.yml").is_file() and (root / "profiles").is_dir())
 
 
-def context(cwd: Path) -> str | None:
+def context(cwd: Path, client: str = "claude") -> str | None:
     root = autopilot.repository_root(cwd)
     if root is None or not follows_standard(root):
         return None
@@ -83,12 +83,31 @@ def context(cwd: Path) -> str | None:
              f"Ollama {'answering' if ollama_up() else 'off'}",
              f"free models checked by the owner: {free}", f"privacy of this folder: {privacy}", f"cost mode: {cost}"]
     command = f'python "{script}"' if script else "python <standard>/scripts/orchestrate.py"
-    return ("Executors on this machine: " + ", ".join(parts) + ". "
+    text = ("Executors on this machine: " + ", ".join(parts) + ". "
             "Use a program without AI first for search, lint, tests and hashes. Before handing a task to another model, run "
             f"`{command} route <task-type> --repo . --files <n> --risk <green|yellow|red>` and, when it names opencode or "
             f"ollama, `{command} delegate ...`. That command checks the diff, the protected files and the tests itself. "
             f"`{command} route --all --repo .` lists who does each task type here and why. A blocked task is reduced or goes "
             "to the owner, never to a paid model. Never treat an executor's own summary as evidence.")
+    if client == "claude":
+        handoff_script = script.with_name("handoff.py") if script and script.with_name("handoff.py").is_file() else None
+        handoff_cmd = f'python "{handoff_script}"' if handoff_script else "python <standard>/scripts/handoff.py"
+        text += (
+            "\nAntigravity handoff: Claude Code leads and Antigravity obeys assigned tasks. Before assigning work to "
+            "Antigravity, ask the owner whether to use Antigravity for this task. If approved, queue each task with "
+            f'`{handoff_cmd} add --repo . --title "<title>" --task "<details>" --verify "<check>"` and tell the owner '
+            'to type "continuar con las tareas asignadas" in Antigravity. Never invoke agy directly.'
+        )
+        if handoff_script is not None:
+            try:
+                sys.path.insert(0, str(handoff_script.parent))
+                import handoff
+                status_line = handoff.claude_status_line(root)
+                if status_line:
+                    text += "\n" + status_line
+            except Exception:  # noqa: BLE001 (fail open, the session must start)
+                pass
+    return text
 
 
 def main() -> int:

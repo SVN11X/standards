@@ -118,6 +118,130 @@ models:
      data: {stores: "unknown", trains: "unknown"}, capabilities: [], try_first: [],
      evidence: declared, checked: 2026-11-10, requests_per_day: null, review_by: null, notes: "No data policy published. Blocked until it is known."}
 
+  # Native models exposed by `agy models` (agy 1.5.14, Google AI Pro subscription).
+  # Scope: antigravity-native only (Antigravity App Desktop and agy CLI). Never invoked by orchestrate.py,
+  # analyze.py, Claude Code, or any third-party tool over personal OAuth.
+  # Data policy stays unknown until confirmed directly against Google AI Pro terms for this account.
+  # Balanced planning + execution (daily multi-file work):
+  - {id: gemini-pro-orchestrator-neon, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: daily-default,
+     notes: "Orchestrator Neon: plans with Neon, edits and tests with Hydrogen. Recommended daily default to protect quota."}
+  - {id: gemini-pro-orchestrator-g1-pro, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: daily-secondary,
+     notes: "Orchestrator Argon: secondary balanced planning and execution option."}
+  # Deep reasoning, architecture, and critical reviews:
+  - {id: gemini-4-neon-xhigh, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: deep-reasoning,
+     notes: "Highest reasoning effort for hard architecture, security audits, and complex debugging."}
+  - {id: gemini-4-neon-high, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: deep-reasoning,
+     notes: "Primary model for architecture design, plans, and critical code reviews."}
+  - {id: gemini-4-neon-medium, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: deep-reasoning,
+     notes: "Balanced Neon reasoning for multi-file refactors and design reviews."}
+  - {id: gemini-4-neon-low, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: deep-reasoning,
+     notes: "Lower-latency Neon option for focused architectural questions."}
+  - {id: gemini-4-argon-high, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: deep-reasoning,
+     notes: "High-effort Argon alternative for deep analysis and critical reviews."}
+  - {id: gemini-4-argon-medium, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: deep-reasoning,
+     notes: "Medium-effort Argon alternative for planning and code review."}
+  - {id: gemini-4-argon-low, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: deep-reasoning,
+     notes: "Low-effort Argon option for lighter analysis."}
+  # Fast execution, green tasks, tests, and documentation:
+  - {id: gemini-4-hydrogen-xhigh, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: fast-execution,
+     notes: "High-effort Hydrogen for harder implementation and test-fixing work."}
+  - {id: gemini-4-hydrogen-high, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: fast-execution,
+     notes: "Fast implementation for multi-file green tasks, tests, and bug fixes."}
+  - {id: gemini-4-hydrogen-medium, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: fast-execution,
+     notes: "Default fast worker for green tasks, tests, and documentation edits."}
+  - {id: gemini-4-hydrogen-low, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: fast-execution,
+     notes: "Quick mechanical edits, formatting, and small docs updates."}
+  - {id: gemini-3.8-flash-high, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: fast-fallback,
+     notes: "Lightweight fallback with extra reasoning for small tasks."}
+  - {id: gemini-3.8-flash-medium, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: fast-fallback,
+     notes: "Lightweight fallback for quick lookups, tests, and docs."}
+  - {id: gemini-3.8-flash-low, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: fast-fallback,
+     notes: "Lowest-cost fallback for trivial lookups and short text edits."}
+  # Anthropic models and cross-family second opinion inside Antigravity:
+  - {id: claude-opus-5-5-high, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: second-opinion,
+     notes: "Anthropic Opus inside Antigravity for high-stakes reviews and second opinions."}
+  - {id: claude-opus-5-5-medium, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: second-opinion,
+     notes: "Anthropic Opus medium effort for design checks and architecture reviews."}
+  - {id: claude-opus-5-5-low, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: second-opinion,
+     notes: "Anthropic Opus low effort for faster second opinions."}
+  - {id: claude-sonnet-5-5-high, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: second-opinion,
+     notes: "Anthropic Sonnet high effort for coding tasks and cross-checking."}
+  - {id: claude-sonnet-5-5-medium, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: second-opinion,
+     notes: "Anthropic Sonnet medium effort for routine coding second opinions."}
+  - {id: claude-sonnet-5-5-low, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools, vision], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: second-opinion,
+     notes: "Anthropic Sonnet low effort for quick checks."}
+  - {id: gpt-oss-120b-medium, executor: antigravity, provider: antigravity-subscription,
+     source: "https://antigravity.google/docs/cli/reference.md", cost: subscription, scope: antigravity-native,
+     data: {stores: "unknown", trains: "unknown"}, capabilities: [code, tools], try_first: [],
+     evidence: declared, checked: 2026-11-22, role: cross-family-review,
+     notes: "Cross-family second opinion for code reviews and plan critiques inside Antigravity."}
+
 # Specialists per job, from the owner's plan of 2026-11-21. Nothing here routes or runs: no executor reads this list.
 # It is the order in which to evaluate candidates for a job and the test each one passes before it is wired to a real
 # caller, one specialist per change, for one consumer project and one pending task. Before a download, record the exact

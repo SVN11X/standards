@@ -41,7 +41,8 @@
       "enum": [
         "claude",
         "opencode",
-        "coordinator"
+        "coordinator",
+        "antigravity"
       ]
     },
     "permission_mode": {},

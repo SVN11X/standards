@@ -1,6 +1,8 @@
 # Rules and files shared by every profile.
 version: 1.25.0
 
+default_tier: standard
+
 required_files:
   - README.md
   - AGENTS.md
@@ -19,6 +21,45 @@ required_files:
   - .github/pull_request_template.md
   - .github/ISSUE_TEMPLATE/task.yml
   - .github/workflows/standard.yml
+
+# Maturity tiers declared in .standard.yml under `tier`.
+# `standard` keeps the default behavior above.
+# `lab` fits small experiments and internal scripts.
+# `flagship` fits public showcase repositories meant for outside users and contributors.
+tiers:
+  lab:
+    required_files:
+      - README.md
+      - LICENSE
+      - .standard.yml
+      - .gitignore
+      - .github/workflows/standard.yml
+    require_docs: false
+    public_recommended: false
+  standard:
+    require_docs: true
+    public_recommended: true
+  flagship:
+    require_docs: true
+    public_recommended: true
+    extra_required_files:
+      - LICENSE
+      - CONTRIBUTING.md
+      - CHANGELOG.md
+      - .github/ISSUE_TEMPLATE/bug_report.yml
+      - .github/ISSUE_TEMPLATE/feature_request.yml
+      - .github/workflows/release.yml
+    readme_contract:
+      forbid_placeholders: true
+      required_headings:
+        - Quick start
+        - Contributing
+        - License
+      require_example_block: true
+    github_contract:
+      require_description: true
+      min_topics: 3
+      require_release: true
 
 # The explanation of how the repository works inside. The check warns when it is missing, keeps a broken path
 # or is still a draft, and makes the missing file an error from the version in required_from.
@@ -44,6 +85,8 @@ fixed:
   - Only standard files and tool manifests live at the repository root. Everything else goes into a folder of the layout.
   - Every top-level folder has a README.md saying what goes there, what does not and how files are named.
   - Commit small, focused changes with Conventional Commits messages (feat, fix, docs, refactor, test, chore).
+  - Link non-trivial pull requests to an issue (for example, `Closes #12`).
+  - Keep public repositories focused on usable projects. Archive or keep unfinished experiments private.
   - Never commit secrets, tokens, personal data, executables, or files over 5 MB outside Git LFS.
   - Leave the repository passing the standard check.
   - Credit every third-party asset, model, dataset, font or icon set with its source, author and license, in LICENSES/ or docs/credits.md.

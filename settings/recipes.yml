@@ -11,7 +11,7 @@
 # already lives on.
 # leaves_machine: what the provider sends out by itself. The decision lists it for every provider it chose.
 # detect: how the router sees the provider. signal: a fingerprint signal of the project. which: a program on
-# the PATH. mcp: a server in the project's .mcp.json or opencode.json. skill: a skill of this standard.
+# the PATH. mcp: a server in the project's .mcp.json, opencode.json or .agents/mcp_config.json. skill: a skill of this standard.
 # none: it cannot be seen, so the decision says "not checked".
 version: 1
 
@@ -19,30 +19,34 @@ capabilities:
   visual-design:
     purpose: set the visual direction of a page and judge the result
     providers:
-      - {id: web-improve, kind: skill, runs: client, maintainer: SVN11X, source: skills/web-improve, clients: [claude, opencode],
+      - {id: web-improve, kind: skill, runs: client, maintainer: SVN11X, source: skills/web-improve, clients: [claude, opencode, antigravity],
          writes: true, cost: free, leaves_machine: nothing, status: adopt, detect: {skill: web-improve}}
       - {id: frontend-design, kind: client-plugin, runs: plugin, maintainer: Anthropic,
          source: "https://github.com/anthropics/claude-plugins-official/blob/main/plugins/frontend-design/README.md",
          clients: [claude], writes: true, cost: the model calls of the client, leaves_machine: nothing, status: assess,
          detect: none, evidence: named in the owner's guide of 2026-11-15, not tested}
-      - {id: impeccable, kind: cli, runs: local, radar: Impeccable, clients: [claude, opencode, coordinator], writes: false,
+      - {id: impeccable, kind: cli, runs: local, radar: Impeccable, clients: [claude, opencode, coordinator, antigravity], writes: false,
          cost: free, leaves_machine: nothing, detect: none}
   browser-test:
     purpose: drive the page in a real browser and keep the flow as a test
     providers:
-      - {id: playwright-test, kind: test-runner, runs: local, radar: Playwright Test, clients: [claude, opencode, coordinator],
+      - {id: playwright-test, kind: test-runner, runs: local, radar: Playwright Test, clients: [claude, opencode, coordinator, antigravity],
          writes: false, cost: free, leaves_machine: only the pages it opens, detect: {signal: playwright}}
       - {id: playwright-mcp, kind: mcp, runs: local, radar: Playwright MCP, mcp: playwright, transport: stdio,
-         clients: [claude, opencode], writes: false, cost: free, leaves_machine: only the pages it opens, detect: {mcp: playwright}}
-      - {id: playwright-cli, kind: cli, runs: local, radar: Playwright CLI, clients: [claude, opencode, coordinator],
+         clients: [claude, opencode, antigravity], writes: false, cost: free, leaves_machine: only the pages it opens, detect: {mcp: playwright}}
+      - {id: playwright-cli, kind: cli, runs: local, radar: Playwright CLI, clients: [claude, opencode, coordinator, antigravity],
          writes: false, cost: free, leaves_machine: only the pages it opens, detect: {which: [playwright-cli]}}
+      - {id: antigravity-browser, kind: built-in, runs: client, maintainer: Google Antigravity,
+         source: "https://antigravity.google/docs/ide/browser.md", clients: [antigravity], writes: false,
+         cost: free, leaves_machine: only the pages it opens, status: adopt, detect: always,
+         evidence: built-in browser subagent available in Antigravity App and CLI}
   accessibility:
     purpose: check names, focus, contrast and keyboard use of a page
     providers:
       - {id: axe-playwright, kind: library, runs: local, maintainer: Deque, source: "https://playwright.dev/docs/accessibility-testing",
-         clients: [claude, opencode, coordinator], writes: false, cost: free, leaves_machine: nothing, status: assess,
+         clients: [claude, opencode, coordinator, antigravity], writes: false, cost: free, leaves_machine: nothing, status: assess,
          detect: {signal: axe}, evidence: named in the owner's guide of 2026-11-15, not tested}
-      - {id: web-improve, kind: skill, runs: client, maintainer: SVN11X, source: skills/web-improve, clients: [claude, opencode],
+      - {id: web-improve, kind: skill, runs: client, maintainer: SVN11X, source: skills/web-improve, clients: [claude, opencode, antigravity],
          writes: false, cost: free, leaves_machine: nothing, status: adopt, detect: {skill: web-improve}}
   code-navigation:
     purpose: find definitions and references before changing code
@@ -52,103 +56,103 @@ capabilities:
          clients: [claude], writes: false, cost: free, leaves_machine: nothing, status: assess,
          detect: {which: [typescript-language-server]}, evidence: named in the owner's guide of 2026-11-15, not tested}
       - {id: pyright, kind: lsp, runs: local, maintainer: Microsoft, needs_signal: python, source: "https://github.com/microsoft/pyright",
-         clients: [claude, opencode, coordinator], writes: false, cost: free, leaves_machine: nothing, status: assess,
+         clients: [claude, opencode, coordinator, antigravity], writes: false, cost: free, leaves_machine: nothing, status: assess,
          detect: {which: [pyright, pyright-langserver]}, evidence: named in the owner's guide of 2026-11-15, not tested}
       - {id: gopls, kind: lsp, runs: local, maintainer: the Go team, needs_signal: go, source: "https://github.com/golang/tools/tree/master/gopls",
-         clients: [claude, opencode, coordinator], writes: false, cost: free, leaves_machine: nothing, status: assess,
+         clients: [claude, opencode, coordinator, antigravity], writes: false, cost: free, leaves_machine: nothing, status: assess,
          detect: {which: [gopls]}, evidence: named in the owner's guide of 2026-11-15, not tested}
       - {id: rust-analyzer, kind: lsp, runs: local, maintainer: the Rust project, needs_signal: rust, source: "https://github.com/rust-lang/rust-analyzer",
-         clients: [claude, opencode, coordinator], writes: false, cost: free, leaves_machine: nothing, status: assess,
+         clients: [claude, opencode, coordinator, antigravity], writes: false, cost: free, leaves_machine: nothing, status: assess,
          detect: {which: [rust-analyzer]}, evidence: named in the owner's guide of 2026-11-15, not tested}
-      - {id: client-search, kind: built-in, runs: client, maintainer: the AI client, clients: [claude, opencode, coordinator],
+      - {id: client-search, kind: built-in, runs: client, maintainer: the AI client, clients: [claude, opencode, coordinator, antigravity],
          writes: false, cost: free, leaves_machine: nothing, status: adopt, detect: always}
-      - {id: agentgrep, kind: cli, runs: local, maintainer: SVN11X, source: scripts/agentgrep.py, clients: [claude, opencode, coordinator],
+      - {id: agentgrep, kind: cli, runs: local, maintainer: SVN11X, source: scripts/agentgrep.py, clients: [claude, opencode, coordinator, antigravity],
          writes: false, cost: free, leaves_machine: nothing, status: trial, detect: always,
          evidence: "after jcode's agentgrep: each match under its enclosing definitions, and what was seen collapsed, for small context windows"}
-      - {id: serena, kind: mcp, runs: local, radar: Serena MCP, mcp: serena, transport: stdio, clients: [claude, opencode],
+      - {id: serena, kind: mcp, runs: local, radar: Serena MCP, mcp: serena, transport: stdio, clients: [claude, opencode, antigravity],
          writes: true, cost: free, leaves_machine: nothing, detect: {mcp: serena}}
   library-docs:
     purpose: read how a library works in the version the project uses
     providers:
-      - {id: project-docs, kind: built-in, runs: client, maintainer: the AI client, clients: [claude, opencode, coordinator],
+      - {id: project-docs, kind: built-in, runs: client, maintainer: the AI client, clients: [claude, opencode, coordinator, antigravity],
          writes: false, cost: free, leaves_machine: nothing, status: adopt, detect: always,
          evidence: the lockfile, the README and the installed package come first}
-      - {id: context7, kind: mcp, runs: remote, radar: Context7 MCP, mcp: context7, transport: stdio, clients: [claude, opencode],
+      - {id: context7, kind: mcp, runs: remote, radar: Context7 MCP, mcp: context7, transport: stdio, clients: [claude, opencode, antigravity],
          credentials: optional account key, writes: false, cost: free plan with a monthly call limit,
          leaves_machine: "library names and the questions asked, sent to Upstash", detect: {mcp: context7}}
       - {id: microsoft-learn, kind: mcp, runs: remote, radar: Microsoft Learn MCP Server, mcp: microsoft-learn, needs_signal: windows,
-         transport: http, clients: [claude, opencode], writes: false, cost: free, leaves_machine: the questions asked, sent to Microsoft,
+         transport: http, clients: [claude, opencode, antigravity], writes: false, cost: free, leaves_machine: the questions asked, sent to Microsoft,
          detect: {mcp: microsoft-learn}, evidence: "on 2026-11-16 it returned the Windows UX guidelines behind desktop_ux.py"}
   unit-test:
     purpose: run the tests the project already has
     providers:
-      - {id: project-tests, kind: test-runner, runs: local, maintainer: the project, clients: [claude, opencode, coordinator],
+      - {id: project-tests, kind: test-runner, runs: local, maintainer: the project, clients: [claude, opencode, coordinator, antigravity],
          writes: false, cost: free, leaves_machine: nothing, status: adopt, detect: {signal: tests}}
   native-ui-test:
     purpose: see the application work in its own window on the system it targets
     providers:
-      - {id: windows-run, kind: manual, runs: local, maintainer: the owner, platforms: [windows], clients: [claude, opencode, coordinator],
+      - {id: windows-run, kind: manual, runs: local, maintainer: the owner, platforms: [windows], clients: [claude, opencode, coordinator, antigravity],
          writes: false, cost: free, leaves_machine: nothing, status: adopt, detect: {platform: windows},
          evidence: the owner runs the executable. A browser test proves nothing about a native window}
       - {id: pywinauto, kind: library, runs: local, maintainer: the pywinauto project, platforms: [windows],
-         source: "https://pywinauto.readthedocs.io/en/latest/", clients: [claude, opencode, coordinator], writes: false, cost: free,
+         source: "https://pywinauto.readthedocs.io/en/latest/", clients: [claude, opencode, coordinator, antigravity], writes: false, cost: free,
          leaves_machine: nothing, status: assess, detect: {signal: pywinauto}, evidence: named in the owner's guide of 2026-11-15, not tested}
   desktop-ux:
     purpose: measure a desktop window against the rules a program can check, at the sizes and tabs people use, with screenshots
     providers:
-      - {id: desktop-ux-tk, kind: cli, runs: local, maintainer: SVN11X, source: scripts/desktop_ux.py, clients: [claude, opencode, coordinator],
+      - {id: desktop-ux-tk, kind: cli, runs: local, maintainer: SVN11X, source: scripts/desktop_ux.py, clients: [claude, opencode, coordinator, antigravity],
          writes: false, cost: free, leaves_machine: nothing, status: trial, detect: {signal: tkinter},
          evidence: "python <standard>/scripts/desktop_ux.py tk MODULE:FACTORY --shots DIR. On OpenTutor in a Linux virtual display it found
            a minimum window height that hides the last setting and five checkboxes 21 px tall. Not run on Windows yet"}
-      - {id: flaui-mcp, kind: mcp, runs: local, radar: FlaUI-MCP, mcp: flaui, transport: stdio, clients: [claude, opencode],
+      - {id: flaui-mcp, kind: mcp, runs: local, radar: FlaUI-MCP, mcp: flaui, transport: stdio, clients: [claude, opencode, antigravity],
          writes: true, cost: free, leaves_machine: nothing, detect: {mcp: flaui},
          evidence: does the task in the running executable the way a person does, for the desktop-improve skill}
-      - {id: desktop-ux-uia, kind: cli, runs: local, maintainer: SVN11X, source: scripts/desktop_ux.py, clients: [claude, opencode, coordinator],
+      - {id: desktop-ux-uia, kind: cli, runs: local, maintainer: SVN11X, source: scripts/desktop_ux.py, clients: [claude, opencode, coordinator, antigravity],
          writes: false, cost: free, leaves_machine: nothing, status: assess, detect: {platform: windows},
          evidence: "python <standard>/scripts/desktop_ux.py uia --title TEXT, for any technology. Needs pywinauto. Not run on Windows yet"}
-      - {id: axe-windows, kind: cli, runs: local, radar: Axe.Windows, clients: [claude, opencode, coordinator], writes: false, cost: free,
+      - {id: axe-windows, kind: cli, runs: local, radar: Axe.Windows, clients: [claude, opencode, coordinator, antigravity], writes: false, cost: free,
          leaves_machine: nothing, detect: {which: [AxeWindowsCLI]}}
-      - {id: accessibility-insights, kind: app, runs: local, radar: Accessibility Insights for Windows, clients: [claude, opencode, coordinator],
+      - {id: accessibility-insights, kind: app, runs: local, radar: Accessibility Insights for Windows, clients: [claude, opencode, coordinator, antigravity],
          writes: false, cost: free, leaves_machine: nothing, detect: {platform: windows},
          evidence: a person inspects the tab order and the UI Automation tree}
-      - {id: windows-mcp, kind: mcp, runs: local, radar: Windows-MCP, mcp: windows-mcp, transport: stdio, clients: [claude, opencode],
+      - {id: windows-mcp, kind: mcp, runs: local, radar: Windows-MCP, mcp: windows-mcp, transport: stdio, clients: [claude, opencode, antigravity],
          writes: true, cost: free, leaves_machine: nothing, detect: {mcp: windows-mcp}}
   usability-test:
     purpose: see five people do the main tasks of the app, and score the System Usability Scale
     providers:
-      - {id: desktop-ux-people, kind: cli, runs: local, maintainer: SVN11X, source: scripts/desktop_ux.py, clients: [claude, opencode, coordinator],
+      - {id: desktop-ux-people, kind: cli, runs: local, maintainer: SVN11X, source: scripts/desktop_ux.py, clients: [claude, opencode, coordinator, antigravity],
          writes: true, cost: free, leaves_machine: nothing, status: trial, detect: always,
          evidence: "desktop_ux.py protocol writes the card and evidence reads it. People do the test, so the owner runs it"}
   data-integrity:
     purpose: prove that no record, id or asset was lost or doubled
     providers:
-      - {id: preserve, kind: cli, runs: local, maintainer: SVN11X, source: scripts/preserve.py, clients: [claude, opencode, coordinator],
+      - {id: preserve, kind: cli, runs: local, maintainer: SVN11X, source: scripts/preserve.py, clients: [claude, opencode, coordinator, antigravity],
          writes: false, cost: free, leaves_machine: nothing, status: adopt, detect: always}
-      - {id: pytest, kind: test-runner, runs: local, radar: pytest, clients: [claude, opencode, coordinator], writes: false,
+      - {id: pytest, kind: test-runner, runs: local, radar: pytest, clients: [claude, opencode, coordinator, antigravity], writes: false,
          cost: free, leaves_machine: nothing, detect: {signal: pytest}}
   github:
     purpose: read pull requests, issues and the checks of a commit
     providers:
-      - {id: gh, kind: cli, runs: local, maintainer: GitHub, source: "https://cli.github.com/", clients: [claude, opencode, coordinator],
+      - {id: gh, kind: cli, runs: local, maintainer: GitHub, source: "https://cli.github.com/", clients: [claude, opencode, coordinator, antigravity],
          credentials: the owner's gh login, writes: true, cost: free, leaves_machine: requests to the GitHub API with the owner's login,
          status: adopt, detect: {which: [gh]}, evidence: settings/mcp/catalog.yml prefers gh over the GitHub MCP server}
-      - {id: github-mcp, kind: mcp, runs: local, radar: GitHub MCP Server, mcp: github, transport: stdio, clients: [claude, opencode],
+      - {id: github-mcp, kind: mcp, runs: local, radar: GitHub MCP Server, mcp: github, transport: stdio, clients: [claude, opencode, antigravity],
          credentials: a personal access token, writes: false, cost: free, leaves_machine: requests to the GitHub API with a token,
          detect: {mcp: github}}
   repo-setup:
     purpose: give a repository its profile, its rules and one command that verifies it
     providers:
-      - {id: repo-setup, kind: skill, runs: client, maintainer: SVN11X, source: skills/repo-setup, clients: [claude, opencode],
+      - {id: repo-setup, kind: skill, runs: client, maintainer: SVN11X, source: skills/repo-setup, clients: [claude, opencode, antigravity],
          writes: true, cost: free, leaves_machine: nothing, status: adopt, detect: {skill: repo-setup}}
   code-review:
     purpose: review a diff against the rules of the repository's profile
     providers:
-      - {id: code-review, kind: skill, runs: client, maintainer: SVN11X, source: skills/code-review, clients: [claude, opencode],
+      - {id: code-review, kind: skill, runs: client, maintainer: SVN11X, source: skills/code-review, clients: [claude, opencode, antigravity],
          writes: false, cost: free, leaves_machine: nothing, status: adopt, detect: {skill: code-review}}
   docs-review:
     purpose: review a thesis or a document and build it
     providers:
-      - {id: docs-review, kind: skill, runs: client, maintainer: SVN11X, source: skills/docs-review, clients: [claude, opencode],
+      - {id: docs-review, kind: skill, runs: client, maintainer: SVN11X, source: skills/docs-review, clients: [claude, opencode, antigravity],
          writes: false, cost: free, leaves_machine: nothing, status: adopt, detect: {skill: docs-review}}
 
   diagram:
@@ -158,7 +162,7 @@ capabilities:
       kind: cli
       runs: local
       radar: Mermaid CLI
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -167,7 +171,7 @@ capabilities:
       kind: library
       runs: local
       radar: Pele
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -176,7 +180,7 @@ capabilities:
       kind: cli
       runs: local
       radar: D2
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -186,7 +190,7 @@ capabilities:
       kind: cli
       runs: local
       radar: Graphviz
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -196,7 +200,7 @@ capabilities:
       kind: app
       runs: local
       radar: draw.io desktop
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -205,7 +209,7 @@ capabilities:
       kind: app
       runs: local
       radar: Excalidraw
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -214,7 +218,7 @@ capabilities:
       kind: skill
       runs: client
       radar: anatomy
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -223,7 +227,7 @@ capabilities:
       kind: cli
       runs: local
       radar: Archify
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -233,7 +237,7 @@ capabilities:
       runs: client
       status: adopt
       maintainer: the AI client
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: true
       cost: free
       leaves_machine: nothing
@@ -248,7 +252,7 @@ capabilities:
       status: assess
       maintainer: SVN11X
       source: scripts/media.py
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: the search words, sent to Openverse and Wikimedia
@@ -262,7 +266,7 @@ capabilities:
       runs: client
       status: adopt
       maintainer: the AI client
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: true
       cost: free
       leaves_machine: nothing
@@ -274,7 +278,7 @@ capabilities:
       status: adopt
       maintainer: the Matplotlib team
       source: https://matplotlib.org/
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -284,7 +288,7 @@ capabilities:
       kind: cli
       runs: local
       radar: Manim Community
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -293,7 +297,7 @@ capabilities:
       kind: skill
       runs: client
       radar: Imagegen Skills
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -316,7 +320,7 @@ capabilities:
       status: trial
       maintainer: SVN11X
       source: scripts/media.py
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: true
       cost: free
       leaves_machine: nothing
@@ -329,7 +333,7 @@ capabilities:
       maintainer: Lovell Fuller
       source: https://github.com/lovell/sharp
       needs_signal: node
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -342,7 +346,7 @@ capabilities:
       maintainer: the Pillow team
       source: https://github.com/python-pillow/Pillow
       needs_signal: python
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -355,7 +359,7 @@ capabilities:
       kind: skill
       runs: local
       radar: HyperFrames
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: true
       cost: free
       leaves_machine: nothing
@@ -364,7 +368,7 @@ capabilities:
       kind: cli
       runs: local
       radar: Manim Community
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -374,7 +378,7 @@ capabilities:
       runs: local
       radar: Motion Canvas
       needs_signal: node
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -384,7 +388,7 @@ capabilities:
       runs: local
       radar: Remotion
       needs_signal: react
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free for individuals and companies of up to 3 employees
       leaves_machine: nothing
@@ -393,7 +397,7 @@ capabilities:
       kind: app
       runs: local
       radar: OpenCut
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -402,7 +406,7 @@ capabilities:
       kind: cli
       runs: local
       radar: explainroo
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: true
       cost: free
       leaves_machine: nothing
@@ -417,7 +421,7 @@ capabilities:
       kind: cli
       runs: local
       radar: Cinecode
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: true
       cost: free, voices use the Gemini API
       leaves_machine: nothing without GEMINI_API_KEY. With it, the text of each voiced line goes to Google Gemini TTS
@@ -432,7 +436,7 @@ capabilities:
       kind: cli
       runs: local
       radar: explainroo
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: true
       cost: free
       leaves_machine: nothing
@@ -461,7 +465,7 @@ capabilities:
       kind: cli
       runs: local
       radar: FFmpeg
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -471,7 +475,7 @@ capabilities:
       kind: cli
       runs: local
       radar: Tesseract
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -483,7 +487,7 @@ capabilities:
       status: trial
       maintainer: SVN11X
       source: scripts/media.py
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -498,7 +502,7 @@ capabilities:
       status: adopt
       maintainer: SVN11X
       source: skills/web-improve/references/learning-science.md
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -508,7 +512,7 @@ capabilities:
       kind: reference
       runs: client
       radar: learn
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -522,7 +526,7 @@ capabilities:
       status: trial
       maintainer: SVN11X
       source: scripts/learning_check.py
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -537,7 +541,7 @@ capabilities:
       status: trial
       maintainer: SVN11X
       source: scripts/text_check.py
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -547,7 +551,7 @@ capabilities:
       kind: cli
       runs: local
       radar: Vale
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -558,7 +562,7 @@ capabilities:
       status: assess
       maintainer: David Anson
       source: https://github.com/DavidAnson/markdownlint
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -574,7 +578,7 @@ capabilities:
       status: trial
       maintainer: SVN11X
       source: scripts/arithmetic_check.py
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -592,7 +596,7 @@ capabilities:
       radar: Interlock
       maintainer: SVN11X
       source: scripts/readiness.py
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -606,7 +610,7 @@ capabilities:
       status: adopt
       maintainer: the owner
       source: scripts/text_check.py
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -621,7 +625,7 @@ capabilities:
       status: adopt
       maintainer: SVN11X
       source: skills/web-improve
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: true
       cost: free
       leaves_machine: nothing
@@ -631,7 +635,7 @@ capabilities:
       kind: cli
       runs: local
       radar: Impeccable
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -642,7 +646,7 @@ capabilities:
       status: adopt
       maintainer: SVN11X
       source: skills/web-improve/references/writing-and-usability.md
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -655,7 +659,7 @@ capabilities:
       kind: cli
       runs: local
       radar: Lighthouse CI
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -666,7 +670,7 @@ capabilities:
       status: adopt
       maintainer: SVN11X
       source: skills/web-improve
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -682,7 +686,7 @@ capabilities:
       maintainer: Microsoft
       source: https://github.com/PowerShell/PSScriptAnalyzer
       needs_signal: powershell
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -696,7 +700,7 @@ capabilities:
       maintainer: the Pester team
       source: https://pester.dev/docs/quick-start
       needs_signal: powershell
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -712,7 +716,7 @@ capabilities:
       maintainer: the Pandera team
       source: https://pandera.readthedocs.io/
       needs_signal: python
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -724,7 +728,7 @@ capabilities:
       status: assess
       maintainer: DuckDB Labs
       source: https://github.com/duckdb/duckdb
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -738,7 +742,7 @@ capabilities:
       maintainer: the SQLite team
       source: https://sqlite.org/cli.html
       needs_signal: sqlite
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -752,7 +756,7 @@ capabilities:
       maintainer: the SQLFluff team
       source: https://docs.sqlfluff.com/en/stable/
       needs_signal: sql
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -765,7 +769,7 @@ capabilities:
       status: assess
       maintainer: Iterative
       source: https://dvc.org/doc/start
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -778,7 +782,7 @@ capabilities:
       maintainer: the nbval team
       source: https://nbval.readthedocs.io/en/latest/
       needs_signal: notebook
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -791,7 +795,7 @@ capabilities:
       maintainer: Florian Rathgeber
       source: https://github.com/kynan/nbstripout
       needs_signal: notebook
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -807,7 +811,7 @@ capabilities:
       status: assess
       maintainer: Google
       source: https://github.com/googleapis/mcp-toolbox
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       credentials: database credentials
       writes: false
       cost: free
@@ -821,7 +825,7 @@ capabilities:
       maintainer: dbt Labs
       source: https://github.com/dbt-labs/dbt-mcp
       needs_signal: dbt
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: project metadata and queries, sent to the dbt platform when it is configured
@@ -833,7 +837,7 @@ capabilities:
       status: assess
       maintainer: Supabase
       source: https://supabase.com/docs/guides/getting-started/mcp
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       credentials: a Supabase token
       writes: false
       cost: free
@@ -846,7 +850,7 @@ capabilities:
       status: assess
       maintainer: Hugging Face
       source: https://huggingface.co/docs/hub/agents-mcp
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: the search words, sent to Hugging Face
@@ -862,7 +866,7 @@ capabilities:
       maintainer: Redocly
       source: https://redocly.com/docs/cli
       needs_signal: openapi
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -874,7 +878,7 @@ capabilities:
       status: assess
       maintainer: the Pact Foundation
       source: https://docs.pact.io/
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -887,7 +891,7 @@ capabilities:
       maintainer: the MSW team
       source: https://mswjs.io/docs/
       needs_signal: node
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -899,7 +903,7 @@ capabilities:
       status: assess
       maintainer: Postman
       source: https://github.com/postmanlabs/postman-mcp-server
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       credentials: a Postman key
       writes: false
       cost: free
@@ -913,7 +917,7 @@ capabilities:
       kind: cli
       runs: local
       radar: actionlint
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -923,7 +927,7 @@ capabilities:
       kind: cli
       runs: local
       radar: zizmor
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -935,7 +939,7 @@ capabilities:
       status: assess
       maintainer: GitHub
       source: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/about-dependabot-version-updates
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: the manifests, which GitHub already hosts
@@ -945,7 +949,7 @@ capabilities:
       kind: cli
       runs: remote
       radar: Renovate
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: the manifests, read by the Renovate app
@@ -956,7 +960,7 @@ capabilities:
       status: assess
       maintainer: Google
       source: https://github.com/googleapis/release-please
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: the commit history, which GitHub already hosts
@@ -971,7 +975,7 @@ capabilities:
       status: adopt
       maintainer: Zachary Rice
       source: https://github.com/gitleaks/gitleaks
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -984,7 +988,7 @@ capabilities:
       status: assess
       maintainer: Google
       source: https://github.com/google/osv-scanner
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: package names and versions, sent to the OSV database
@@ -997,7 +1001,7 @@ capabilities:
       status: assess
       maintainer: Anchore
       source: https://github.com/anchore/syft
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1010,7 +1014,7 @@ capabilities:
       status: assess
       maintainer: the FSFE
       source: https://github.com/fsfe/reuse-tool
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1026,7 +1030,7 @@ capabilities:
       maintainer: HashiCorp
       source: https://developer.hashicorp.com/terraform/cli/commands/test
       needs_signal: terraform
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1040,7 +1044,7 @@ capabilities:
       maintainer: HashiCorp
       source: https://github.com/hashicorp/terraform-mcp-server
       needs_signal: terraform
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: provider and module names, sent to the Terraform Registry
@@ -1053,7 +1057,7 @@ capabilities:
       maintainer: Cloudflare
       source: https://developers.cloudflare.com/workers/testing/vitest-integration/
       needs_signal: cloudflare-worker
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1066,7 +1070,7 @@ capabilities:
       maintainer: Cloudflare
       source: https://github.com/cloudflare/mcp-server-cloudflare
       needs_signal: cloudflare-worker
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       credentials: a Cloudflare token
       writes: false
       cost: free
@@ -1080,7 +1084,7 @@ capabilities:
       maintainer: the containers project
       source: https://github.com/containers/kubernetes-mcp-server
       needs_signal: kubernetes
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: requests to the cluster it is pointed at
@@ -1092,7 +1096,7 @@ capabilities:
       status: assess
       maintainer: Microsoft
       source: https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/overview
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       credentials: an Azure login
       writes: false
       cost: free
@@ -1105,7 +1109,7 @@ capabilities:
       status: assess
       maintainer: Oracle
       source: https://docs.oracle.com/en-us/iaas/Content/API/Concepts/cliconcepts.htm
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       credentials: an OCI profile
       writes: false
       cost: free
@@ -1122,7 +1126,7 @@ capabilities:
       status: assess
       maintainer: Sentry
       source: https://docs.sentry.io/product/sentry-mcp/
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       credentials: a Sentry login
       writes: false
       cost: free
@@ -1135,7 +1139,7 @@ capabilities:
       status: assess
       maintainer: Grafana Labs
       source: https://github.com/grafana/mcp-grafana
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       credentials: a Grafana token
       writes: false
       cost: free
@@ -1148,7 +1152,7 @@ capabilities:
       status: assess
       maintainer: the OpenTelemetry project
       source: https://opentelemetry.io/docs/collector/
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1163,7 +1167,7 @@ capabilities:
       status: adopt
       maintainer: GitHub
       source: https://cli.github.com/manual/
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       credentials: the owner's gh login
       writes: false
       cost: free
@@ -1177,7 +1181,7 @@ capabilities:
       status: assess
       maintainer: Linear
       source: https://linear.app/docs/mcp
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: issue queries, sent to Linear
@@ -1189,7 +1193,7 @@ capabilities:
       status: assess
       maintainer: Notion
       source: https://developers.notion.com/docs/mcp
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: page queries, sent to Notion
@@ -1201,7 +1205,7 @@ capabilities:
       status: assess
       maintainer: Atlassian
       source: https://www.atlassian.com/platform/remote-mcp-server
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: Jira and Confluence queries, sent to Atlassian
@@ -1213,7 +1217,7 @@ capabilities:
       status: assess
       maintainer: Microsoft
       source: https://github.com/microsoft/azure-devops-mcp
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: Boards, repository and pipeline queries, sent to Azure DevOps
@@ -1229,7 +1233,7 @@ capabilities:
       maintainer: John Collins
       source: https://ctan.org/pkg/latexmk
       needs_signal: latex
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1243,7 +1247,7 @@ capabilities:
       maintainer: Emiliano Heyns
       source: https://retorque.re/zotero-better-bibtex/
       needs_signal: bibliography
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1255,7 +1259,7 @@ capabilities:
       status: assess
       maintainer: John MacFarlane
       source: https://pandoc.org/MANUAL.html
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1269,7 +1273,7 @@ capabilities:
       maintainer: Posit
       source: https://quarto.org/
       needs_signal: quarto
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1282,7 +1286,7 @@ capabilities:
       status: assess
       maintainer: Microsoft
       source: https://github.com/microsoft/markitdown
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1295,7 +1299,7 @@ capabilities:
       status: adopt
       maintainer: the lychee team
       source: https://github.com/lycheeverse/lychee
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: a request to every linked address
@@ -1312,7 +1316,7 @@ capabilities:
       maintainer: the KiCad project
       source: https://docs.kicad.org/9.0/en/cli/cli.html
       needs_signal: kicad
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1326,7 +1330,7 @@ capabilities:
       maintainer: PlatformIO Labs
       source: https://docs.platformio.org/en/latest/advanced/unit-testing/index.html
       needs_signal: firmware
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1340,7 +1344,7 @@ capabilities:
       maintainer: Antmicro
       source: https://renode.readthedocs.io/en/latest/
       needs_signal: firmware
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1356,7 +1360,7 @@ capabilities:
       status: adopt
       maintainer: SVN11X
       source: docs/005-verification-and-orchestration.md
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: true
       cost: free
       leaves_machine: nothing
@@ -1369,7 +1373,7 @@ capabilities:
       maintainer: Cloudflare
       source: https://developers.cloudflare.com/workers-ai/platform/pricing/
       needs_signal: cloudflare-worker
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: "Workers Free, 10,000 neurons a day shared by every request. The visits it covers depend on the model and the request size"
       leaves_machine: the part of the visitor's text the answer needs, sent by the site's own Worker
@@ -1382,7 +1386,7 @@ capabilities:
       status: hold
       maintainer: ModelBest
       source: https://platform.modelbest.ai/console/docs/token-usage
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free windows that end with the announced price
       leaves_machine: the visitor's text
@@ -1397,7 +1401,7 @@ capabilities:
       status: adopt
       maintainer: SVN11X
       source: docs/005-verification-and-orchestration.md
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: true
       cost: free
       leaves_machine: nothing
@@ -1408,7 +1412,7 @@ capabilities:
       runs: local
       radar: Transformers.js
       needs_signal: node
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: true
       cost: free
       leaves_machine: nothing
@@ -1423,7 +1427,7 @@ capabilities:
       status: adopt
       maintainer: GitHub
       source: https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files#3d-file-viewer
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing, the STL is already in the repository on GitHub
@@ -1433,7 +1437,7 @@ capabilities:
       kind: library
       runs: local
       radar: model-viewer
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: true
       cost: free
       leaves_machine: nothing
@@ -1447,7 +1451,7 @@ capabilities:
       status: adopt
       maintainer: SVN11X
       source: scripts/safe_patch.py
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1456,7 +1460,7 @@ capabilities:
       kind: tool
       runs: local
       radar: OpenSandbox
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing, the prepared test runs without network
@@ -1471,7 +1475,7 @@ capabilities:
       status: assess
       maintainer: SVN11X
       source: scripts/workqueue.py
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: "free within the Always Free share of the owner's own cloud account"
       leaves_machine: the repositories and data the owner allowed for that machine. A local-only task never leaves the notebook
@@ -1480,7 +1484,7 @@ capabilities:
       kind: app
       runs: remote
       radar: T3 Code
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: the session view to the owner's phone or browser, and the prompts to the model provider of the agent
@@ -1496,7 +1500,7 @@ capabilities:
       maintainer: Google
       source: https://developer.android.com/tools/adb
       needs_signal: android
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1509,7 +1513,7 @@ capabilities:
       status: assess
       maintainer: the Appium project
       source: https://appium.io/docs/en/latest/
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1523,7 +1527,7 @@ capabilities:
       maintainer: Wix
       source: https://github.com/wix/Detox
       needs_signal: react-native
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1535,7 +1539,7 @@ capabilities:
       status: assess
       maintainer: the fastlane team
       source: https://docs.fastlane.tools/
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1549,7 +1553,7 @@ capabilities:
       maintainer: the Godot project
       source: https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html
       needs_signal: godot
-      clients: [claude, opencode, coordinator]
+      clients: [claude, opencode, coordinator, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing
@@ -1563,7 +1567,7 @@ capabilities:
       maintainer: Coplay
       source: https://github.com/CoplayDev/unity-mcp
       needs_signal: unity
-      clients: [claude, opencode]
+      clients: [claude, opencode, antigravity]
       writes: false
       cost: free
       leaves_machine: nothing by itself

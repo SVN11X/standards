@@ -6,6 +6,12 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ### Added
 
+- Native Antigravity plugin generator `standard.py antigravity-plugin <out_dir>` producing a strict `plugin.json`, root `hooks.json`, the packaged skills plus the Antigravity-only `/assigned-tasks` skill, and 9 translated subagent cards mapped to Antigravity tiers (`haiku` -> `flash`, `sonnet` -> `pro`, `opus` -> `inherit`) and exact Antigravity tool names.
+- Antigravity lifecycle hook adapter `hooks/antigravity_hook.py` translating camelCase payloads (`SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `Stop`) onto shared `guard`, `secret_scan`, `session_probe`, `route_prompt`, `shift_notice`, `autopilot`, and `style` rules with `antigravity-` session prefixes and per-session prompt deduplication.
+- Router client `antigravity` in `scripts/router.py`, `hooks/route_prompt.py`, `settings/recipes.yml`, and `schemas/route-decision.schema.json`, keeping `owner="session"` so Antigravity uses native subagents, `/swarm`, and browser tools without invoking `claude -p`.
+- Google AI Pro model catalog for Antigravity (`23` models under `executor: antigravity`, `cost: subscription`, `scope: antigravity-native`) in `settings/models.yml`, alongside `settings/providers.yml`, `settings/orchestration.yml`, and `verify.py` ToS checks keeping `agy` out of third-party OAuth delegation.
+- Shared Claude Code to Antigravity task queue `scripts/handoff.py` (`~/.standards/handoff.sqlite`), automatic `Stop`-hook continuation while open tasks remain (bounded by `MAX_HANDOFF_STALLS = 2`), owner-only CLI launchers `scripts/agy-assigned.ps1` and `scripts/agy-assigned.sh`, installer scripts `scripts/install-antigravity.ps1` and `scripts/install-antigravity.sh`, and [Antigravity guide](docs/015-antigravity.md).
+- Maturity tiers (`lab`, `standard`, `flagship`) and discoverability settings in `base/base.yml`, `settings/repository.yml`, `base/files/README.md.tmpl`, and `skills/repo-improve/references/audit-dimensions.md`.
 - The web-improve skill has `references/page-speed.md`: measure the production build three times, fix in the order Lighthouse weighs the metrics, measure again and report the medians. It follows the method of the pagespeed-optimizer skill, written from the Lighthouse and web.dev sources because that skill publishes no license. `scripts/speed_report.py` reads Lighthouse JSON reports into medians, failing audits and a before and after comparison that calls a change inside the spread of the runs no improvement. The owner asked for it on 2026-11-22.
 - Interaction patterns 9 to 11 in the web-improve gallery, written from scratch without React: a value that counts to its new number, a heading that appears on entering the view and a card that follows the pointer. They cover the purposeful part of React Bits, whose license forbids redistributing its components, and the gallery test checks them with and without reduced motion.
 - Motion in the radar at trial (MIT), with the setting that makes it honor reduced motion.
@@ -22,11 +28,16 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ### Changed
 
+- `scripts/release.ps1` and `scripts/release.sh` refresh the owner's local Antigravity plugin through `install-antigravity` whenever `agy` is installed on `PATH`, falling back cleanly on Windows when the Desktop App holds a file lock on the plugin directory.
 - React Bits in the radar: its license is MIT with the Commons Clause, so a site may use its components and nobody may redistribute them, and it installs one component at a time with the shadcn CLI or jsrepo.
 - The planner keeps the cached part of the prompt apart instead of adding it to the input, and reads `modelUsage`, which also counts subagents. `reported_cost_usd` (the price a tool prints) and `extra_charge_usd` (money charged beyond the subscription) are separate fields.
 - The dashboard shows new input, cache read, cache write and reported cost per model, and how many calls reported no usage.
 - Routing ranks the models that passed a bench class by seconds per accepted result, then tokens per accepted result, instead of the median alone. A model that fails one run in five needs more tries for the same result. With every run passing the order is unchanged.
 - The real reviewer gets the reply budget the `review-diff` bench class measured, 1500 tokens instead of 400. A part a review already judged with the same prompt is not sent again, so a fix that changes nothing keeps its failed verdict.
+
+### Fixed
+
+- `scripts/orchestrate.py` accepts repeated `--allow` and `--protect` flags (`action="extend"`) instead of overwriting earlier globs.
 
 ## [1.25.0] - 2026-11-21
 

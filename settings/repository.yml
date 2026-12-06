@@ -3,10 +3,15 @@
 # in .standard.yml under github.features.
 
 features:
-  has_issues: true          # tasks for people and AI agents use the Task form
+  has_issues: true          # bugs, features and tasks use the forms in .github/ISSUE_TEMPLATE/
   has_projects: false       # turn on only when a board is really used
   has_wiki: false           # documentation lives in docs/, versioned and reviewed with the code
-  has_discussions: false    # turn on only for repositories with a community
+  has_discussions: false    # turn on for flagship repositories with an active community
+
+discoverability:
+  require_description: true
+  min_topics: 3             # enforced on flagship repositories, warned on public standard repositories
+  require_homepage_for: [web]
 
 merge:
   allow_squash_merge: true  # one commit per pull request, titled with its Conventional Commits title
@@ -25,9 +30,11 @@ security:
   code_scanning_default_setup: true
 
 labels:
-  - {name: task, color: 5319e7, description: "Created with the Task form."}
+  - {name: task, color: 5319e7, description: "Internal task created with the Task form."}
   - {name: bug, color: d73a4a, description: "Something does not work as documented."}
   - {name: feature, color: a2eeef, description: "New behavior or capability."}
+  - {name: good first issue, color: 7057ff, description: "Small, self-contained issue suitable for a first-time contributor."}
+  - {name: help wanted, color: 008672, description: "Extra attention or outside contributions are welcome."}
   - {name: docs, color: 0075ca, description: "Documentation only."}
   - {name: refactor, color: cfd3d7, description: "Code change that keeps behavior."}
   - {name: test, color: bfd4f2, description: "Tests only."}

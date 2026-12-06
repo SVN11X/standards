@@ -27,3 +27,4 @@ The first entries were transcribed from rules the owner has already stated. Revi
 
 - [core] Reply in the language the owner writes in. Write every repository artifact in English.
 - Prefer concise, direct answers that can be acted on right away.
+- Claude Code leads and Antigravity obeys assigned tasks. Before assigning work to Antigravity, Claude Code asks the owner whether to use Antigravity. When approved, Claude Code queues tasks with `handoff.py add` (never invoking `agy`), and the owner types "continuar con las tareas asignadas" in Antigravity.
