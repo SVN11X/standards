@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Local task handoff queue from Claude Code (coordinator) to Antigravity (executor).
+"""Local bidirectional task handoff queue between Claude Code and Antigravity.
 
-Claude Code owns planning and assignment, asks the owner before delegating to
-Antigravity, and records approved tasks in $STANDARDS_HOME/handoff.sqlite.
-Antigravity never starts queued tasks until the owner explicitly runs them
-with "continuar con las tareas asignadas". Nothing invokes `agy` from outside.
+Tasks and session handovers live in $STANDARDS_HOME/handoff.sqlite. Neither client
+ever invokes the other's CLI over personal OAuth; instead, a session records a
+structured handover (git branch, HEAD, changed files, active plan, next step) and
+the target client resumes directly with `handoff.py resume` or `/assigned-tasks`.
 
 Commands:
-  add     queue a task assigned by Claude Code for Antigravity
-  list    show assigned tasks for a repository
-  start   mark a task as in_progress
-  done    mark a task as done with its commit and verification summary
-  block   mark a task as blocked with one question for Claude Code / the owner
-  cancel  cancel a pending or active task
+  add       queue an assigned task
+  handover  capture repo state and hand work off to the other client
+  resume    show the compact handover context and open tasks for the active client
+  list      show assigned tasks for a repository
+  start     mark a task as in_progress
+  done      mark a task as done with its commit and verification summary
+  block     mark a task as blocked with one question for the owner
+  cancel    cancel a pending or active task
 """
 from __future__ import annotations
 
@@ -54,10 +56,30 @@ CREATE TABLE IF NOT EXISTS tasks (
   state TEXT NOT NULL,
   commit_sha TEXT,
   result TEXT,
+  context TEXT,
   created TEXT NOT NULL,
   updated TEXT NOT NULL
 );
 """
+CLIENT_ALIASES = {
+    "claude": ("claude", "claude-code"),
+    "claude-code": ("claude-code", "claude"),
+    "antigravity": ("antigravity",),
+}
+
+
+def normalize_client(name: str | None) -> str:
+    raw = str(name or "").strip().lower()
+    if raw in ("claude", "claude-code"):
+        return "claude-code"
+    if raw == "antigravity":
+        return "antigravity"
+    return raw or "antigravity"
+
+
+def client_aliases(name: str | None) -> tuple[str, ...]:
+    raw = str(name or "").strip().lower()
+    return CLIENT_ALIASES.get(raw, (raw,)) if raw else ()
 
 
 def now() -> str:
@@ -76,6 +98,10 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA journal_mode=WAL")
     db.executescript(SCHEMA)
+    cols = {row["name"] for row in db.execute("PRAGMA table_info(tasks)").fetchall()}
+    if "context" not in cols:
+        db.execute("ALTER TABLE tasks ADD COLUMN context TEXT")
+        db.commit()
     return db
 
 
@@ -117,7 +143,64 @@ def _row_to_dict(row: sqlite3.Row) -> dict:
         item["allowed"] = [str(x) for x in parsed] if isinstance(parsed, list) else []
     except ValueError:
         item["allowed"] = []
+    try:
+        ctx = json.loads(item.get("context") or "{}")
+        item["context"] = ctx if isinstance(ctx, dict) else {}
+    except ValueError:
+        item["context"] = {}
     return item
+
+
+def _git_out(root: Path, *args: str) -> str:
+    try:
+        out = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=5, check=False)
+        return out.stdout.strip() if out.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def _active_plan_info(root: Path, plan_ref: str = "") -> dict:
+    plans_dir = root / ".git" / "standards" / "plans"
+    candidate: Path | None = None
+    if plan_ref:
+        direct = Path(plan_ref)
+        if not direct.is_absolute():
+            direct = root / plan_ref
+        if direct.is_file():
+            candidate = direct
+        elif (plans_dir / f"{plan_ref}.json").is_file():
+            candidate = plans_dir / f"{plan_ref}.json"
+    elif plans_dir.is_dir():
+        found = sorted(plans_dir.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+        if found:
+            candidate = found[0]
+    if candidate is None:
+        return {"plan_id": plan_ref or None, "plan_path": None}
+    try:
+        data = json.loads(candidate.read_text(encoding="utf-8"))
+        plan_id = str(data.get("plan_id") or candidate.stem)
+        return {"plan_id": plan_id, "plan_path": str(candidate), "goal": str(data.get("goal") or "")[:180]}
+    except (OSError, ValueError):
+        return {"plan_id": plan_ref or candidate.stem, "plan_path": str(candidate)}
+
+
+def capture_repo_state(repo: Path, plan_ref: str = "") -> dict:
+    """Capture a lightweight git and plan snapshot on disk for cross-provider resumption."""
+    start = _existing_dir(Path(repo))
+    top = _git_out(start, "rev-parse", "--show-toplevel")
+    root = Path(top).resolve() if top else start
+    branch = _git_out(root, "rev-parse", "--abbrev-ref", "HEAD") or None
+    head = _git_out(root, "rev-parse", "--short", "HEAD") or None
+    raw_status = _git_out(root, "status", "--short")
+    status_lines = [line for line in raw_status.splitlines()[:20] if line.strip()]
+    plan_info = _active_plan_info(root, plan_ref)
+    return {
+        "repo_root": str(root),
+        "branch": branch,
+        "head": head,
+        "status_lines": status_lines,
+        **plan_info,
+    }
 
 
 def add_task(
@@ -128,15 +211,17 @@ def add_task(
     verify: str = "",
     assigned_by: str = "claude",
     assigned_to: str = "antigravity",
+    context: dict | None = None,
 ) -> dict:
     task_id = uuid.uuid4().hex[:8]
     stamp = now()
     key = repo_key(repo)
     allowed_list = [str(item) for item in (allowed or []) if str(item).strip()]
+    context_json = json.dumps(context, ensure_ascii=False) if context else None
     with contextlib.closing(connect()) as db:
         db.execute(
             "INSERT INTO tasks (id, repo, assigned_by, assigned_to, title, instructions, allowed, verify, state, "
-            "commit_sha, result, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "commit_sha, result, context, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 task_id,
                 key,
@@ -149,6 +234,7 @@ def add_task(
                 "pending",
                 None,
                 None,
+                context_json,
                 stamp,
                 stamp,
             ),
@@ -169,8 +255,14 @@ def list_tasks(
         clauses.append("repo = ?")
         params.append(repo_key(repo))
     if assigned_to is not None:
-        clauses.append("assigned_to = ?")
-        params.append(assigned_to)
+        aliases = client_aliases(assigned_to)
+        if len(aliases) == 1:
+            clauses.append("assigned_to = ?")
+            params.append(aliases[0])
+        else:
+            marks = ", ".join("?" for _ in aliases)
+            clauses.append(f"assigned_to IN ({marks})")
+            params.extend(aliases)
     if state == "open":
         clauses.append("state IN ('pending', 'in_progress')")
     elif state != "all":
@@ -222,11 +314,148 @@ def is_continue_assigned(prompt: str) -> bool:
     return bool(SLASH_CONTINUE.match(text) or CONTINUE_ES.match(text) or CONTINUE_EN.match(text))
 
 
+def handover(
+    repo: Path,
+    from_client: str,
+    to_client: str,
+    title: str,
+    summary: str,
+    next_step: str,
+    allowed: list[str] | None = None,
+    verify: str = "",
+    plan_ref: str = "",
+    record_memory: bool = True,
+) -> dict:
+    """Record a session handover in handoff.sqlite (and memory.db) so another provider mode can resume in one step."""
+    src = normalize_client(from_client)
+    dst = normalize_client(to_client)
+    snapshot = capture_repo_state(repo, plan_ref=plan_ref)
+    ctx = {
+        **snapshot,
+        "from_client": src,
+        "to_client": dst,
+        "summary": summary.strip(),
+        "next_step": next_step.strip(),
+    }
+    instructions = f"Summary: {summary.strip()}\nNext step: {next_step.strip()}"
+    item = add_task(
+        repo,
+        title=title,
+        instructions=instructions,
+        allowed=allowed,
+        verify=verify,
+        assigned_by=src,
+        assigned_to=dst,
+        context=ctx,
+    )
+    if record_memory:
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import memory
+            repo_name = Path(snapshot["repo_root"]).name
+            note = (
+                f"Handover {src}->{dst} ({title.strip()}): {summary.strip()[:160]}. "
+                f"Next: {next_step.strip()[:140]} (branch={snapshot.get('branch')}, head={snapshot.get('head')})."
+            )
+            with contextlib.closing(memory.connect()) as mdb:
+                mem_id = memory.add(mdb, "summary", note, repo=repo_name, ref=f"handoff {item['id']}", source="tool")
+            ctx["memory_id"] = mem_id
+            with contextlib.closing(connect()) as db:
+                db.execute("UPDATE tasks SET context = ? WHERE id = ?", (json.dumps(ctx, ensure_ascii=False), item["id"]))
+                db.commit()
+            item["context"] = ctx
+        except Exception:  # noqa: BLE001 (memory note is supplemental; handover in sqlite always succeeds)
+            pass
+    item["resume_command"] = f'python "{Path(__file__).resolve()}" resume --repo . --for {dst}'
+    return item
+
+
+def resume_bundle(repo: Path, for_client: str | None = None, start_next: bool = False) -> dict:
+    """Load open handover tasks and current git/recall state for one client without re-reading the repository."""
+    if for_client:
+        target = normalize_client(for_client)
+    else:
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import orchestrate
+            target = normalize_client(orchestrate.active_provider_mode()[0])
+        except Exception:  # noqa: BLE001
+            target = "antigravity"
+    tasks = list_tasks(repo, state="open", assigned_to=target)
+    if start_next and tasks and tasks[0]["state"] == "pending":
+        updated = update_task(tasks[0]["id"], "in_progress")
+        tasks[0] = updated
+    live = capture_repo_state(repo)
+    latest_ctx = next((t.get("context") or {} for t in tasks if t.get("context")), {})
+    drifted = bool(latest_ctx.get("head") and live.get("head") and latest_ctx["head"] != live["head"])
+    recall_hints: list[str] = []
+    if tasks:
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import recall
+            query = f"{tasks[0]['title']} {tasks[0]['instructions']}"
+            recall_hints = recall.lines(Path(live["repo_root"]), query, budget_chars=500)
+        except Exception:  # noqa: BLE001
+            recall_hints = []
+    return {
+        "client": target,
+        "repo": live["repo_root"],
+        "live": live,
+        "handover": latest_ctx,
+        "head_drifted": drifted,
+        "tasks": tasks,
+        "recall": recall_hints,
+    }
+
+
+def render_resume(bundle: dict, script_path: Path | None = None) -> str:
+    script = script_path or Path(__file__).resolve()
+    client = bundle["client"]
+    tasks = bundle.get("tasks") or []
+    if not tasks:
+        return (
+            f"No open handover tasks for {client} in this repository. "
+            f'Run `python "{script}" list --repo . --state all --to {client}` to inspect history.'
+        )
+    live = bundle.get("live") or {}
+    ctx = bundle.get("handover") or {}
+    lines = [
+        f"Provider handover active for {client} ({len(tasks)} open task(s)). "
+        f"Git now: branch={live.get('branch') or '?'} head={live.get('head') or '?'}"
+        + (f" (handed over at {ctx.get('branch') or '?'}@{ctx.get('head')})" if ctx.get("head") else "")
+        + (" [HEAD changed since handover]" if bundle.get("head_drifted") else "")
+        + "."
+    ]
+    if ctx.get("plan_id") or ctx.get("plan_path"):
+        lines.append(f"Active plan: {ctx.get('plan_id') or '-'} ({ctx.get('plan_path') or 'no file'}).")
+    if ctx.get("status_lines"):
+        lines.append("Handover dirty files: " + "; ".join(ctx["status_lines"][:6]) + ".")
+    for task in tasks:
+        detail = f"- [{task['id']}] ({task['state']}) {task['title']}: {task['instructions']}"
+        if task["allowed"]:
+            detail += f" Allowed: {', '.join(task['allowed'])}."
+        if task["verify"]:
+            detail += f" Verify: `{task['verify']}`."
+        lines.append(detail)
+    if bundle.get("recall"):
+        lines.append("Recalled context: " + " | ".join(bundle["recall"][:2]))
+    lines.append(
+        f'Commands: `python "{script}" start <id>`, `python "{script}" done <id> --commit <sha> --summary "<result>"`, '
+        f'or `python "{script}" block <id> --reason "<question>"`.'
+    )
+    return "\n".join(lines)
+
+
 def summary_line(repo: Path, assigned_to: str = "antigravity") -> str | None:
     tasks = list_tasks(repo, state="open", assigned_to=assigned_to)
     if not tasks:
         return None
     ids = ", ".join(task["id"] for task in tasks)
+    if normalize_client(assigned_to) == "claude-code":
+        return (
+            f"Antigravity handed over {len(tasks)} task(s) for this repository ({ids}). "
+            'Say "continuar con las tareas asignadas" or run `handoff.py resume --repo . --for claude-code` to resume.'
+        )
     return (
         f"Claude Code assigned {len(tasks)} task(s) for this repository ({ids}). "
         'Do not start them until the owner says "continuar con las tareas asignadas".'
@@ -293,7 +522,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    add_p = sub.add_parser("add", help="queue a task assigned to Antigravity")
+    add_p = sub.add_parser("add", help="queue a task assigned to Antigravity or Claude Code")
     add_p.add_argument("--repo", default=".")
     add_p.add_argument("--title", required=True)
     add_p.add_argument("--task", required=True)
@@ -302,6 +531,25 @@ def main(argv: list[str] | None = None) -> int:
     add_p.add_argument("--by", default="claude")
     add_p.add_argument("--to", default="antigravity")
     add_p.add_argument("--json", action="store_true")
+
+    ho_p = sub.add_parser("handover", help="capture repo/plan state and hand work off to the other provider mode")
+    ho_p.add_argument("--repo", default=".")
+    ho_p.add_argument("--from", dest="from_client", required=True, choices=["claude", "claude-code", "antigravity"])
+    ho_p.add_argument("--to", dest="to_client", required=True, choices=["claude", "claude-code", "antigravity"])
+    ho_p.add_argument("--title", required=True)
+    ho_p.add_argument("--summary", required=True)
+    ho_p.add_argument("--next", dest="next_step", required=True)
+    ho_p.add_argument("--allow", action="append", default=[])
+    ho_p.add_argument("--verify", default="")
+    ho_p.add_argument("--plan", dest="plan_ref", default="")
+    ho_p.add_argument("--no-memory", action="store_true")
+    ho_p.add_argument("--json", action="store_true")
+
+    res_p = sub.add_parser("resume", help="show compact handover state and open tasks to resume in one step")
+    res_p.add_argument("--repo", default=".")
+    res_p.add_argument("--for", dest="for_client", choices=["claude", "claude-code", "antigravity"])
+    res_p.add_argument("--start", action="store_true", help="mark the first pending task as in_progress")
+    res_p.add_argument("--json", action="store_true")
 
     list_p = sub.add_parser("list", help="list assigned tasks")
     list_p.add_argument("--repo", default=".")
@@ -343,6 +591,26 @@ def main(argv: list[str] | None = None) -> int:
                 assigned_to=args.to,
             )
             print(json.dumps(item, ensure_ascii=False, indent=2) if args.json else f"queued {item['id']}: {item['title']}")
+            return 0
+        if args.command == "handover":
+            item = handover(
+                Path(args.repo),
+                from_client=args.from_client,
+                to_client=args.to_client,
+                title=args.title,
+                summary=args.summary,
+                next_step=args.next_step,
+                allowed=args.allow,
+                verify=args.verify,
+                plan_ref=args.plan_ref,
+                record_memory=not args.no_memory,
+            )
+            print(json.dumps(item, ensure_ascii=False, indent=2) if args.json
+                  else f"handed over {item['id']} ({item['assigned_by']} -> {item['assigned_to']}): {item['resume_command']}")
+            return 0
+        if args.command == "resume":
+            bundle = resume_bundle(Path(args.repo), for_client=args.for_client, start_next=args.start)
+            print(json.dumps(bundle, ensure_ascii=False, indent=2) if args.json else render_resume(bundle))
             return 0
         if args.command == "list":
             rows = list_tasks(None if args.all_repos else Path(args.repo), state=args.state, assigned_to=args.to)

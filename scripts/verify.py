@@ -114,8 +114,8 @@ def check_settings(repo: Path) -> list[dict]:
         unknown = set(candidates) - {"tools", "ollama", "opencode", "api", "claude", "colibri"}
         if unknown:
             problems.append(f"task {task}: unknown executors {sorted(unknown)}")
-    if "antigravity" in (conf.get("executors") or {}):
-        problems.append("antigravity must not be configured as a delegated executor in orchestration.yml")
+    if "antigravity" in (conf.get("executors") or {}) or "claude-code" in (conf.get("executors") or {}):
+        problems.append("antigravity and claude-code must not be configured as delegated executors in orchestration.yml")
     classes = conf.get("privacy", {}).get("classes", {})
     if set(classes) != set(conf.get("privacy", {}).get("order", [])):
         problems.append("privacy order and classes differ")
@@ -151,16 +151,20 @@ def check_settings(repo: Path) -> list[dict]:
     models = yaml.safe_load((repo / "settings" / "models.yml").read_text(encoding="utf-8")) or {}
     costs = {"local", "free-quota", "free-promo", "subscription", "trial", "paid", "unknown"}
     wrong, seen = [], set()
+    catalog_by_key: dict[tuple[str, str], dict] = {}
     for entry in models.get("models") or []:
         key = (entry.get("executor"), entry.get("id"))
         name = f"{key[0]}:{key[1]}"
         if key in seen:
             wrong.append(f"{name}: listed twice")
         seen.add(key)
-        if entry.get("executor") not in {"ollama", "opencode", "antigravity"} or not entry.get("id"):
+        catalog_by_key[(str(key[0] or ""), str(key[1] or ""))] = entry
+        if entry.get("executor") not in {"ollama", "opencode", "antigravity", "claude-code"} or not entry.get("id"):
             wrong.append(f"{name}: executor or id")
         if entry.get("executor") == "antigravity" and (entry.get("cost") != "subscription" or entry.get("scope") != "antigravity-native"):
             wrong.append(f"{name}: antigravity models must declare cost subscription and scope antigravity-native")
+        if entry.get("executor") == "claude-code" and (entry.get("cost") != "subscription" or entry.get("scope") != "claude-code-native"):
+            wrong.append(f"{name}: claude-code models must declare cost subscription and scope claude-code-native")
         if entry.get("cost") not in costs:
             wrong.append(f"{name}: cost")
         if entry.get("evidence") not in {"declared", "candidate"}:
@@ -172,6 +176,25 @@ def check_settings(repo: Path) -> list[dict]:
             wrong.append(f"{name}: enabled by default, or declared without a date")
         if entry.get("executor") == "opencode" and not entry.get("source"):
             wrong.append(f"{name}: no source to read again")
+    pm = conf.get("provider_modes") or {}
+    pm_modes = pm.get("modes") or {}
+    pm_problems = []
+    required_roles = {"daily-default", "deep-reasoning", "fast-execution", "fast-fallback", "second-opinion"}
+    if set(pm_modes) != {"claude-code", "antigravity"} or pm.get("default") not in pm_modes:
+        pm_problems.append("provider_modes must define claude-code and antigravity modes with a valid default")
+    for mode_name, spec in pm_modes.items():
+        ex = spec.get("executor")
+        sc = spec.get("scope")
+        roles = spec.get("roles") or {}
+        if set(roles) != required_roles:
+            pm_problems.append(f"provider_modes.{mode_name}: roles must match {sorted(required_roles)}")
+        for role_name, role_spec in roles.items():
+            for model_id in [role_spec.get("model"), *(role_spec.get("alternatives") or [])]:
+                item = catalog_by_key.get((str(ex or ""), str(model_id or "")))
+                if item is None or item.get("scope") != sc:
+                    pm_problems.append(f"provider_modes.{mode_name}.{role_name}: {model_id!r} missing for executor={ex} scope={sc}")
+    if pm_problems:
+        wrong.extend(pm_problems)
     results.append(R("S.model-catalog", "security", "FAIL" if wrong else "PASS", severity="high",
                      evidence="; ".join(wrong[:8]) or f"{len(seen)} candidates with cost, data use, evidence and source. None is enabled here",
                      expected="every model candidate says its cost, data use, evidence level and where to check it again"))

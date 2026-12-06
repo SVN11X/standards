@@ -465,10 +465,12 @@ class RouterAndComplianceTests(unittest.TestCase):
         for task, candidates in orch_cfg["tasks"].items():
             self.assertNotIn("antigravity", candidates, task)
 
-        # analyze.coverage must never schedule antigravity models.
+        # analyze.coverage must never schedule antigravity or claude-code native subscription models.
         orch_cfg["executors"]["colibri"]["home"] = str(self.root / "colibri")
         records = analyze.coverage(orch_cfg, {}, {"ollama": {"up": False}, "opencode": {}}, catalog, listings={}, known={})
-        self.assertFalse([r for r in records if r.get("executor") == "antigravity"])
+        self.assertFalse([r for r in records if r.get("executor") in {"antigravity", "claude-code"}])
+        self.assertTrue((ROOT / "hooks" / "reinject.py").is_file())
+        self.assertIn("reinject.py", standard.ANTIGRAVITY_HOOK_MODULES)
 
 
 class HandoffWorkflowTests(unittest.TestCase):

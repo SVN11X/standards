@@ -1533,7 +1533,7 @@ ANTIGRAVITY_ALLOWED_TOOLS = {
 }
 ANTIGRAVITY_HOOK_MODULES = (
     "antigravity_hook.py", "guard.py", "secret_scan.py", "session_probe.py",
-    "route_prompt.py", "shift_notice.py", "autopilot.py", "style.py", "context_log.py",
+    "route_prompt.py", "shift_notice.py", "autopilot.py", "style.py", "context_log.py", "reinject.py",
 )
 
 
@@ -1673,28 +1673,30 @@ def translate_antigravity_agent(card_path: Path) -> str:
 
 
 def antigravity_assigned_tasks_skill() -> str:
-    """Return the Antigravity-only /assigned-tasks skill that executes queued Claude Code tasks."""
+    """Return the Antigravity-only /assigned-tasks skill that executes queued handoff tasks."""
     return (
         "---\n"
         "name: assigned-tasks\n"
-        "description: Load and execute open tasks queued by Claude Code in handoff.sqlite for the current repository.\n"
+        "description: Load and execute open tasks or session handovers in handoff.sqlite for the current repository.\n"
         "---\n\n"
         "# Assigned Tasks\n\n"
-        "Execute open tasks assigned by Claude Code for the active repository. Claude Code leads and "
-        "Antigravity follows the queue in order while keeping repository safety rules active.\n\n"
+        "Execute open tasks or session handovers in `handoff.sqlite` for the active repository while keeping "
+        "repository safety rules active.\n\n"
         "## Steps\n\n"
-        "1. Check open tasks with the `handoff.py` path injected by `SessionStart` or `PreInvocation` "
-        "(packaged at `<plugin-root>/skills/repo-setup/standard/scripts/handoff.py`):\n"
+        "1. Load the handover summary and open tasks with `handoff.py` (packaged at "
+        "`<plugin-root>/skills/repo-setup/standard/scripts/handoff.py`):\n"
         "   ```bash\n"
-        '   python "<path>/handoff.py" list --repo . --state open\n'
+        '   python "<path>/handoff.py" resume --repo . --for antigravity\n'
         "   ```\n"
         "2. If no open tasks exist for this repository, tell the owner and stop.\n"
         "3. Execute each task in order:\n"
         '   - Mark it started: `python "<path>/handoff.py" start <id>`.\n'
-        "   - Respect its allowed paths, instructions, `AGENTS.md`, and hook safety guardrails.\n"
+        "   - Respect its allowed paths, instructions, `AGENTS.md`, and hook safety guardrails "
+        '(`python "<plugin-root>/hooks/antigravity_hook.py" check --cwd . --command "..." --file ... --style`).\n'
         "   - Run its verification command (or the repository test suite when none is listed).\n"
         '   - Mark it done: `python "<path>/handoff.py" done <id> --commit <sha> --summary "<result>"`.\n'
         '   - If blocked by an ambiguity, failing prerequisite, or red action, run `python "<path>/handoff.py" block <id> --reason "<question>"` and ask the owner.\n'
+        '   - To hand remaining work back to Claude Code, run `python "<path>/handoff.py" handover --repo . --from antigravity --to claude-code --title "<title>" --summary "<done>" --next "<next step>"`.\n'
     )
 
 
@@ -1711,21 +1713,24 @@ def antigravity_plugin_readme(version: str) -> str:
         "`item-worker`, `ci-fixer`, `content-auditor`, `web-tester` and `desktop-tester` on `pro`, "
         "and `deep-reviewer` on `inherit` (use `/swarm` when you need a literal model id such as `gemini-4-neon-high`).\n"
         "- Lifecycle hooks in `hooks.json`: startup executor probe and answer style, command guardrails, "
-        "pre-write secret scanning, shared `shift.db` edit notices, request routing and `peerbox` inbox delivery, "
-        "Claude Code handoff via `/assigned-tasks` or `\"continuar con las tareas asignadas\"` with automatic Stop continuation, "
-        "and autopilot continuation.\n"
+        "pre-write secret scanning, shared `shift.db` edit notices, request routing with `context_log.py` deduplication, "
+        "`reinject.py` rule recovery, `peerbox` inbox delivery, unified on-demand check "
+        "(`python hooks/antigravity_hook.py check`), bidirectional handover (`handoff.py handover` / `resume`, "
+        "`/assigned-tasks` or `\"continuar con las tareas asignadas\"`) with automatic Stop continuation, and autopilot.\n"
+        "- Mode & MCP helpers: `python scripts/orchestrate.py mode antigravity --save` and "
+        "`python scripts/orchestrate.py mcp config <server> --client antigravity`.\n"
         "- CLI shortcut: run `agy -i \"/assigned-tasks\"` (or `scripts/agy-assigned.ps1` / `scripts/agy-assigned.sh`) "
-        "when Claude Code has queued tasks for this repository.\n\n"
+        "when queued tasks or handovers exist for this repository.\n\n"
         "## Validate and install\n\n"
         "```bash\n"
         "agy plugin validate --strict .\n"
         "agy plugin install .\n"
         "```\n\n"
         "## Recommended models (Google AI Pro)\n\n"
-        "- Daily multi-file work: `gemini-pro-orchestrator-neon` (default) or `gemini-pro-orchestrator-g1-pro`.\n"
-        "- Deep architecture and critical review: `gemini-4-neon-high` or `gemini-4-neon-xhigh`.\n"
-        "- Fast edits, tests and docs: `gemini-4-hydrogen-medium` or `gemini-3.8-flash-medium`.\n"
-        "- Cross-family second opinion: `claude-opus-5-5-high`, `claude-sonnet-5-5-high` or `gpt-oss-120b-medium`.\n"
+        "- `daily-default`: `gemini-pro-orchestrator-neon` (secondary: `gemini-pro-orchestrator-g1-pro`).\n"
+        "- `deep-reasoning`: `gemini-4-neon-high` (`gemini-4-neon-xhigh`, `gemini-4-argon-high`).\n"
+        "- `fast-execution` / `fast-fallback`: `gemini-4-hydrogen-medium` / `gemini-3.8-flash-medium`.\n"
+        "- `second-opinion`: `gpt-oss-120b-medium`, `claude-opus-5-5-high` or `claude-sonnet-5-5-high` (`antigravity-native`).\n"
     )
 
 

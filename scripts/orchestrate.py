@@ -60,6 +60,8 @@ SETTINGS = STANDARD_ROOT / "settings" / "orchestration.yml"
 MCP_CATALOG = STANDARD_ROOT / "settings" / "mcp" / "catalog.yml"
 MODEL_CATALOG = STANDARD_ROOT / "settings" / "models.yml"
 TOOL_TASKS = {"search", "format", "lint", "test", "hash", "schema"}
+PROVIDER_MODES = ("claude-code", "antigravity")
+PROVIDER_ROLES = ("daily-default", "deep-reasoning", "fast-execution", "fast-fallback", "second-opinion")
 STATES = ("planned", "approved", "running", "blocked", "failed", "verified", "integrated")
 SECRET_ENV = re.compile(r"(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE|CREDENTIAL)", re.IGNORECASE)
 KEEP_ENV = {"OPENCODE_API_KEY", "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY"}
@@ -536,7 +538,7 @@ def model_catalog(path: Path | None = None) -> dict:
 
 
 def catalog_entry(executor: str, model: str | None, catalog: dict | None = None) -> dict | None:
-    """The catalog entry of a model. OpenCode names carry a provider prefix, so they match on their last part."""
+    """The catalog entry of a model. OpenCode names carry a provider prefix, and Ollama/HF tags normalize quant casing."""
     if not model:
         return None
     if executor == "opencode" and model.startswith("ollama/"):
@@ -544,8 +546,12 @@ def catalog_entry(executor: str, model: str | None, catalog: dict | None = None)
     if executor == "colibri":
         model = model.split("/", 1)[1] if model.startswith("colibri/") else model
     name = model.split("/")[-1] if executor == "opencode" else model
+    norm = normalize_ollama_name(name) if executor == "ollama" else name
     for entry in (catalog if catalog is not None else model_catalog()).get("models") or []:
-        if entry.get("executor") == executor and entry.get("id") == name:
+        if entry.get("executor") != executor:
+            continue
+        eid = entry.get("id")
+        if eid == name or (executor == "ollama" and normalize_ollama_name(eid) == norm):
             return entry
     return None
 
@@ -1027,30 +1033,181 @@ def usage_text(usage: dict | None) -> str:
             f"{na(usage.get('seconds'))} s")
 
 
+HF_TAG_RE = re.compile(r"^(hf\.co)/([^/]+)/([^/:]+)(?::(.+))?$", re.IGNORECASE)
+
+
+def parse_hf_tag(name: str | None) -> dict | None:
+    """Parse `hf.co/<author>/<repo>[:<quant>]` into structured components, or None for standard Ollama tags."""
+    raw = str(name or "").strip()
+    if raw.startswith("ollama/"):
+        raw = raw.split("/", 1)[1]
+    match = HF_TAG_RE.match(raw)
+    if not match:
+        return None
+    return {
+        "host": match.group(1).lower(),
+        "author": match.group(2),
+        "repo": match.group(3),
+        "quant": match.group(4),
+    }
+
+
+def normalize_ollama_name(name: str | None) -> str:
+    """Normalize Ollama and `hf.co/...` names: strip `ollama/`, drop `:latest`, lowercase quant tag only."""
+    raw = str(name or "").strip()
+    if not raw:
+        return ""
+    if raw.startswith("ollama/"):
+        raw = raw.split("/", 1)[1]
+    if raw.lower().endswith(":latest"):
+        raw = raw[:-7]
+    if ":" in raw:
+        base, tag = raw.rsplit(":", 1)
+        if base.lower().startswith("hf.co/"):
+            hf = parse_hf_tag(raw)
+            if hf:
+                base = f"hf.co/{hf['author']}/{hf['repo']}"
+        return f"{base}:{tag.lower()}"
+    hf = parse_hf_tag(raw)
+    return f"hf.co/{hf['author']}/{hf['repo']}" if hf else raw
+
+
 def is_installed(model: str | None, info: dict) -> bool:
+    if not model:
+        return False
+    norm = normalize_ollama_name(model)
     names = info.get("models") or []
-    return bool(model) and (model in names or f"{model}:latest" in names)
+    return model in names or f"{model}:latest" in names or any(normalize_ollama_name(n) == norm for n in names)
+
+
+def _reported_capabilities(model: str, info: dict) -> list[str] | None:
+    caps_map = info.get("capabilities") or {}
+    if model in caps_map:
+        return caps_map[model]
+    norm = normalize_ollama_name(model)
+    for k, v in caps_map.items():
+        if normalize_ollama_name(k) == norm:
+            return v
+    return None
 
 
 def model_can(model: str, need: str, info: dict, catalog: dict | None) -> bool:
     """Whether a local model has a capability. What Ollama reports wins over what the catalog declares."""
-    reported = (info.get("capabilities") or {}).get(model)
+    reported = _reported_capabilities(model, info)
     if reported:
         return need in reported
     return need in ((catalog_entry("ollama", model, catalog) or {}).get("capabilities") or [])
 
 
-# Kinds of model in settings/models.yml that answer no chat: they search, rank or speak, and never get a chat task.
-NOT_CHAT = ("embedding", "reranker", "speech")
+# Kinds of model in settings/models.yml that answer no general chat: search, rank, speak, OCR, or structured decisions.
+NOT_CHAT = ("embedding", "reranker", "speech", "ocr", "decision")
 
 
 def is_embedding(model: str, oconf: dict, info: dict, catalog: dict | None = None) -> bool:
-    """True for any model that answers no chat: an embedding, a reranker or a speech model."""
-    reported = (info.get("capabilities") or {}).get(model)
+    """True for any model that answers no general chat: embedding, reranker, speech, ocr, or decision."""
+    reported = _reported_capabilities(model, info)
     if reported and "completion" not in reported:
         return True
     kind = (catalog_entry("ollama", model, catalog) or {}).get("kind")
-    return model in oconf.get("never_chat", []) or kind in NOT_CHAT or model_can(model, "embedding", info, catalog)
+    never = {normalize_ollama_name(n) for n in (oconf.get("never_chat") or [])}
+    return normalize_ollama_name(model) in never or kind in NOT_CHAT or model_can(model, "embedding", info, catalog)
+
+
+def estimate_vram_mib(
+    model: str,
+    size_bytes: int | None = None,
+    num_ctx: int = 4096,
+    num_parallel: int = 1,
+    kv_cache_type: str = "q8_0",
+    catalog: dict | None = None,
+) -> int:
+    """Estimate VRAM (weights + KV cache + compute buffer) in MiB for one Ollama model on a 6 GB GPU."""
+    entry = catalog_entry("ollama", model, catalog) or {}
+    if size_bytes is None and entry.get("size_gb") is not None:
+        size_bytes = int(float(entry["size_gb"]) * 1_000_000_000)
+    weights_mib = int(round((size_bytes or 0) / (1024 * 1024)))
+    kind = entry.get("kind")
+    slots = max(1, int(num_parallel or 1))
+    if kind in ("embedding", "reranker", "speech"):
+        kv_mib = 96 * slots
+    else:
+        kv_scale = 0.55 if str(kv_cache_type).lower() in ("q8_0", "q4_0") else 1.0
+        kv_mib = int(round(128 * (max(512, int(num_ctx or 4096)) / 4096.0) * slots * kv_scale))
+    compute_mib = 140
+    return weights_mib + kv_mib + compute_mib
+
+
+def select_parallel_profile(
+    profile_name: str | None = None,
+    conf: dict | None = None,
+    info: dict | None = None,
+    catalog: dict | None = None,
+    gpu: dict | None = None,
+) -> dict:
+    """Evaluate or pick a 6 GB VRAM-safe co-resident Ollama profile using only installed models."""
+    conf = conf or policy()
+    oconf = (conf.get("executors") or {}).get("ollama") or {}
+    catalog = catalog if catalog is not None else model_catalog()
+    info = info if info is not None else detect_ollama(oconf)
+    gpu = gpu if gpu is not None else detect_gpu()
+    profiles_cfg = oconf.get("parallel_profiles") or {}
+    default_budget = int(profiles_cfg.get("vram_budget_mib") or 5120)
+    if gpu and gpu.get("vram_total_mib"):
+        vram_free_ceiling = int(gpu["vram_total_mib"]) - 512
+        budget = min(default_budget, vram_free_ceiling)
+    else:
+        budget = default_budget
+    base_ctx = int(profiles_cfg.get("num_ctx") or oconf.get("num_ctx") or 4096)
+    base_kv = str(profiles_cfg.get("kv_cache_type") or "q8_0")
+    base_parallel = int(profiles_cfg.get("num_parallel") or 1)
+    entries = profiles_cfg.get("profiles") or {}
+    sizes = info.get("sizes") or {}
+    norm_sizes = {normalize_ollama_name(k): v for k, v in sizes.items()}
+
+    def evaluate(name: str, spec: dict) -> dict:
+        models = [str(m) for m in (spec.get("models") or [])]
+        ctx = int(spec.get("num_ctx") or base_ctx)
+        kv = str(spec.get("kv_cache_type") or base_kv)
+        par = int(spec.get("num_parallel") or base_parallel)
+        missing = [m for m in models if not is_installed(m, info)]
+        per_model = []
+        total_mib = 0
+        for m in models:
+            sz = sizes.get(m) or norm_sizes.get(normalize_ollama_name(m))
+            est = estimate_vram_mib(m, size_bytes=sz, num_ctx=ctx, num_parallel=par, kv_cache_type=kv, catalog=catalog)
+            per_model.append({"model": m, "estimated_vram_mib": est, "installed": m not in missing})
+            total_mib += est
+        reasons = []
+        if not models:
+            reasons.append("profile has no models")
+        if missing:
+            reasons.append(f"not installed: {', '.join(missing)}")
+        if total_mib > budget:
+            reasons.append(f"estimated {total_mib} MiB exceeds 6 GB budget {budget} MiB")
+        return {
+            "profile": name,
+            "ok": not reasons,
+            "models": models,
+            "breakdown": per_model,
+            "estimated_vram_mib": total_mib,
+            "budget_mib": budget,
+            "num_ctx": ctx,
+            "num_parallel": par,
+            "kv_cache_type": kv,
+            "reasons": reasons,
+        }
+
+    if profile_name:
+        if profile_name not in entries:
+            raise ValueError(f"unknown parallel profile {profile_name!r}")
+        return evaluate(profile_name, entries[profile_name])
+    evaluated = [evaluate(name, spec) for name, spec in entries.items()]
+    chosen = next((item for item in evaluated if item["ok"]), None)
+    return {
+        "selected": chosen,
+        "budget_mib": budget,
+        "profiles": evaluated,
+    }
 
 
 def fits_machine(size: int | None, caps: dict, conf: dict) -> tuple[bool | None, str]:
@@ -1080,9 +1237,10 @@ def classify_ollama(conf: dict, caps: dict, catalog: dict | None = None) -> list
     found = []
     for name in info.get("models") or []:
         entry = catalog_entry("ollama", name, catalog) or {}
-        reported = (info.get("capabilities") or {}).get(name)
+        reported = _reported_capabilities(name, info)
         stated = entry.get("capabilities") or []
         remote = channel("ollama", name, conf, caps) != "local"
+        never = {normalize_ollama_name(n) for n in (oconf.get("never_chat") or [])}
 
         def can(need: str):
             if reported:
@@ -1093,7 +1251,7 @@ def classify_ollama(conf: dict, caps: dict, catalog: dict | None = None) -> list
         elif reported:
             embedding = "completion" not in reported
         else:
-            embedding = name in oconf.get("never_chat", []) or "embedding" in stated or "embed" in name.lower()
+            embedding = normalize_ollama_name(name) in never or "embedding" in stated or "embed" in name.lower()
         size = (info.get("sizes") or {}).get(name)
         fits, memory = (None, "runs on a remote host") if remote else fits_machine(size, caps, conf)
         found.append({"provider": "ollama-cloud" if remote else "ollama-local", "model": name,
@@ -1124,7 +1282,7 @@ def pick_ollama_model(oconf: dict, info: dict, measured: dict | None = None, nee
     models of the policy's lists are candidates: a model that is only installed or only in the catalog never is.
     `skipped` collects (model, reason) for every listed model that was passed over.
     """
-    loaded = {m["name"]: m for m in info.get("loaded") or []}
+    loaded = {normalize_ollama_name(m["name"]): m for m in info.get("loaded") or []}
     measured = measured or {}
     failed = failed or {}
     skipped = skipped if skipped is not None else []
@@ -1150,7 +1308,7 @@ def pick_ollama_model(oconf: dict, info: dict, measured: dict | None = None, nee
             skipped.append((model, f"failed the bench class {fail['task']} ({round(fail['pass_rate'] * fail['runs'])} of "
                                    f"{fail['runs']} runs accepted)"))
             continue
-        share = (loaded.get(model) or {}).get("gpu_share")
+        share = (loaded.get(normalize_ollama_name(model)) or {}).get("gpu_share")
         if not timed and proven:
             skipped.append((model, "has not passed the bench class of this task"))
             continue
@@ -1863,8 +2021,7 @@ def ollama_chat(payload: dict, conf: dict, task: str | None = None) -> dict:
 
 
 def same_model(asked: str, answered: str | None) -> bool:
-    strip = lambda name: name[: -len(":latest")] if name.endswith(":latest") else name  # noqa: E731
-    return answered is None or strip(asked) == strip(answered)
+    return answered is None or normalize_ollama_name(asked) == normalize_ollama_name(answered)
 
 
 def delegate_ollama(prompt: str, model: str | None = None, want_json: bool = False, untrusted: str | None = None,
@@ -2058,7 +2215,7 @@ def bench_chat(task: str, executor: str, model: str | None, conf: dict | None = 
 
     result = bench_tasks.run_chat(task, ask=ask, chat=lambda messages, tools: call({"messages": messages, "tools": tools}))
     wrong_model = sorted(name for name in seen["models"] if not same_model(model, name))
-    loaded = next((m for m in detect_ollama(oconf).get("loaded") or [] if m.get("name") == model), {})
+    loaded = next((m for m in detect_ollama(oconf).get("loaded") or [] if same_model(model, m.get("name"))), {})
     row.update(task=result["task"], seconds=round(time.monotonic() - started, 2), accuracy=result["accuracy"],
                items=result["items"], failures=seen["failures"], notes=result["notes"], error=seen["error"],
                effective_model=(wrong_model[0] if wrong_model else (sorted(seen["models"]) or [None])[0]),
@@ -2341,6 +2498,107 @@ def mcp_catalog() -> list[dict]:
     return load_yaml(MCP_CATALOG).get("servers") or []
 
 
+def active_provider_mode(conf: dict | None = None, local: dict | None = None,
+                         override: str | None = None) -> tuple[str, str]:
+    """Active provider mode and where it came from: override > STANDARDS_PROVIDER_MODE > local.yml > orchestration.yml."""
+    conf = conf or policy()
+    local = local if local is not None else local_config()
+    pm = conf.get("provider_modes") or {}
+    modes = pm.get("modes") or {}
+    valid = tuple(modes.keys()) or PROVIDER_MODES
+    if override:
+        if override not in valid:
+            raise ValueError(f"unknown provider mode {override!r}; choose from {', '.join(valid)}")
+        return override, "flag"
+    env = os.environ.get("STANDARDS_PROVIDER_MODE", "").strip()
+    if env:
+        if env not in valid:
+            raise ValueError(f"unknown STANDARDS_PROVIDER_MODE {env!r}; choose from {', '.join(valid)}")
+        return env, "STANDARDS_PROVIDER_MODE"
+    saved = local.get("provider_mode")
+    if saved:
+        if saved not in valid:
+            raise ValueError(f"unknown provider_mode {saved!r} in local.yml; choose from {', '.join(valid)}")
+        return str(saved), "local.yml"
+    default = str(pm.get("default") or "claude-code")
+    if default not in valid:
+        raise ValueError(f"unknown default provider mode {default!r}")
+    return default, "orchestration.yml"
+
+
+def shared_local_pool(conf: dict | None = None) -> dict:
+    """Shared local Ollama models and deterministic tooling common to both provider modes."""
+    conf = conf or policy()
+    oconf = (conf.get("executors") or {}).get("ollama") or {}
+    planning = conf.get("planning") or {}
+    memory_conf = conf.get("memory") or {}
+    return {
+        "executor": "ollama",
+        "prefer": list(oconf.get("prefer") or []),
+        "prefer_by_task": dict(oconf.get("prefer_by_task") or {}),
+        "planning_local_model": planning.get("local_model"),
+        "memory_model": memory_conf.get("model"),
+    }
+
+
+def resolve_role(role: str, mode: str | None = None, conf: dict | None = None,
+                 local: dict | None = None, catalog: dict | None = None) -> dict:
+    """Resolve an abstract role to the active provider mode's native model without crossing scopes or credentials."""
+    if role not in PROVIDER_ROLES:
+        raise ValueError(f"unknown role {role!r}; choose from {', '.join(PROVIDER_ROLES)}")
+    conf = conf or policy()
+    local = local if local is not None else local_config()
+    catalog = catalog or model_catalog()
+    chosen_mode, source = active_provider_mode(conf, local, override=mode)
+    spec = ((conf.get("provider_modes") or {}).get("modes") or {}).get(chosen_mode) or {}
+    executor = str(spec.get("executor") or "")
+    scope = str(spec.get("scope") or "")
+    role_spec = (spec.get("roles") or {}).get(role) or {}
+    model_id = str(role_spec.get("model") or "")
+    alternatives = [str(m) for m in (role_spec.get("alternatives") or [])]
+    for candidate in [model_id, *alternatives]:
+        entry = catalog_entry(executor, candidate, catalog)
+        if entry is None or entry.get("scope") != scope:
+            raise ValueError(f"role {role} in mode {chosen_mode}: model {candidate!r} not verified for executor={executor} scope={scope}")
+    return {
+        "mode": chosen_mode,
+        "mode_source": source,
+        "role": role,
+        "executor": executor,
+        "scope": scope,
+        "model": model_id,
+        "alternatives": alternatives,
+        "local_pool": shared_local_pool(conf),
+        "note": role_spec.get("note"),
+    }
+
+
+def resolve_all_roles(mode: str | None = None, conf: dict | None = None,
+                      local: dict | None = None, catalog: dict | None = None) -> dict:
+    """Resolve all abstract roles for the active (or specified) provider mode alongside the shared local Ollama pool."""
+    conf = conf or policy()
+    local = local if local is not None else local_config()
+    catalog = catalog or model_catalog()
+    chosen_mode, source = active_provider_mode(conf, local, override=mode)
+    roles = {role: resolve_role(role, mode=chosen_mode, conf=conf, local=local, catalog=catalog) for role in PROVIDER_ROLES}
+    first = next(iter(roles.values()))
+    return {
+        "mode": chosen_mode,
+        "mode_source": source,
+        "executor": first["executor"],
+        "scope": first["scope"],
+        "shared_local": shared_local_pool(conf),
+        "roles": {
+            name: {
+                "model": item["model"],
+                "alternatives": item["alternatives"],
+                **({"note": item["note"]} if item.get("note") else {}),
+            }
+            for name, item in roles.items()
+        },
+    }
+
+
 def mcp_config(name: str, client: str, opencode_format: str = "v1") -> dict:
     """The block to paste in the client's config. OpenCode 2 reads the v1 shape (servers under `mcp`, `enabled`)
     and its native v2 shape (`mcp.servers`, `disabled`). OpenCode 1 reads only v1, so v1 is the default: its
@@ -2350,13 +2608,13 @@ def mcp_config(name: str, client: str, opencode_format: str = "v1") -> dict:
         raise SystemExit(f"{name} is not in settings/mcp/catalog.yml")
     if server.get("url"):
         # A remote server: the client connects over HTTP and nothing runs on this machine.
-        if client == "claude":
+        if client in ("claude", "antigravity"):
             return {"mcpServers": {name: {"type": "http", "url": server["url"]}}}
         if opencode_format == "v2":
             return {"mcp": {"servers": {name: {"type": "remote", "url": server["url"]}}}}
         return {"mcp": {name: {"type": "remote", "url": server["url"], "enabled": True}}}
     launch = windows_launch(server["launch"])
-    if client == "claude":
+    if client in ("claude", "antigravity"):
         return {"mcpServers": {name: {"command": launch[0], "args": launch[1:], **({"env": server["env"]} if server.get("env") else {})}}}
     env = {"environment": server["env"]} if server.get("env") else {}
     if opencode_format == "v2":
@@ -2463,12 +2721,23 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--route", choices=["session", "coordinator"],
                    help="coordinator: a work order typed in Claude Code goes to plan_autopilot.py, which plans by score and runs "
                         "the units in parallel with OpenCode, Ollama or Colibri. session: the Claude session does it")
+    p.add_argument("--provider-mode", choices=list(PROVIDER_MODES),
+                   help="active native client mode (claude-code or antigravity) when switching providers on quota exhaustion")
+    p = sub.add_parser("mode")
+    p.add_argument("target_mode", nargs="?", choices=list(PROVIDER_MODES),
+                   help="provider mode to inspect or save (claude-code | antigravity)")
+    p.add_argument("--role", choices=list(PROVIDER_ROLES), help="resolve only this abstract role")
+    p.add_argument("--save", action="store_true", help="persist target_mode in ~/.standards/local.yml")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("parallel")
+    p.add_argument("profile", nargs="?", help="parallel profile name from executors.ollama.parallel_profiles")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("merge-opencode")
     p.add_argument("--target", type=Path, default=Path.home() / ".config" / "opencode")
     p = sub.add_parser("mcp")
     p.add_argument("action", choices=["list", "config", "inspect"])
     p.add_argument("name", nargs="?")
-    p.add_argument("--client", choices=["claude", "opencode"], default="claude")
+    p.add_argument("--client", choices=["claude", "opencode", "antigravity"], default="claude")
     p.add_argument("--opencode-format", choices=["v1", "v2"], default="v1",
                    help="v1 works in OpenCode 1 and 2. v2 (mcp.servers) is read only by OpenCode 2")
     args = parser.parse_args(argv)
@@ -2573,8 +2842,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "consent":
         if bool(args.path) != bool(args.cls):
             parser.error("--path and --class go together")
-        if not (args.path or args.free_model or args.free_provider or args.cost_mode or args.merge or args.route or args.merge_workflows):
-            parser.error("give --path with --class, --free-model, --free-provider, --cost-mode, --merge, --merge-workflows or --route")
+        if not (args.path or args.free_model or args.free_provider or args.cost_mode or args.merge or args.route or args.merge_workflows or args.provider_mode):
+            parser.error("give --path with --class, --free-model, --free-provider, --cost-mode, --merge, --merge-workflows, --route or --provider-mode")
         if args.data_use and not (args.free_model or args.free_provider):
             parser.error("--data-use describes a --free-model or a --free-provider")
         unknown = [name for name in args.free_provider if name not in providers.load()]
@@ -2614,7 +2883,56 @@ def main(argv: list[str] | None = None) -> int:
             data["router"] = {**(data.get("router") or {}), "owner": args.route}
             print("work orders in Claude Code: " + ("the coordinator runs them with plan_autopilot.py" if args.route == "coordinator"
                                                     else "the session runs them"))
+        if args.provider_mode:
+            data["provider_mode"] = args.provider_mode
+            print(f"provider mode is now {args.provider_mode}")
         path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
+        return 0
+    if args.command == "mode":
+        if args.save and not args.target_mode:
+            parser.error("give claude-code or antigravity with --save")
+        if args.save:
+            data = local_config()
+            data["provider_mode"] = args.target_mode
+            (home() / "local.yml").write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
+        if args.role:
+            info = resolve_role(args.role, mode=args.target_mode)
+            emit(info, args.json)
+            return 0
+        info = resolve_all_roles(mode=args.target_mode)
+        if args.json:
+            emit(info, True)
+            return 0
+        print(f"mode: {info['mode']} ({info['mode_source']}), executor={info['executor']}, scope={info['scope']}")
+        print(f"shared local Ollama: {', '.join(info['shared_local']['prefer'])}")
+        rows = [
+            {"role": name, "model": spec["model"], "alternatives": ", ".join(spec["alternatives"]) or "-"}
+            for name, spec in info["roles"].items()
+        ]
+        print_table(rows, ["role", "model", "alternatives"])
+        return 0
+    if args.command == "parallel":
+        result = select_parallel_profile(profile_name=args.profile)
+        if args.json:
+            emit(result, True)
+            return 0
+        if args.profile:
+            print(f"{result['profile']}: ok={result['ok']} est={result['estimated_vram_mib']}/{result['budget_mib']} MiB "
+                  f"(ctx={result['num_ctx']}, parallel={result['num_parallel']}, kv={result['kv_cache_type']})")
+            if result["reasons"]:
+                print("reasons: " + "; ".join(result["reasons"]))
+            return 0 if result["ok"] else 1
+        rows = [
+            {
+                "profile": item["profile"],
+                "ok": item["ok"],
+                "est_mib": f"{item['estimated_vram_mib']}/{item['budget_mib']}",
+                "models": ", ".join(item["models"]),
+                "why": "; ".join(item["reasons"]) or "fits 6 GB VRAM",
+            }
+            for item in result["profiles"]
+        ]
+        print_table(rows, ["profile", "ok", "est_mib", "models", "why"])
         return 0
     if args.command == "merge-opencode":
         return cmd_merge_opencode(args.target)

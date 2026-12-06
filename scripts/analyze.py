@@ -103,7 +103,9 @@ def local_coverage(conf: dict, local: dict, caps: dict, catalog: dict, mode: str
         elif found["kind"] != "chat":
             record.update(status="not-chat", why={"embedding": "embedding model, it serves search only",
                                                   "reranker": "reranker, it orders search results only",
-                                                  "speech": "speech model, it turns audio into text or text into audio"}.get(
+                                                  "speech": "speech model, it turns audio into text or text into audio",
+                                                  "ocr": "OCR model, it digitizes documents only",
+                                                  "decision": "decision model, it scores choices only"}.get(
                                                       found["kind"], f"{found['kind']} model, it answers no chat"))
         elif found["fits"] is False:
             record.update(status="resources", why=found["memory"])
@@ -119,9 +121,9 @@ def local_coverage(conf: dict, local: dict, caps: dict, catalog: dict, mode: str
             record.update(status="eligible", why=("in the catalog" if found["in_catalog"] else "found installed, not in the catalog")
                           + (f", memory {found['memory']}" if found["fits"] else ", memory not measured"))
         out.append(record)
-    installed = {record["model"] for record in out}
+    installed = {orchestrate.normalize_ollama_name(record["model"]) for record in out}
     for entry in named:
-        if not orchestrate.is_installed(entry["id"], info) and entry["id"] not in installed:
+        if not orchestrate.is_installed(entry["id"], info) and orchestrate.normalize_ollama_name(entry["id"]) not in installed:
             out.append({"provider": "ollama-local", "model": entry["id"], "endpoint": url, "executor": "ollama", "remote": False,
                         "status": "not-installed", "why": "not installed", "fix": f"ollama pull {entry['id']}",
                         "note": f"size and license: {entry.get('source') or 'see the model page'}"})
