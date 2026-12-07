@@ -29,18 +29,31 @@ MAX_READ = 262144
 # A package of package.json and the signal it gives.
 NODE_PACKAGES = {
     "react": "react", "react-dom": "react", "vue": "vue", "svelte": "svelte", "astro": "astro", "next": "next",
-    "vite": "vite", "three": "three", "gsap": "gsap", "leaflet": "leaflet", "zod": "zod", "i18next": "i18next",
-    "typescript": "typescript", "vitest": "vitest", "jest": "jest", "@playwright/test": "playwright",
-    "playwright": "playwright", "@axe-core/playwright": "axe", "axe-core": "axe", "storybook": "storybook",
-    "@storybook/react": "storybook", "@tauri-apps/api": "tauri", "@tauri-apps/cli": "tauri", "electron": "electron",
-    "wrangler": "cloudflare-worker", "eslint": "eslint", "tailwindcss": "tailwind",
-    "hyperframes": "hyperframes", "explainroo": "explainroo", "remotion": "remotion", "@motion-canvas/core": "motion-canvas", "@mermaid-js/mermaid-cli": "mermaid",
-    "mermaid": "mermaid", "sharp": "image-processing", "react-native": "react-native", "expo": "expo", "@lhci/cli": "lighthouse",
-    "msw": "msw", "@pact-foundation/pact": "pact", "@redocly/cli": "openapi",
+    "vite": "vite", "three": "three", "@react-three/fiber": "three", "gsap": "gsap", "leaflet": "leaflet",
+    "zod": "zod", "i18next": "i18next", "typescript": "typescript", "vitest": "vitest", "jest": "jest",
+    "@playwright/test": "playwright", "playwright": "playwright", "@axe-core/playwright": "axe", "axe-core": "axe",
+    "storybook": "storybook", "@storybook/react": "storybook", "@tauri-apps/api": "tauri",
+    "@tauri-apps/cli": "tauri", "electron": "electron", "wrangler": "cloudflare-worker", "eslint": "eslint",
+    "tailwindcss": "tailwind", "lucide-react": "lucide", "motion": "motion", "framer-motion": "motion",
+    "cmdk": "cmdk", "sonner": "sonner", "recharts": "recharts", "tone": "tone",
+    "@lottiefiles/dotlottie-web": "lottie", "lottie-web": "lottie", "lax.js": "lax", "kute.js": "kute",
+    "canvas-sketch": "canvas-sketch", "pts": "pts",
+    "hyperframes": "hyperframes", "explainroo": "explainroo", "remotion": "remotion",
+    "@motion-canvas/core": "motion-canvas", "@mermaid-js/mermaid-cli": "mermaid",
+    "mermaid": "mermaid", "sharp": "image-processing", "react-native": "react-native", "expo": "expo",
+    "@lhci/cli": "lighthouse", "msw": "msw", "@pact-foundation/pact": "pact", "@redocly/cli": "openapi",
 }
+NODE_PREFIXES = (
+    ("@radix-ui/", "radix"),
+    ("@floating-ui/", "floating-ui"),
+    ("@dnd-kit/", "dnd-kit"),
+    ("@storybook/", "storybook"),
+    ("@remotion/", "remotion"),
+    ("embla-carousel", "embla-carousel"),
+)
 PYTHON_PACKAGES = {"pytest": "pytest", "httpx": "http-client", "requests": "http-client", "beautifulsoup4": "scraper",
                    "bs4": "scraper", "playwright": "playwright", "ruff": "ruff", "pyright": "pyright", "pandas": "dataframe",
-                   "pywinauto": "pywinauto", "nbval": "nbval", "manim": "manim", "pillow": "image-processing",
+                   "pywinauto": "pywinauto", "nbval": "nbval", "manim": "manim", "manimgx": "manimgx", "pillow": "image-processing",
                    "pandera": "data-validation", "duckdb": "duckdb", "dvc": "dvc", "dbt-core": "dbt", "sqlfluff": "sql",
                    "pytesseract": "ocr", "matplotlib": "charts", "plotly": "charts"}
 # A file name pattern and the signal it gives. The first tracked file that matches is the evidence.
@@ -49,12 +62,19 @@ NAME_SIGNALS = [
     (r"\.tsx?$", "typescript"), (r"(^|/)(pyproject\.toml|setup\.py|requirements[^/]*\.txt)$", "python"), (r"\.py$", "python"),
     (r"(^|/)go\.mod$", "go"), (r"(^|/)Cargo\.toml$", "rust"), (r"(^|/)src-tauri/", "tauri"), (r"\.(csproj|sln)$", "dotnet"),
     (r"\.ps1$", "powershell"), (r"\.tex$", "latex"), (r"\.bib$", "bibliography"),
+    (r"\.rb$", "ruby"), (r"\.java$", "java"), (r"\.kt$", "kotlin"), (r"\.php$", "php"),
+    (r"\.(c|cc|cpp|cxx|h|hpp)$", "c-cpp"), (r"\.cs$", "csharp"), (r"\.[rR]$", "r-lang"),
     (r"\.kicad_(pcb|sch|pro)$", "kicad"), (r"(^|/)platformio\.ini$", "firmware"), (r"\.tf$", "terraform"),
     (r"(^|/)(Dockerfile|docker-compose\.ya?ml|compose\.ya?ml)$", "docker"), (r"(^|/)wrangler\.(toml|jsonc?)$", "cloudflare-worker"),
     (r"(^|/)\.github/workflows/[^/]+\.ya?ml$", "ci"), (r"(^|/)(manifest\.webmanifest|sw\.js|service-worker\.js)$", "pwa"),
     (r"\.ipynb$", "notebook"), (r"\.(sqlite3?|db)$", "sqlite"), (r"_windows\.go$", "windows"), (r"\.(rc|manifest)$", "windows"),
     (r"(^|/)(tests?|__tests__|e2e)/", "tests"), (r"(\.test\.[cm]?[jt]sx?|\.spec\.[cm]?[jt]sx?|_test\.go|(^|/)test_[^/]+\.py)$", "tests"),
     (r"(^|/)index\.html$", "html"), (r"\.svelte$", "svelte"), (r"\.astro$", "astro"), (r"\.vue$", "vue"),
+    (r"(^|/)\.specify/", "speckit"), (r"(^|/)\.specify/feature\.json$", "speckit-feature"),
+    (r"(^|/)\.specify/memory/constitution\.md$", "speckit-constitution"), (r"(^|/)specs/", "specs"),
+    (r"(^|/)components\.json$", "shadcn"), (r"(^|/)\.storybook/", "storybook"), (r"\.penpot$", "penpot"),
+    (r"\.blend$", "blender"), (r"\.lottie$", "lottie"),
+    (r"(^|/)(fast\.toml|\.fast/|fast/Cargo\.toml)", "fast-anything"),
     # Learning content: question banks, lessons and flashcards kept as data.
     (r"(^|/)[^/]*(question|quiz|exam|lesson|flashcard|pregunta|leccion|lección|curated|imported_q)[^/]*\.(json|ya?ml)$", "learning-content"),
     # Media and the sources diagrams are drawn from.
@@ -78,7 +98,7 @@ WINDOWS_CODE = re.compile(r"golang\.org/x/sys/windows|syscall\.NewLazyDLL|ctypes
 # A tkinter interface, which desktop_ux.py can measure from inside its own process.
 TKINTER_CODE = re.compile(r"\bimport tkinter\b|\bfrom tkinter import|\bimport customtkinter\b")
 # Part of the cache key, so a saved fingerprint from an older detector is not reused.
-DETECTOR = "3"
+DETECTOR = "4"
 MANIFESTS = re.compile(r"(^|/)(package\.json|pyproject\.toml|go\.mod|Cargo\.toml|requirements[^/]*\.txt|\.standard\.yml|"
                        r"pnpm-workspace\.yaml|platformio\.ini|wrangler\.(toml|jsonc?))$")
 PROJECT_FILES = re.compile(r"(^|/)(package\.json|pyproject\.toml|go\.mod|Cargo\.toml)$")
@@ -112,7 +132,7 @@ def list_files(root: Path) -> list[str]:
         return [line for line in out.splitlines() if line][:MAX_FILES]
     found: list[str] = []
     for folder, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and (not d.startswith(".") or d in {".specify", ".storybook"}))
         for name in sorted(names):
             found.append((Path(folder) / name).relative_to(root).as_posix())
             if len(found) >= MAX_FILES:
@@ -133,9 +153,9 @@ def read_standard(root: Path) -> dict:
     path = root / ".standard.yml"
     if not path.is_file():
         if (root / "base" / "base.yml").is_file() and (root / "profiles").is_dir():
-            return {"present": False, "profile": "software", "experience": None, "privacy": None, "parts": [],
+            return {"present": False, "profile": "software", "tier": "standard", "experience": None, "privacy": None, "parts": [],
                     "own_source": True}
-        return {"present": False, "profile": None, "experience": None, "privacy": None, "parts": [], "own_source": False}
+        return {"present": False, "profile": None, "tier": "standard", "experience": None, "privacy": None, "parts": [], "own_source": False}
     text = read(root, ".standard.yml")
     try:
         import yaml
@@ -144,8 +164,8 @@ def read_standard(root: Path) -> dict:
         data = {m.group(1): m.group(2).strip().strip("'\"") for m in re.finditer(r"(?m)^(\w+):[ \t]*([^\n#]+)", text)}
     options = data.get("options") if isinstance(data.get("options"), dict) else {}
     parts = data.get("parts") if isinstance(data.get("parts"), list) else []
-    return {"present": True, "profile": data.get("profile"), "experience": options.get("experience"),
-            "privacy": data.get("privacy"), "own_source": False,
+    return {"present": True, "profile": data.get("profile"), "tier": data.get("tier") or "standard",
+            "experience": options.get("experience"), "privacy": data.get("privacy"), "own_source": False,
             "parts": [{"path": str(p.get("path")), "profile": p.get("profile")} for p in parts if isinstance(p, dict)]}
 
 
@@ -157,7 +177,12 @@ def node_facts(root: Path, name: str) -> tuple[list[str], dict]:
     if not isinstance(data, dict):
         return [], {}
     packages = {**(data.get("dependencies") or {}), **(data.get("devDependencies") or {})}
-    signals = sorted({NODE_PACKAGES[p] for p in packages if p in NODE_PACKAGES})
+    found = {NODE_PACKAGES[p] for p in packages if p in NODE_PACKAGES}
+    for pkg in packages:
+        for prefix, sig in NODE_PREFIXES:
+            if pkg.startswith(prefix):
+                found.add(sig)
+    signals = sorted(found)
     if data.get("workspaces"):
         signals.append("monorepo")
     scripts = data.get("scripts") if isinstance(data.get("scripts"), dict) else {}

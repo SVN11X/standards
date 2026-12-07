@@ -204,6 +204,15 @@ def record(executor: str, model: str | None, usage: dict | None, source: str, se
     return row
 
 
+def record_media_usage(provider: str, model: str, command: str, estimated_cost_usd: float,
+                       output_path: str | None = None, status: str = "ok") -> dict:
+    """Record a paid or external media generation call in telemetry.jsonl."""
+    with scope(kind="media"):
+        return record(provider, model, empty(), "media-cli", command=command, output_path=output_path,
+                      media_status=status, reported_cost_usd=round(float(estimated_cost_usd), 6),
+                      charged_usd=round(float(estimated_cost_usd), 6))
+
+
 def normalized(row: dict) -> dict:
     """A row of any schema in the current shape. Rows before schema 2 carried prompt_tokens and completion_tokens,
     and the planner's prompt_tokens already included the cache."""

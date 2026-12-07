@@ -33,3 +33,8 @@ for (const width of [360, 768, 1280]) {
 ```
 
 Pin `@playwright/test` to an exact version in `package.json`, add `"test": "playwright test"`, and serve the site with `webServer` in `playwright.config.js`. `verify.py` runs `npm test` when the script exists, and the adversarial suite runs `npx playwright test` at the deep level when a Playwright config exists.
+
+## Accessibility and stealth boundaries
+
+- Run `node scripts/measure_page.mjs <url> --axe` (or `python scripts/audit_site.py --axe-url <url>`) to gate merges on 0 `critical` and 0 `serious` `@axe-core/playwright` violations. Degrades cleanly with `missing_dependency` when `@axe-core/playwright` is not installed.
+- Never replace Playwright with `cloakbrowser` for local builds, dev servers, RFC 1918 hosts or unit tests.

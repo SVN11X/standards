@@ -236,6 +236,12 @@ def ask_claude(messages: list[dict], model: str, conf: dict, run=None, flags: li
     return out
 
 
+def check_constitution(plan: dict | None, repo: Path, spec_text: str | None = None) -> list[dict]:
+    """Run Spec Kit constitution and spec/plan layer-separation checks against a plan or draft."""
+    import plan_contract
+    return plan_contract.constitution_check(plan, Path(repo), spec_text=spec_text)
+
+
 def doctor() -> dict:
     path = shutil.which("claude")
     if not path:

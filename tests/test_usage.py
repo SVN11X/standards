@@ -263,6 +263,22 @@ class ExecutorTests(unittest.TestCase):
         self.assertTrue(found["plan1"]["result"]["accepted"])
         self.assertEqual(usage.plan_results(rows)["plan1"]["status"], "accepted")
 
+    def test_record_media_usage_appends_media_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = os.environ.get("STANDARDS_HOME")
+            os.environ["STANDARDS_HOME"] = tmp
+            try:
+                row = usage.record_media_usage("gemini", "gemini-media-cli", "gemini-media:image", 0.15, output_path="out.png")
+                self.assertEqual(row["kind"], "media")
+                self.assertEqual(row["extra_charge_usd"], 0.15)
+                rows = usage.read_rows()
+                self.assertTrue(any(r["kind"] == "media" and r["reported_cost_usd"] == 0.15 for r in rows))
+            finally:
+                if old is None:
+                    os.environ.pop("STANDARDS_HOME", None)
+                else:
+                    os.environ["STANDARDS_HOME"] = old
+
 
 if __name__ == "__main__":
     unittest.main()

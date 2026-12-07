@@ -165,5 +165,28 @@ class PartTests(unittest.TestCase):
         self.assertEqual(review.limits(None), {"part_chars": review.PART_CHARS, "max_chars": review.MAX_DIFF_CHARS})
 
 
+class AnalyzeDocsTests(unittest.TestCase):
+    def test_analyze_docs_blocks_critical_and_high_and_passes_clean_specs(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            spec_dir = repo / ".specify" / "specs" / "001-auth"
+            spec_dir.mkdir(parents=True)
+            (spec_dir / "constitution.md").write_text("- MUST NOT store plaintext passwords\n", encoding="utf-8")
+            (spec_dir / "spec.md").write_text("## Requirements\n- FR-001 Offline-only local check.\n", encoding="utf-8")
+            (spec_dir / "plan.md").write_text("Implements FR-001 and FR-999 with store plaintext passwords.\n", encoding="utf-8")
+            (spec_dir / "tasks.md").write_text("- [ ] T1 FR-001 setup\n", encoding="utf-8")
+            blocked = review.analyze_docs(repo, spec_dir)
+            self.assertTrue(blocked["blocked"])
+            self.assertEqual(blocked["verdict"], "blocked")
+            self.assertGreaterEqual(blocked["counts"]["CRITICAL"], 1)
+            self.assertGreaterEqual(blocked["counts"]["HIGH"], 1)
+
+            (spec_dir / "plan.md").write_text("Implements FR-001 using hashed tokens locally.\n", encoding="utf-8")
+            clean = review.analyze_docs(repo, spec_dir)
+            self.assertFalse(clean["blocked"])
+            self.assertEqual(clean["verdict"], "pass")
+
+
 if __name__ == "__main__":
     unittest.main()

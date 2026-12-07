@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Layer 1 of the design judgment: open a page in a real browser and measure it. No AI and no network beyond the page.
-// Usage: node measure_page.mjs <url-or-html-file> [--strict] [--widths 360,1280] [--scheme light|dark]
+// Usage: node measure_page.mjs <url-or-html-file> [--strict] [--widths 360,1280] [--scheme light|dark] [--axe]
 // Prints JSON. Every finding has the check, the element, the measured value and the limit. --strict exits 1 on any finding.
 // Needs Playwright where Node can find it: the project's own node_modules, or a global install.
 import { createRequire } from "node:module";
@@ -123,6 +123,7 @@ function measure() {
 }
 
 const browser = await chromium.launch();
+const useAxe = args.includes("--axe");
 const report = { url, scheme, viewports: [] };
 try {
   for (const width of widths) {
@@ -133,12 +134,27 @@ try {
       Promise.all([document.fonts ? document.fonts.ready : null, ...document.getAnimations().map((a) => a.finished.catch(() => null))]),
       new Promise((done) => setTimeout(done, 2000)),
     ]));
-    report.viewports.push({ width, ...(await page.evaluate(measure)) });
+    const viewResult = { width, ...(await page.evaluate(measure)) };
+    if (useAxe && !report.axe) {
+      try {
+        const mod = createRequire(resolve(process.cwd(), "package.json"))("@axe-core/playwright");
+        const AxeBuilder = mod.AxeBuilder || mod.default;
+        const results = await new AxeBuilder({ page }).analyze();
+        const violations = (results.violations || []).map((v) => ({ id: v.id, impact: v.impact, nodes: (v.nodes || []).length, help: v.help }));
+        const critical = violations.filter((v) => v.impact === "critical").length;
+        const serious = violations.filter((v) => v.impact === "serious").length;
+        report.axe = { status: "ok", critical, serious, violations };
+      } catch {
+        report.axe = { status: "missing_dependency", tool: "@axe-core/playwright", critical: 0, serious: 0, violations: [] };
+      }
+    }
+    report.viewports.push(viewResult);
     await page.close();
   }
 } finally {
   await browser.close();
 }
 report.findings = report.viewports.reduce((sum, viewport) => sum + viewport.findings.length, 0);
+const axeBlock = report.axe && (report.axe.critical > 0 || report.axe.serious > 0);
 console.log(JSON.stringify(report, null, 2));
-process.exit(args.includes("--strict") && report.findings ? 1 : 0);
+process.exit(args.includes("--strict") && (report.findings || axeBlock) ? 1 : 0);

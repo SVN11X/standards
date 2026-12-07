@@ -38,23 +38,27 @@ entries:
     status: trial
     profiles: [web, docs]
     kind: skill
+    category: explainer
+    role: recipe-engine
     license: MIT
     cost: free
     privacy: local, no API keys
     expression: [balanced, expressive]
     notes: Interactive isometric figures that explain a concept through a physical metaphor. Label metaphors as illustrative and show the real model next to them.
-    evaluated: 2026-11-08
+    evaluated: 2026-12-06
   - name: HyperFrames
     url: https://github.com/heygen-com/hyperframes
     status: trial
     profiles: [web, docs]
     kind: skill
+    category: video-code
+    role: recipe-engine
     license: Apache-2.0
     cost: free
     privacy: local rendering
     expression: [balanced, expressive]
     notes: Videos written as HTML, CSS and JavaScript. Check that the export is an H.264 MP4 that plays everywhere.
-    evaluated: 2026-11-08
+    evaluated: 2026-12-06
   - name: better-claude
     url: https://github.com/midudev/better-claude
     status: trial
@@ -79,26 +83,30 @@ entries:
     evaluated: 2026-11-08
   - name: React Bits
     url: https://github.com/DavidHDev/react-bits
-    status: hold
+    status: trial
     profiles: [web]
     kind: library
+    category: ui-motion
+    role: skill-ref
     license: MIT with the Commons Clause. Use inside a site, app or product, never sell or redistribute the components
     cost: free
     privacy: local
     expression: [expressive]
     notes: Decorative animated React components. Only for expressive repositories that already use React, with a decision record per component. Add one component with the shadcn CLI or jsrepo in the flavor of the stack (JS or TS, CSS or Tailwind). 200 of its 219 component sources read the reduced motion setting on 2026-11-22, so check the one you add. Its license forbids copying the components into this standard or into a template anyone can download.
-    evaluated: 2026-11-22
+    evaluated: 2026-12-06
   - name: Motion
     url: https://github.com/motiondivision/motion
-    status: trial
+    status: adopt
     profiles: [web]
     kind: library
+    category: ui-motion
+    role: ui-stack
     license: MIT
     cost: free
     privacy: runs in the browser
     expression: [balanced, expressive]
-    notes: Animation for React, and for plain JavaScript through its animate function, for microinteractions that CSS alone cannot coordinate, such as layout changes and exit animations. Wrap the app in MotionConfig with reducedMotion set to user, and read useReducedMotion where a component moves on its own. Never with a second library animating the same property. Version 14.14 on 2026-11-22.
-    evaluated: 2026-11-22
+    notes: Primary UI animation library for React and plain JavaScript (supersedes Popmotion), for layout changes and exit animations. Wrap React apps in MotionConfig with reducedMotion set to user and read useReducedMotion where a component moves on its own. Never pair with a second library animating the same property.
+    evaluated: 2026-12-06
   - name: GSAP
     url: https://github.com/greensock/GSAP
     status: trial
@@ -675,26 +683,30 @@ entries:
     evaluated: 2026-11-16
   - name: Excalidraw
     url: https://github.com/excalidraw/excalidraw
-    status: assess
+    status: adopt
     profiles: [web, docs]
     kind: app
+    category: storyboard
+    role: recipe-engine
     license: MIT
     cost: free
     privacy: drawing happens in the browser, and sharing a live collaboration link sends the drawing to its server
     expression: [balanced, expressive]
-    notes: Hand-drawn style sketches for explanations and early layouts. Export SVG with the scene embedded, so the file can be opened and edited again. Its look reads as a sketch, so it fits drafts and teaching, not a precise architecture.
-    evaluated: 2026-11-16
+    notes: Hand-drawn style sketches and JSON storyboards (.excalidraw) for explanations and early video planning. Export SVG with the scene embedded, or validate storyboard scenes deterministically with media.py storyboard-validate.
+    evaluated: 2026-12-06
   - name: Remotion
     url: https://github.com/remotion-dev/remotion
-    status: assess
+    status: adopt
     profiles: [web]
     kind: library
+    category: video-code
+    role: recipe-engine
     license: Remotion License, free for individuals and for-profit companies with up to 3 employees, a company license above that
     cost: free for the owner as an individual, paid for larger companies
     privacy: renders on the machine
     expression: [balanced, expressive]
-    notes: Videos written as React components. HyperFrames covers the same need with HTML and an Apache-2.0 license, so Remotion is only for a project that already uses React video. Check the license terms again before any work for a company.
-    evaluated: 2026-11-16
+    notes: Primary React/TypeScript programmatic video engine for explainers and launch clips. Check the license terms before any work for a company over 3 employees. Concurrency cap = 1 for remotion render via heavy_job lock.
+    evaluated: 2026-12-06
   - name: Motion Canvas
     url: https://github.com/motion-canvas/motion-canvas
     status: assess
@@ -1137,4 +1149,876 @@ entries:
     expression: []
     notes: "Qwen3.8-27B on a patched, pinned vLLM 0.33.0 with an OpenAI-compatible API and key auth, in Docker or WSL2. Its README reports 127 tokens per second single stream and about 1,035 at 64 concurrent requests on one RTX 3090 at 250 W, and 381 when the answer quotes its own prompt. It needs one card with 24 GB or several together: the smallest setups reported are two 12 GB RTX 3060 and four 8 GB RTX 3060 Ti, and the Turing launcher was measured on two modified 22 GB RTX 2080 Ti. On hold for the 6 GB RTX 2060. Reopen with such a card, or when its roadmap ships a smaller Qwen checkpoint for 12 and 16 GB cards. The standard took its field report fields for comparable runs and its one line per patch, see docs/006-model-analyzer.md and the software profile. Read from a shallow clone of main (3d6c954) on 2026-11-21."
     evaluated: 2026-11-21
+
+  # Cold catalog additions (2026-12-06): UI/UX, accessibility, web motion, programmatic video, audio/media CLI,
+  # 3D web and Blender, explainers, stealth browser fallback, Spec Kit SDD, and selective Rust hotpath porting.
+  # Adopt tier (remaining 22 of 25; Remotion, Excalidraw, and Motion updated above)
+  - name: Three.js
+    url: https://github.com/mrdoob/three.js
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: scene-3d
+    role: recipe-engine
+    license: MIT
+    cost: free
+    privacy: renders in the browser
+    expression: [balanced, expressive]
+    notes: Primary WebGL 3D engine (supersedes OGL and regl). Always call dispose() on geometries, materials, textures and renderers, cap DPR at 2, and provide a static fallback when WebGL is missing or reduced motion is active.
+    evaluated: 2026-12-06
+  - name: Lottie
+    url: https://github.com/airbnb/lottie-web
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: web-motion
+    role: skill-ref
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [balanced, expressive]
+    notes: Renders After Effects / Bodymovin JSON vector animations in browser. Prefer dotLottie Web for smaller .lottie bundles when compatible.
+    evaluated: 2026-12-06
+  - name: dotLottie Web
+    url: https://github.com/LottieFiles/dotlottie-web
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: web-motion
+    role: skill-ref
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [balanced, expressive]
+    notes: Compact .lottie runtime via WebAssembly canvas/SVG player. Honor prefers-reduced-motion by pausing on a representative frame.
+    evaluated: 2026-12-06
+  - name: GL Transitions
+    url: https://github.com/gl-transitions/gl-transitions
+    status: adopt
+    profiles: [web, docs]
+    kind: reference
+    category: video-code
+    role: skill-ref
+    license: MIT
+    cost: free
+    privacy: runs locally in WebGL or shader pipeline
+    expression: [balanced, expressive]
+    notes: GLSL transition shaders for scene cuts in programmatic video and WebGL canvases. Use only short transitions that preserve comprehension.
+    evaluated: 2026-12-06
+  - name: Tone.js
+    url: https://github.com/Tonejs/Tone.js
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: audio
+    role: skill-ref
+    license: MIT
+    cost: free
+    privacy: runs locally via Web Audio API
+    expression: [balanced, expressive]
+    notes: Programmatic Web Audio synthesis and sound effects. Must start muted by default and require explicit user interaction before AudioContext playback.
+    evaluated: 2026-12-06
+  - name: rembg
+    url: https://github.com/danielgatis/rembg
+    status: adopt
+    profiles: [web, docs, data-ai]
+    kind: tool
+    category: media-cli
+    role: cli-media
+    license: MIT
+    cost: free
+    privacy: local inference once model weights are downloaded
+    expression: [sober, balanced, expressive]
+    notes: Background removal CLI wrapped deterministically by scripts/media.py remove-bg with missing_dependency fallback.
+    evaluated: 2026-12-06
+  - name: Real-ESRGAN
+    url: https://github.com/xinntao/Real-ESRGAN
+    status: adopt
+    profiles: [web, docs, data-ai]
+    kind: tool
+    category: media-cli
+    role: cli-media
+    license: BSD-3-Clause
+    cost: free
+    privacy: local GPU/CPU inference
+    expression: [sober, balanced, expressive]
+    notes: Image upscaling CLI wrapped by scripts/media.py upscale with heavy_job concurrency = 1 protection.
+    evaluated: 2026-12-06
+  - name: lax.js
+    url: https://github.com/alexfoxy/lax.js
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: web-motion
+    role: skill-ref
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [expressive]
+    notes: Lightweight scroll-linked transform effects when native CSS animation-timeline cannot express the sequence. Honor prefers-reduced-motion.
+    evaluated: 2026-12-06
+  - name: KUTE.js
+    url: https://github.com/thednp/kute.js
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: web-motion
+    role: skill-ref
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [balanced, expressive]
+    notes: Native JS animation engine for SVG morphing and DOM tweens without React overhead.
+    evaluated: 2026-12-06
+  - name: shadcn/ui
+    url: https://github.com/shadcn-ui/ui
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: ui-stack
+    role: ui-stack
+    license: MIT
+    cost: free
+    privacy: local source-copied components
+    expression: [sober, balanced, expressive]
+    notes: Accessible copy-into-repo UI components built on Radix UI and Tailwind CSS (detected via components.json).
+    evaluated: 2026-12-06
+  - name: Radix UI
+    url: https://github.com/radix-ui/primitives
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: ui-stack
+    role: ui-stack
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [sober, balanced, expressive]
+    notes: Unstyled accessible React primitives for dialogs, menus, popovers, tabs and keyboard navigation.
+    evaluated: 2026-12-06
+  - name: Tailwind CSS
+    url: https://github.com/tailwindlabs/tailwindcss
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: ui-stack
+    role: ui-stack
+    license: MIT
+    cost: free
+    privacy: local build tool
+    expression: [sober, balanced, expressive]
+    notes: Utility-first CSS framework. Keep DESIGN.md tokens as the source of truth when Tailwind is already in the stack.
+    evaluated: 2026-12-06
+  - name: Lucide
+    url: https://github.com/lucide-icons/lucide
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: ui-stack
+    role: ui-stack
+    license: ISC
+    cost: free
+    privacy: local SVG icons
+    expression: [sober, balanced, expressive]
+    notes: Consistent open-source SVG icon set. Import only used icons.
+    evaluated: 2026-12-06
+  - name: Floating UI
+    url: https://github.com/floating-ui/floating-ui
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: ui-stack
+    role: ui-stack
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [sober, balanced, expressive]
+    notes: Positioning primitives for tooltips, popovers and dropdowns with collision detection.
+    evaluated: 2026-12-06
+  - name: cmdk
+    url: https://github.com/dip/cmdk
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: ui-stack
+    role: ui-stack
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [sober, balanced]
+    notes: Accessible command menu React primitive with keyboard navigation.
+    evaluated: 2026-12-06
+  - name: Sonner
+    url: https://github.com/emilkowalski/sonner
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: ui-stack
+    role: ui-stack
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [sober, balanced]
+    notes: Opinionated toast notifications for React with reduced-motion and accessible status support.
+    evaluated: 2026-12-06
+  - name: Embla Carousel
+    url: https://github.com/davidjerleke/embla-carousel
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: ui-stack
+    role: ui-stack
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [sober, balanced, expressive]
+    notes: Lightweight headless carousel only when horizontal item browsing is justified. Ensure keyboard navigation and visible controls.
+    evaluated: 2026-12-06
+  - name: dnd kit
+    url: https://github.com/clauderic/dnd-kit
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: ui-stack
+    role: ui-stack
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [sober, balanced]
+    notes: Accessible drag-and-drop toolkit for React with keyboard sensor support.
+    evaluated: 2026-12-06
+  - name: Recharts
+    url: https://github.com/recharts/recharts
+    status: adopt
+    profiles: [web, data-ai]
+    kind: library
+    category: ui-stack
+    role: ui-stack
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [sober, balanced]
+    notes: Composable React chart library. Apply Okabe-Ito colorblind-safe series palette and direct labels.
+    evaluated: 2026-12-06
+  - name: Storybook
+    url: https://github.com/storybookjs/storybook
+    status: adopt
+    profiles: [web]
+    kind: tool
+    category: verification
+    role: verify-gate
+    license: MIT
+    cost: free
+    privacy: local UI workshop
+    expression: [sober, balanced, expressive]
+    notes: Component isolation and visual regression testing when .storybook/ already exists in the repository.
+    evaluated: 2026-12-06
+  - name: axe-core
+    url: https://github.com/dequelabs/axe-core
+    status: adopt
+    profiles: [web]
+    kind: library
+    category: accessibility
+    role: verify-gate
+    license: MPL-2.0
+    cost: free
+    privacy: runs locally inside Playwright
+    expression: [sober, balanced, expressive]
+    notes: Deterministic WCAG accessibility engine integrated into measure_page.mjs and audit_site.py. Critical or serious findings block web-motion-upgrade closure.
+    evaluated: 2026-12-06
+  - name: GitHub Spec Kit
+    url: https://github.com/github/spec-kit
+    status: adopt
+    profiles: [web, software, data-ai, hardware, docs, infra]
+    kind: tool
+    category: sdd
+    role: workflow-sdd
+    license: MIT
+    cost: free
+    privacy: local spec and CLI workflow
+    expression: []
+    notes: Spec-Driven Development workflow and CLI (specify). Core mechanics (Constitution Check, doc-vs-doc analyze, incremental converge, layer guard) are integrated natively into standards scripts.
+    evaluated: 2026-12-06
+
+  # Trial tier (remaining 30 of 33; HyperFrames, anatomy, and React Bits updated above)
+  - name: MCP for Blender
+    url: https://github.com/ahujasid/blender-mcp
+    status: trial
+    profiles: [web, hardware]
+    kind: tool
+    category: scene-3d-blender
+    role: mcp-on-demand
+    pairs_with: Blender Skills
+    license: MIT
+    cost: free
+    privacy: local socket bridge to Blender (optional PolyHaven/Sketchfab asset fetches disabled unless requested)
+    expression: [balanced, expressive]
+    notes: On-demand MCP server for Blender (PyPI mcp-for-blender / ahujasid/mcp-for-blender). Never enabled globally; bound to scene-3d-blender recipe.
+    evaluated: 2026-12-06
+  - name: Blender Skills
+    url: https://github.com/EL4CTEO/blender-skills
+    status: trial
+    profiles: [web, hardware]
+    kind: skill
+    category: scene-3d-blender
+    role: skill-ref
+    pairs_with: MCP for Blender
+    license: not verified
+    cost: free
+    privacy: local skill instructions
+    expression: [balanced, expressive]
+    notes: Distilled into skills/motion-create/references/blender-workflow.md rather than copying upstream packs raw.
+    evaluated: 2026-12-06
+  - name: Penpot
+    url: https://github.com/penpot/penpot
+    status: trial
+    profiles: [web]
+    kind: app
+    category: ui-design
+    role: mcp-on-demand
+    license: MPL-2.0
+    cost: free
+    privacy: self-hosted or Penpot cloud when using official penpot/penpot-mcp
+    expression: [sober, balanced, expressive]
+    notes: Open-source design tool paired with official penpot/penpot-mcp server (https://github.com/penpot/penpot-mcp), loaded on demand only when .penpot files or Penpot workflows are referenced.
+    evaluated: 2026-12-06
+  - name: UI UX Pro Max
+    url: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+    status: trial
+    profiles: [web]
+    kind: skill
+    category: ui-ux
+    role: skill-ref
+    license: not verified
+    cost: free
+    privacy: local skill reference
+    expression: [sober, balanced, expressive]
+    notes: Cold catalog reference. Non-redundant layout and visual hierarchy checks are distilled into skills/web-improve/references/design-judgment.md.
+    evaluated: 2026-12-06
+  - name: Emil Kowalski Skills
+    url: https://github.com/emilkowalski/skills
+    status: trial
+    profiles: [web]
+    kind: skill
+    category: ui-motion
+    role: skill-ref
+    license: not verified
+    cost: free
+    privacy: local skill reference
+    expression: [sober, balanced, expressive]
+    notes: Micro-interaction easing, transform-origin and duration discipline distilled into skills/web-improve/references/motion-and-foundations.md.
+    evaluated: 2026-12-06
+  - name: Transitions.dev
+    url: https://github.com/Jakubantalik/transitions.dev
+    status: trial
+    profiles: [web]
+    kind: skill
+    category: ui-motion
+    role: skill-ref
+    license: Transitions.dev source-available (free in apps, no pack redistribution)
+    cost: free
+    privacy: runs in the browser
+    expression: [balanced, expressive]
+    notes: Portable CSS transition primitives with prefers-reduced-motion safeguards, summarized in motion-and-foundations.md.
+    evaluated: 2026-12-06
+  - name: Magic UI
+    url: https://github.com/magicuidesign/magicui
+    status: trial
+    profiles: [web]
+    kind: library
+    category: ui-motion
+    role: skill-ref
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [expressive]
+    notes: Animated React landing components. Use selectively via shadcn/ui pattern in expressive sites only; honor prefers-reduced-motion.
+    evaluated: 2026-12-06
+  - name: unslop
+    url: https://github.com/heydamir/unslop
+    status: trial
+    profiles: [web]
+    kind: skill
+    category: ui-ux
+    role: skill-ref
+    license: not verified
+    cost: free
+    privacy: local skill reference
+    expression: [sober, balanced, expressive]
+    notes: Anti-AI-slop multi-pass UI refinement heuristics distilled into skills/web-improve/references/design-judgment.md.
+    evaluated: 2026-12-06
+  - name: Hallmark
+    url: https://github.com/Nutlope/hallmark
+    status: trial
+    profiles: [web]
+    kind: skill
+    category: ui-ux
+    role: skill-ref
+    license: not verified
+    cost: free
+    privacy: local skill reference
+    expression: [sober, balanced, expressive]
+    notes: Layout originality and visual audit patterns distilled into skills/web-improve/references/design-judgment.md.
+    evaluated: 2026-12-06
+  - name: Gemini DemoLab
+    url: https://github.com/google-gemini/demolab
+    status: trial
+    profiles: [web, software]
+    kind: skill
+    category: ui-ux
+    role: skill-ref
+    license: Apache-2.0
+    cost: free
+    privacy: local skill reference
+    expression: [balanced, expressive]
+    notes: Source of gemini-frontend-design patterns distilled into skills/web-improve/references/design-judgment.md. Never installed globally.
+    evaluated: 2026-12-06
+  - name: Gemini Skills
+    url: https://github.com/google-gemini/gemini-skills
+    status: trial
+    profiles: [software, data-ai]
+    kind: skill
+    category: cli-media
+    role: skill-ref
+    license: Apache-2.0
+    cost: free
+    privacy: local SDK reference
+    expression: []
+    notes: Official Gemini API/SDK usage skills kept in cold catalog and distilled where needed without raw copy.
+    evaluated: 2026-12-06
+  - name: Gemini API CLI
+    url: https://github.com/google-gemini/gemini-api-cli
+    status: trial
+    profiles: [web, docs, data-ai]
+    kind: tool
+    category: media-cli
+    role: cli-media
+    license: Apache-2.0
+    cost: paid Gemini API calls when billing is linked; free-tier quotas otherwise
+    privacy: prompts and media inputs are sent to Google Gemini API using GEMINI_API_KEY
+    expression: [balanced, expressive]
+    notes: Experimental CLI wrapped by scripts/media.py gemini-media behind guardrails.py budget/confirmation gate and usage.py tracking.
+    evaluated: 2026-12-06
+  - name: Video ShotCraft
+    url: https://github.com/Vincentwei1021/video-shotcraft
+    status: trial
+    profiles: [web, docs]
+    kind: skill
+    category: video-code
+    role: skill-ref
+    license: Apache-2.0
+    cost: free
+    privacy: local skill reference
+    expression: [balanced, expressive]
+    notes: Remotion shot recipes, pacing and beat-sync patterns distilled into skills/motion-create/references/motion-craft-and-audio.md.
+    evaluated: 2026-12-06
+  - name: mg-styles-15
+    url: https://github.com/Vincentwei1021/mg-styles-15
+    status: trial
+    profiles: [web, docs]
+    kind: reference
+    category: video-code
+    role: skill-ref
+    license: not verified
+    cost: free
+    privacy: local reference
+    expression: [expressive]
+    notes: 15 programmatic motion design styles and synthesized SFX examples distilled into motion-craft-and-audio.md.
+    evaluated: 2026-12-06
+  - name: Brag
+    url: https://github.com/latent-spaces/brag
+    status: trial
+    profiles: [web, software]
+    kind: skill
+    category: video-code
+    role: recipe-engine
+    license: MIT
+    cost: free
+    privacy: local video generation
+    expression: [balanced, expressive]
+    notes: Launch promo video workflow (15-25 s repo showcase via HyperFrames/Playwright captures) powering repo-launch-video recipe.
+    evaluated: 2026-12-06
+  - name: Bang Motion
+    url: https://github.com/bangtutorial/bang-motion
+    status: trial
+    profiles: [web, docs]
+    kind: skill
+    category: video-code
+    role: skill-ref
+    license: MIT
+    cost: free
+    privacy: local browser motion HTML
+    expression: [expressive]
+    notes: Single-file HTML+GSAP+Three.js motion graphics openers distilled into remotion-and-hyperframes.md.
+    evaluated: 2026-12-06
+  - name: ManimGX
+    url: https://github.com/academa-labs/manimgx
+    status: trial
+    profiles: [web, docs, data-ai]
+    kind: tool
+    category: explainer
+    role: recipe-engine
+    license: MIT (source) / GPL-3.0-or-later (wheels)
+    cost: free
+    privacy: local Rust+wgpu GPU rendering
+    expression: [balanced, expressive]
+    notes: GPU-accelerated Manim Python API on Rust/wgpu for technical-explainer recipe. Protected by heavy_job concurrency = 1.
+    evaluated: 2026-12-06
+  - name: img2threejs
+    url: https://github.com/img2threejs/img2threejs
+    status: trial
+    profiles: [web]
+    kind: skill
+    category: scene-3d
+    role: skill-ref
+    license: Apache-2.0
+    cost: free
+    privacy: local procedural 3D sculpting
+    expression: [balanced, expressive]
+    notes: Procedural image-to-Three.js TypeScript factory pattern distilled into skills/motion-create/references/threejs-and-img2threejs.md.
+    evaluated: 2026-12-06
+  - name: OpenMotion
+    url: https://github.com/nexu-io/openmotion
+    status: trial
+    profiles: [web, docs]
+    kind: app
+    category: video-code
+    role: skill-ref
+    license: not verified
+    cost: free
+    privacy: local studio
+    expression: [balanced, expressive]
+    notes: Experimental studio reference only. Do not build execution wrappers; inventoried in cold catalog.
+    evaluated: 2026-12-06
+  - name: iart Motion Skills
+    url: https://github.com/iart-ai/motion-skills
+    status: trial
+    profiles: [web, docs]
+    kind: skill
+    category: video-code
+    role: skill-ref
+    license: not verified
+    cost: free
+    privacy: local reference
+    expression: [balanced, expressive]
+    notes: 56 motion packs. Strictly prohibited from wholesale loading or installation; cold catalog reference only.
+    evaluated: 2026-12-06
+  - name: EffectCraft
+    url: https://github.com/storytold/effectcraft
+    status: trial
+    profiles: [web, docs]
+    kind: tool
+    category: video-code
+    role: recipe-engine
+    license: not verified
+    cost: free
+    privacy: local Rust compositor
+    expression: [balanced, expressive]
+    notes: Rust VFX/motion compositor with .ecproj JSON and Lottie I/O. Cold catalog evaluation only; no execution wrapper built yet.
+    evaluated: 2026-12-06
+  - name: RAEA
+    url: https://github.com/shinyobjectz/raea
+    status: trial
+    profiles: [web]
+    kind: tool
+    category: video-code
+    role: recipe-engine
+    license: not verified
+    cost: free
+    privacy: local Rust/Bevy GPU render
+    expression: [balanced, expressive]
+    notes: Rust+Bevy GPU renderer for React/TS motion compositions. Cold catalog evaluation only; no execution wrapper built yet.
+    evaluated: 2026-12-06
+  - name: anidoodle
+    url: https://github.com/alexgreensh/anidoodle
+    status: trial
+    profiles: [web, docs]
+    kind: tool
+    category: video-code
+    role: skill-ref
+    license: not verified
+    cost: free
+    privacy: local rendering
+    expression: [expressive]
+    notes: Multi-style code-driven animation loops and scored short films, distilled into explainers-and-styles.md.
+    evaluated: 2026-12-06
+  - name: papercraft
+    url: https://github.com/xikhar/papercraft
+    status: trial
+    profiles: [web]
+    kind: skill
+    category: scene-3d
+    role: skill-ref
+    license: MIT
+    cost: free
+    privacy: local browser scene
+    expression: [expressive]
+    notes: Pop-up papercraft 3D/web aesthetic skill distilled into explainers-and-styles.md.
+    evaluated: 2026-12-06
+  - name: canvas-sketch
+    url: https://github.com/mattdesl/canvas-sketch
+    status: trial
+    profiles: [web, docs]
+    kind: library
+    category: video-code
+    role: skill-ref
+    license: MIT
+    cost: free
+    privacy: local generative canvas
+    expression: [balanced, expressive]
+    notes: Generative 2D/WebGL sketch framework with deterministic frame export, distilled into explainers-and-styles.md.
+    evaluated: 2026-12-06
+  - name: Pts
+    url: https://github.com/williamngan/pts
+    status: trial
+    profiles: [web, docs]
+    kind: library
+    category: web-motion
+    role: skill-ref
+    license: Apache-2.0
+    cost: free
+    privacy: runs in the browser
+    expression: [balanced, expressive]
+    notes: TypeScript library for geometric canvas compositions and math visualizations, distilled into explainers-and-styles.md.
+    evaluated: 2026-12-06
+  - name: mo.js
+    url: https://github.com/mojs/mojs
+    status: trial
+    profiles: [web]
+    kind: library
+    category: web-motion
+    role: skill-ref
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [expressive]
+    notes: Declarative SVG/DOM burst and shape motion primitives when CSS or Motion cannot achieve burst effects.
+    evaluated: 2026-12-06
+  - name: ComfyUI
+    url: https://github.com/Comfy-Org/ComfyUI
+    status: trial
+    profiles: [web, data-ai]
+    kind: app
+    category: media-cli
+    role: mcp-on-demand
+    license: GPL-3.0
+    cost: free
+    privacy: local node-graph inference server
+    expression: [balanced, expressive]
+    notes: Optional local JSON workflow image/video pipeline via on-demand MCP/API, serialized with heavy_job concurrency = 1.
+    evaluated: 2026-12-06
+  - name: CloakBrowser
+    url: https://github.com/CloakHQ/CloakBrowser
+    status: trial
+    profiles: [web]
+    kind: tool
+    category: browser-stealth
+    role: browser-fallback
+    license: MIT
+    cost: free core; optional license key via CLOAKBROWSER_LICENSE_KEY
+    privacy: opens target external URLs only
+    expression: []
+    notes: Stealth Chromium fallback (with CloakHQ/CloakBrowser-Agent) used ONLY when standard Playwright is blocked on an authorized public external URL. Strictly blocked on localhost, loopback, *.local, file:// and RFC 1918 networks.
+    evaluated: 2026-12-06
+  - name: fast-anything
+    url: https://github.com/EL4CTEO/fast-anything
+    status: trial
+    profiles: [software, data-ai, hardware, web]
+    kind: tool
+    category: perf-rust
+    role: perf-rust-port
+    license: MIT
+    cost: free
+    privacy: local profiling, replay recording and Rust compilation; never commit .fast/ recordings or fast/target/
+    expression: []
+    notes: CLI + integrated MCP server that profiles hot functions across Python, JS/TS, Ruby, Java, Kotlin, Go, PHP, C/C++, C#, R and PowerShell, ports only the critical 5% to Rust, and verifies 100% replay equivalence + benchmark speedup. Never trigger on generic words like fast/speed/profile.
+    evaluated: 2026-12-06
+
+  # Assess / Hold tier (14 of 72; never exposed in primary router)
+  - name: Popmotion
+    url: https://github.com/Popmotion/popmotion
+    status: hold
+    profiles: [web]
+    kind: library
+    category: web-motion
+    role: skill-ref
+    superseded_by: Motion
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: []
+    notes: Legacy low-level animation library superseded by motiondivision/motion.
+    evaluated: 2026-12-06
+  - name: OGL
+    url: https://github.com/oframe/ogl
+    status: hold
+    profiles: [web]
+    kind: library
+    category: scene-3d
+    role: recipe-engine
+    superseded_by: Three.js
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: []
+    notes: Minimal WebGL wrapper superseded by Three.js for standard 3D web recipes.
+    evaluated: 2026-12-06
+  - name: regl
+    url: https://github.com/regl-project/regl
+    status: hold
+    profiles: [web]
+    kind: library
+    category: scene-3d
+    role: recipe-engine
+    superseded_by: Three.js
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: []
+    notes: Functional WebGL wrapper superseded by Three.js for standard 3D web recipes.
+    evaluated: 2026-12-06
+  - name: Scene.js
+    url: https://github.com/daybrush/scenejs
+    status: hold
+    profiles: [web]
+    kind: library
+    category: video-code
+    role: recipe-engine
+    superseded_by: Remotion / HyperFrames
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: []
+    notes: Timeline animation library superseded by Remotion and HyperFrames.
+    evaluated: 2026-12-06
+  - name: PlayCanvas
+    url: https://github.com/playcanvas/engine
+    status: assess
+    profiles: [web]
+    kind: library
+    category: scene-3d
+    role: recipe-engine
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [expressive]
+    notes: Full WebGL/WebGPU 3D game engine; evaluate only for full browser games, not standard site 3D scenes.
+    evaluated: 2026-12-06
+  - name: A-Frame
+    url: https://github.com/aframevr/aframe
+    status: assess
+    profiles: [web]
+    kind: library
+    category: scene-3d
+    role: recipe-engine
+    license: MIT
+    cost: free
+    privacy: runs in the browser
+    expression: [expressive]
+    notes: Declarative WebXR/VR HTML framework; assess only when WebXR is explicitly required.
+    evaluated: 2026-12-06
+  - name: Glaxnimate
+    url: https://github.com/KDE/glaxnimate
+    status: assess
+    profiles: [web, docs]
+    kind: app
+    category: media-cli
+    role: cli-media
+    license: GPL-3.0-or-later
+    cost: free
+    privacy: local desktop/CLI bridge
+    expression: []
+    notes: Optional .lottie/SVG conversion bridge; assess only when vector format conversion is needed.
+    evaluated: 2026-12-06
+  - name: Synfig
+    url: https://github.com/synfig/synfig
+    status: assess
+    profiles: [web, docs]
+    kind: app
+    category: media-cli
+    role: cli-media
+    license: GPL-3.0-or-later
+    cost: free
+    privacy: local XML .sif CLI renderer
+    expression: []
+    notes: Optional 2D vector animation CLI bridge for .sif XML pipelines.
+    evaluated: 2026-12-06
+  - name: LibreSprite
+    url: https://github.com/LibreSprite/LibreSprite
+    status: assess
+    profiles: [web]
+    kind: app
+    category: media-cli
+    role: cli-media
+    license: GPL-2.0-only
+    cost: free
+    privacy: local Lua/sprite sheet CLI
+    expression: []
+    notes: Optional pixel-art sprite sheet Lua script bridge.
+    evaluated: 2026-12-06
+  - name: OpenToonz
+    url: https://github.com/opentoonz/opentoonz
+    status: hold
+    profiles: [web, docs]
+    kind: app
+    category: gui-manual
+    role: gui-manual-only
+    license: BSD-3-Clause
+    cost: free
+    privacy: local desktop GUI
+    expression: []
+    notes: Desktop 2D animation GUI; manual creative work only, never automate GUI.
+    evaluated: 2026-12-06
+  - name: Pencil2D
+    url: https://github.com/pencil2d/pencil
+    status: hold
+    profiles: [web, docs]
+    kind: app
+    category: gui-manual
+    role: gui-manual-only
+    license: GPL-2.0-only
+    cost: free
+    privacy: local desktop GUI
+    expression: []
+    notes: Desktop hand-drawn animation GUI; manual creative work only, never automate GUI.
+    evaluated: 2026-12-06
+  - name: Krita
+    url: https://github.com/KDE/krita
+    status: hold
+    profiles: [web, docs]
+    kind: app
+    category: gui-manual
+    role: gui-manual-only
+    license: GPL-3.0-or-later
+    cost: free
+    privacy: local desktop GUI
+    expression: []
+    notes: Digital painting and frame animation GUI; manual creative work only, never automate GUI.
+    evaluated: 2026-12-06
+  - name: Pixelorama
+    url: https://github.com/Orama-Interactive/Pixelorama
+    status: hold
+    profiles: [web]
+    kind: app
+    category: gui-manual
+    role: gui-manual-only
+    license: MIT
+    cost: free
+    privacy: local desktop GUI
+    expression: []
+    notes: Pixel-art desktop GUI editor; manual creative work only, never automate GUI.
+    evaluated: 2026-12-06
+  - name: Open Design
+    url: https://github.com/nexu-io/open-design
+    status: hold
+    profiles: [web]
+    kind: app
+    category: gui-manual
+    role: gui-manual-only
+    license: not verified
+    cost: free
+    privacy: local desktop workspace
+    expression: []
+    notes: Experimental AI design workspace GUI; manual inspection only, never automate GUI.
+    evaluated: 2026-12-06
 

@@ -33,6 +33,9 @@ class Base(unittest.TestCase):
         self.root = Path(self.tmp.name).resolve()
         os.environ["STANDARDS_HOME"] = str(self.root / "home")
         self.addCleanup(os.environ.pop, "STANDARDS_HOME", None)
+        old_ag = os.environ.get("ANTIGRAVITY_MCP_CONFIG")
+        os.environ["ANTIGRAVITY_MCP_CONFIG"] = str(self.root / "missing-ag-mcp.json")
+        self.addCleanup(lambda: os.environ.__setitem__("ANTIGRAVITY_MCP_CONFIG", old_ag) if old_ag is not None else os.environ.pop("ANTIGRAVITY_MCP_CONFIG", None))
         self.web = repo(self.root / "web", WEB)
 
     def decide(self, prompt, cwd=None, **kw):
@@ -691,6 +694,110 @@ class PlanRecipeTests(Base):
         decision = self.decide("Agrega una vista 3D de la carcasa en STL al README de la página")
         self.assertIn("3d-preview", [c["capability"] for c in decision["capabilities"]])
         self.assertEqual(self.provider(decision, "3d-preview")["provider"], "github-stl-viewer")
+
+
+class ExtendedRoutingTests(Base):
+    """Milestone 2: 10 new recipes, composition, conditional MCPs, stealth host blocking, and 0 out-of-domain overhead."""
+
+    def make_repo(self, name, profile, files):
+        return repo(self.root / name, {".standard.yml": f"profile: {profile}\n", **files})
+
+    def test_new_recipes_route_when_explicitly_requested(self):
+        cases = [
+            ("Mejora las microinteracciones UI con prefers-reduced-motion en esta web", self.web, "web-motion-upgrade", []),
+            ("Build a programmatic video explainer with Remotion", self.web, "video-explainer", []),
+            ("Create a repo launch video with shotcraft captures", self.web, "repo-launch-video", []),
+            ("Build a ManimGX technical explainer for this algorithm", self.web, "technical-explainer", []),
+            ("Create a Three.js webgl scene for this product", self.web, "scene-3d-web", []),
+            ("Generate a .blend scene using blender-mcp", self.web, "scene-3d-blender", ["blender-mcp"]),
+            ("Run remove-bg and extract-keyframes on these clips", self.web, "media-asset-prep", []),
+            ("Audit https://example.com because Playwright was blocked by Cloudflare challenge, use cloakbrowser",
+             self.web, "external-web-audit-stealth", ["cloakbrowser"]),
+            ("Run spec-kit SDD constitution check on this spec", self.web, "sdd-feature", []),
+            ("Use fast-anything to profile bottlenecks and port hotspots to Rust",
+             self.make_repo("sw_rust", "software", {"app.py": "def run(): pass\n"}), "perf-hotpath-rust", ["fast-anything"]),
+        ]
+        for prompt, cwd, expected_recipe, expected_mcps in cases:
+            with self.subTest(expected_recipe):
+                d = self.decide(prompt, cwd=cwd)
+                self.assertEqual(d["recipe"], expected_recipe)
+                self.assertEqual(d["mcp_required"], expected_mcps)
+                self.assertEqual(d["tier"], "standard")
+
+    def test_penpot_mcp_and_comfyui_mcp_are_strictly_conditional(self):
+        with_penpot = self.decide("Mejora microinteracciones UI desde Penpot con prefers-reduced-motion")
+        self.assertEqual(with_penpot["recipe"], "web-motion-upgrade")
+        self.assertEqual(with_penpot["mcp_required"], ["penpot-mcp"])
+
+        with_comfy = self.decide("Run comfyui upscale workflow for media-asset-prep")
+        self.assertEqual(with_comfy["recipe"], "media-asset-prep")
+        self.assertEqual(with_comfy["mcp_required"], ["comfyui"])
+
+    def test_single_pass_composition_and_tier_flagship(self):
+        flagship = repo(self.root / "flagship", {**WEB, ".standard.yml": "profile: web\ntier: flagship\n"})
+        d1 = self.decide("Run remove-bg then build a programmatic video with Remotion", cwd=flagship)
+        self.assertEqual(d1["tier"], "flagship")
+        self.assertEqual(d1["steps"], ["media-asset-prep", "video-explainer"])
+        d2 = self.decide("Create a Three.js 3D web scene with microinteractions", cwd=flagship)
+        self.assertEqual(d2["steps"], ["scene-3d-web", "web-motion-upgrade"])
+        rendered = router.render(d1, 2400)
+        self.assertIn("Tier: flagship.", rendered)
+        self.assertIn("Steps: media-asset-prep -> video-explainer.", rendered)
+
+    def test_browser_stealth_blocks_localhost_and_private_networks(self):
+        for bad_url in (
+            "Audit http://localhost:3000 with cloakbrowser",
+            "Audit http://127.0.0.1:8080 with stealth browser",
+            "Inspect http://192.168.1.50 because playwright blocked",
+            "Inspect http://10.0.0.8 via cloakbrowser",
+            "Inspect file:///tmp/index.html via cloakbrowser",
+            "Inspect http://dev.local:5173 with cloakbrowser",
+        ):
+            with self.subTest(bad_url):
+                d = self.decide(bad_url)
+                self.assertNotEqual(d["recipe"], "external-web-audit-stealth")
+                self.assertNotIn("cloakbrowser", d["mcp_required"])
+                self.assertEqual(d["stealth_fallback"]["allowed"], False)
+
+    def test_out_of_domain_ambiguous_terms_never_hijack_and_add_zero_overhead(self):
+        hw = self.make_repo("hw", "hardware", {"board.kicad_pcb": "", "main.c": "int main(){return 0;}"})
+        da = self.make_repo("da", "data-ai", {"pipeline.py": "import pandas\n"})
+        sw = self.make_repo("sw", "software", {"app.py": "def run(): pass\n"})
+        inf = self.make_repo("inf", "infra", {"main.tf": 'resource "null_resource" "x" {}\n'})
+        dc = self.make_repo("dc", "docs", {"thesis.tex": "\\documentclass{article}\n", "refs.bib": ""})
+        forbidden = {
+            "web-motion-upgrade", "video-explainer", "repo-launch-video", "technical-explainer",
+            "scene-3d-web", "scene-3d-blender", "media-asset-prep", "external-web-audit-stealth",
+            "sdd-feature", "perf-hotpath-rust",
+        }
+        negative_cases = [
+            (hw, "Fix the UART frame checksum and CAN node timing"),
+            (hw, "Check the enclosure mesh clearance and rig mount holes in STL"),
+            (hw, "Plot the stepper motor motion and torque curve"),
+            (hw, "Check anatomy and tone curve of the piezo buzzer driver"),
+            (da, "Optimize this fast training pipeline and render confusion matrix plot"),
+            (da, "Profile model weights and speed up pandas chart export"),
+            (sw, "Fix this SQL bottleneck and optimize fast cache lookup"),
+            (sw, "Improve user story tracking and write a brag doc note"),
+            (sw, "Fix the CSS @keyframes fade and shader string parser"),
+            (sw, "Improve node module speed without rewriting anything"),
+            (inf, "Deploy the Cloudflare Worker WAF rule with terraform"),
+            (inf, "Profile fast-anything bottlenecks in kubernetes"),
+            (dc, "Polish the narrative tone and timeline chart in chapter 2"),
+            (dc, "Build a fast-anything Rust section into the thesis"),
+        ]
+        self.assertGreaterEqual(len(negative_cases), 14)
+        for cwd, prompt in negative_cases:
+            with self.subTest(prompt):
+                d = self.decide(prompt, cwd=cwd)
+                self.assertNotIn(d["recipe"], forbidden)
+                self.assertEqual(d["mcp_required"], [])
+                self.assertEqual(d["steps"], [])
+                self.assertNotIn("stealth_fallback", d)
+                rendered = router.render(d, 2400)
+                self.assertNotIn("Tier:", rendered)
+                self.assertNotIn("Steps:", rendered)
+                self.assertNotIn("MCP required", rendered)
 
 
 if __name__ == "__main__":

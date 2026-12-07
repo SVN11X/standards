@@ -40,6 +40,12 @@ RISK_TERMS = re.compile(
     r"pago|permisos|infraestructura|privacidad|ci/cd|workflow)\b", re.IGNORECASE,
 )
 CRITERIA_PROBLEM = "needs 1-8 concrete, non-empty acceptance criteria"
+IMPL_LEAK_RE = re.compile(
+    r"\b(CREATE TABLE|SELECT\s+\*|INSERT INTO|useState\(|useEffect\(|npm install|pip install|cargo add|FastAPI|Express|Prisma|PostgreSQL)\b",
+    re.IGNORECASE,
+)
+SLOP_MARKERS_RE = re.compile(r"\b(TODO|TBD|FIXME|NEEDS CLARIFICATION|lorem ipsum)\b", re.IGNORECASE)
+FORBIDDEN_CONST_RE = re.compile(r"^\s*[-*]?\s*(?:MUST NOT|NEVER|FORBIDDEN:)\s+([^\n.;]+)", re.IGNORECASE | re.MULTILINE)
 # Raw keys a problem in a field lets a repair change. Every other key of the unit must come back equal.
 FIELD_KEYS = {"criteria": {"criteria", "acceptance"}, "allowed": {"allowed"}, "new_files": {"new_files"},
               "task_type": {"task_type"}, "title": {"title"}, "goal": {"goal"}, "depends_on": {"depends_on"}}
@@ -356,11 +362,49 @@ def guard(before: dict, after, issues: list[dict]) -> None:
                     raise Blocked("Planner repair modified scope, type, goal or risk")
 
 
+def constitution_check(plan: dict | None, repo: Path, spec_text: str | None = None) -> list[dict]:
+    """Verify Spec Kit Constitution alignment, spec/plan layer separation and clarity markers."""
+    issues: list[dict] = []
+    if spec_text:
+        leak = IMPL_LEAK_RE.search(spec_text)
+        if leak:
+            issues.append({"unit": 0, "field": "spec_separation",
+                           "problem": f"spec mixes implementation detail ({leak.group(0)}) that belongs in plan.md", "fatal": False})
+        slop = SLOP_MARKERS_RE.search(spec_text)
+        if slop:
+            issues.append({"unit": 0, "field": "clarity",
+                           "problem": f"spec contains unresolved marker: {slop.group(0)}", "fatal": False})
+    const_path = repo / ".specify" / "memory" / "constitution.md"
+    const_text = const_path.read_text(encoding="utf-8", errors="ignore") if const_path.is_file() else ""
+    forbidden = [m.group(1).strip().lower() for m in FORBIDDEN_CONST_RE.finditer(const_text)] if const_text else []
+    needs_tests = "test" in const_text.lower() or "tests" in const_text.lower()
+    for idx, unit in enumerate((plan or {}).get("units") or [], 1):
+        title = str(unit.get("title") or "")
+        goal = str(unit.get("goal") or "")
+        criteria = (unit.get("acceptance") or {}).get("criteria") or unit.get("criteria") or []
+        blob = " ".join([title, goal, *(str(c) for c in criteria)])
+        slop = SLOP_MARKERS_RE.search(blob)
+        if slop:
+            issues.append({"unit": idx, "field": "clarity",
+                           "problem": f"unit contains unresolved marker: {slop.group(0)}", "fatal": False})
+        for phrase in forbidden:
+            tokens = [t for t in re.findall(r"[a-z0-9_-]{3,}", phrase) if t not in {"use", "add", "run", "any"}]
+            if tokens and all(tok in blob.lower() for tok in tokens[:3]):
+                issues.append({"unit": idx, "field": "constitution",
+                               "problem": f"violates constitution rule: {phrase[:80]}", "fatal": True})
+        if needs_tests and not criteria:
+            issues.append({"unit": idx, "field": "constitution",
+                           "problem": "constitution requires tests/verification criteria per unit", "fatal": False})
+    return issues
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=["check"])
     parser.add_argument("draft")
     parser.add_argument("--repo", default=".")
+    parser.add_argument("--constitution", action="store_true", help="also enforce Spec Kit constitution and spec/plan separation")
+    parser.add_argument("--spec", help="optional spec.md path to check for implementation leakage")
     args = parser.parse_args(argv)
     repo = orchestrate.repo_root(Path(args.repo))
     raw, syntax, problem = parse(Path(args.draft).read_text(encoding="utf-8"))
@@ -368,6 +412,9 @@ def main(argv=None) -> int:
         print(json.dumps({"fixes": syntax, "issues": [{"unit": 0, "field": "json", "problem": problem, "fatal": False}]}, indent=2))
         return 1
     units, fixes, issues = normalize(raw, "", repo, orchestrate.policy())
+    if args.constitution or args.spec:
+        spec_text = Path(args.spec).read_text(encoding="utf-8", errors="ignore") if args.spec and Path(args.spec).is_file() else None
+        issues += constitution_check({"goal": (raw or {}).get("goal", ""), "units": units}, repo, spec_text=spec_text)
     print(json.dumps({"fixes": syntax + fixes, "issues": issues, "units": units}, indent=2))
     return 1 if issues else 0
 

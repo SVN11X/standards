@@ -159,3 +159,27 @@ def check(repo: Path, files: list[str], config: dict) -> tuple[list[tuple[str, s
     block = config.get("guardrails") or {}
     return (forbidden_hits(repo, files, block.get("forbidden") or [])
             + boundary_hits(repo, files, block.get("boundaries") or [], block.get("aliases") or {})), []
+
+
+def check_media_budget(estimated_usd: float, limit_usd: float = 1.0, confirmed: bool = False,
+                       cost_mode: str | None = None) -> dict:
+    """Block paid external media generation unless within budget and explicitly confirmed."""
+    est = float(estimated_usd or 0.0)
+    limit = float(limit_usd if limit_usd is not None else 1.0)
+    if est < 0:
+        reason = "estimated cost cannot be negative"
+        allowed = False
+    elif cost_mode == "local-only" and est > 0:
+        reason = "cost mode is local-only: paid media generation is blocked"
+        allowed = False
+    elif est > limit:
+        reason = f"estimated cost ${est:.2f} exceeds budget limit ${limit:.2f}"
+        allowed = False
+    elif est > 0 and not confirmed:
+        reason = "paid media generation requires explicit confirmation (--confirmed)"
+        allowed = False
+    else:
+        reason = "within media budget"
+        allowed = True
+    return {"allowed": allowed, "estimated_usd": round(est, 6), "limit_usd": round(limit, 6),
+            "confirmed": bool(confirmed), "cost_mode": cost_mode, "reason": reason}

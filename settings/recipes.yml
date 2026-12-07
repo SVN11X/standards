@@ -1573,6 +1573,186 @@ capabilities:
       leaves_machine: nothing by itself
       detect: {mcp: unity}
       evidence: named in the owner's guide of 2026-11-15, not tested
+  motion-create:
+    purpose: create programmatic video, explainers, 3D scenes and motion compositions using distilled engine guides
+    providers:
+    - id: motion-create
+      kind: skill
+      runs: client
+      maintainer: SVN11X
+      source: skills/motion-create
+      clients: [claude, opencode, antigravity]
+      writes: true
+      cost: free
+      leaves_machine: nothing
+      status: trial
+      detect: {skill: motion-create}
+  penpot-design:
+    purpose: inspect and edit Penpot prototypes and design tokens via the official MCP server
+    providers:
+    - id: penpot-mcp
+      kind: mcp
+      runs: local
+      radar: Penpot
+      mcp: penpot-mcp
+      transport: stdio
+      clients: [claude, opencode, antigravity]
+      writes: true
+      cost: free
+      leaves_machine: design queries sent to the configured Penpot instance
+      detect: {mcp: penpot-mcp}
+  blender-3d:
+    purpose: model and render native .blend 3D scenes via Blender MCP
+    providers:
+    - id: blender-mcp
+      kind: mcp
+      runs: local
+      radar: MCP for Blender
+      mcp: blender-mcp
+      transport: stdio
+      clients: [claude, opencode, antigravity]
+      writes: true
+      cost: free
+      leaves_machine: nothing locally unless external asset fetches are requested
+      detect: {mcp: blender-mcp}
+  scene-3d-web:
+    purpose: build interactive WebGL 3D scenes in Three.js with GPU cleanup and static fallback
+    providers:
+    - id: threejs
+      kind: library
+      runs: local
+      radar: Three.js
+      clients: [claude, opencode, coordinator, antigravity]
+      writes: true
+      cost: free
+      leaves_machine: nothing
+      detect: {signal: three}
+    - id: motion-create-3d
+      kind: skill
+      runs: client
+      maintainer: SVN11X
+      source: skills/motion-create
+      clients: [claude, opencode, antigravity]
+      writes: true
+      cost: free
+      leaves_machine: nothing
+      status: trial
+      detect: {skill: motion-create}
+  technical-explainer-engine:
+    purpose: render algorithmic, mathematical or isometric technical explainers
+    providers:
+    - id: manimgx
+      kind: cli
+      runs: local
+      radar: ManimGX
+      clients: [claude, opencode, coordinator, antigravity]
+      writes: true
+      cost: free
+      leaves_machine: nothing
+      detect: {which: [manimgx]}
+    - id: anatomy-explainer
+      kind: skill
+      runs: client
+      radar: anatomy
+      clients: [claude, opencode, antigravity]
+      writes: true
+      cost: free
+      leaves_machine: nothing
+      detect: none
+    - id: remotion-explainer
+      kind: library
+      runs: local
+      radar: Remotion
+      clients: [claude, opencode, coordinator, antigravity]
+      writes: true
+      cost: free for individuals and companies of up to 3 employees
+      leaves_machine: nothing
+      detect: {signal: remotion}
+  media-pipeline:
+    purpose: run deterministic local media preparation, keyframe verification, storyboard checks and gated Gemini media CLI
+    providers:
+    - id: media-cli
+      kind: cli
+      runs: local
+      status: trial
+      maintainer: SVN11X
+      source: scripts/media.py
+      clients: [claude, opencode, coordinator, antigravity]
+      writes: true
+      cost: free locally; gemini-media uses paid GEMINI_API_KEY behind budget gate
+      leaves_machine: nothing locally; gemini-media sends prompts to Google Gemini API
+      detect: always
+  browser-stealth:
+    purpose: stealth Chromium fallback only when standard Playwright is blocked on an authorized public external URL
+    providers:
+    - id: cloakbrowser
+      kind: mcp
+      runs: local
+      radar: CloakBrowser
+      mcp: cloakbrowser
+      transport: stdio
+      clients: [claude, opencode, antigravity]
+      writes: false
+      cost: free core
+      leaves_machine: only the authorized public external pages it opens
+      detect: {mcp: cloakbrowser}
+  sdd-workflow:
+    purpose: enforce Constitution Check, doc-vs-doc analysis, layer isolation and incremental convergence
+    providers:
+    - id: spec-kit
+      kind: cli
+      runs: local
+      radar: GitHub Spec Kit
+      clients: [claude, opencode, coordinator, antigravity]
+      writes: true
+      cost: free
+      leaves_machine: nothing
+      detect: {which: [specify]}
+    - id: standards-sdd
+      kind: cli
+      runs: local
+      status: adopt
+      maintainer: SVN11X
+      source: scripts/plan_contract.py
+      clients: [claude, opencode, coordinator, antigravity]
+      writes: true
+      cost: free
+      leaves_machine: nothing
+      detect: always
+  perf-rust-port:
+    purpose: profile real workloads, record replay fixtures and port only critical hotpaths to Rust
+    providers:
+    - id: fast-anything-mcp
+      kind: mcp
+      runs: local
+      radar: fast-anything
+      mcp: fast-anything
+      transport: stdio
+      clients: [claude, opencode, antigravity]
+      writes: true
+      cost: free
+      leaves_machine: nothing
+      detect: {mcp: fast-anything}
+    - id: fast-anything-cli
+      kind: cli
+      runs: local
+      radar: fast-anything
+      clients: [claude, opencode, coordinator, antigravity]
+      writes: true
+      cost: free
+      leaves_machine: nothing
+      detect: {which: [fast-anything]}
+    - id: native-profiler
+      kind: cli
+      runs: local
+      status: adopt
+      maintainer: SVN11X
+      source: skills/repo-improve/references/perf-hotpath-rust.md
+      clients: [claude, opencode, coordinator, antigravity]
+      writes: false
+      cost: free
+      leaves_machine: nothing
+      detect: always
 
 # The first recipe whose intent matches and that has the most signals and words wins. `signals_any` are
 # fingerprint signals of the folder the request is about. `words` name the subject of the request, in English
@@ -1728,6 +1908,85 @@ recipes:
     profile: software
     capabilities: [code-navigation, unit-test]
     proof: a test that fails without the change passes with it
+  - id: web-motion-upgrade
+    intents: [work]
+    signals_any: [web, static-web, react, vue, svelte, astro, next, pwa, penpot, storybook]
+    words: [microinteraction, microinteractions, microinteracción, microinteracciones, transitions.dev, prefers-reduced-motion, penpot, storybook,
+            framer-motion, dotlottie, lottie, kute.js, lax.js, ui motion, motion ui, animación ui, transiciones ui]
+    require_explicit: true
+    profile: web
+    experience: true
+    capabilities: [visual-design, browser-test, accessibility, unit-test]
+    proof: reduced motion is respected, Storybook builds if present, and Playwright + axe-core reports 0 critical or serious findings
+  - id: video-explainer
+    intents: [work]
+    words: [remotion, hyperframes, bang-motion, bang motion, anidoodle, video explainer, video explicativo en código,
+            programmatic video, video programático, gl transitions, gl-transitions]
+    require_explicit: true
+    profile: web
+    capabilities: [motion-create, short-video, media-check]
+    proof: MP4 plays everywhere, 5 extracted keyframes show 0 black or corrupt frames and audio meets loudness targets
+  - id: repo-launch-video
+    intents: [work]
+    words: [launch video, video de lanzamiento, promo video, video promocional, video-shotcraft, shotcraft, brag video, video brag]
+    require_explicit: true
+    profile: web
+    capabilities: [motion-create, browser-test, media-check]
+    proof: real Playwright captures are integrated and 5 extracted keyframes plus audio pass media.py checks
+  - id: technical-explainer
+    intents: [work]
+    words: [manimgx, manim, technical explainer, explicador técnico, explicador matemático, explicador algorítmico,
+            isometric explainer, despiece isométrico, anatomy explainer]
+    require_explicit: true
+    profile: web
+    capabilities: [motion-create, technical-explainer-engine, media-check]
+    proof: ManimGX GPU render or interactive isometric explainer runs with 0 console errors and verified frames
+  - id: scene-3d-web
+    intents: [work]
+    words: [three.js, threejs, img2threejs, papercraft, webgl scene, escena 3d, escena webgl, 3d web]
+    require_explicit: true
+    profile: web
+    capabilities: [motion-create, scene-3d-web, browser-test]
+    proof: Three.js scene cleans up GPU resources with dispose(), renders with 0 WebGL/console errors and passes Playwright screenshots
+  - id: scene-3d-blender
+    intents: [work]
+    words: [blender, blender-mcp, .blend, modelado en blender, render en blender, escena blender]
+    require_explicit: true
+    profile: web
+    capabilities: [motion-create, blender-3d, media-check]
+    proof: .blend source is saved and multi-angle viewport renders pass visual inspection
+  - id: media-asset-prep
+    intents: [work]
+    words: [remove-bg, rembg, remove background, quitar fondo, upscale, real-esrgan, realesrgan,
+            extract-keyframes, extract keyframes, extraer keyframes, storyboard-validate, gemini-media]
+    require_explicit: true
+    profile: null
+    capabilities: [media-pipeline]
+    proof: scripts/media.py exits 0 and emits a valid JSON manifest (or clean missing_dependency status)
+  - id: external-web-audit-stealth
+    intents: [work, review]
+    words: [cloakbrowser, anti-bot, antibot, waf block, bloqueado por waf, cloudflare challenge,
+            cloudflare turnstile, cloudflare block, bloqueado por cloudflare, stealth browser, playwright blocked]
+    require_explicit: true
+    profile: web
+    capabilities: [browser-test, browser-stealth]
+    proof: runs only on authorized public external URLs (never localhost or RFC 1918) after standard Playwright is blocked
+  - id: sdd-feature
+    intents: [work]
+    words: [spec-kit, speckit, sdd, constitution check, sdd workplan, spec-driven, especificación sdd, sdd-feature]
+    require_explicit: true
+    profile: null
+    capabilities: [sdd-workflow, code-navigation, unit-test]
+    proof: Constitution Check passes, doc-vs-doc analyze reports 0 CRITICAL/HIGH findings and convergence matches code to spec
+  - id: perf-hotpath-rust
+    intents: [work]
+    words: [fast-anything, hotpath, hotpaths, hotspot, hotspots, bottleneck, bottlenecks, cuello de botella, cuellos de botella,
+            rust port, portar a rust, port to rust]
+    require_explicit: true
+    forbid_profiles: [docs, infra]
+    profile: null
+    capabilities: [perf-rust-port, code-navigation, unit-test]
+    proof: replay verification proves 100% behavioral equivalence and benchmark confirms measurable speedup before keeping the Rust port
 
 # A capability added to any recipe when the request shows the need. `intents` limits an addition to those kinds of request.
 additions:
@@ -1802,3 +2061,6 @@ additions:
   - capability: remote-node
     words: [oracle, oci, vps, nodo remoto, remote node, t3 code, t3 connect, desde el celular, from my phone]
     why: the work runs on the owner's remote machine while the notebook is off
+  - capability: penpot-design
+    words: [penpot, .penpot, penpot-mcp]
+    why: the request targets a Penpot prototype or design tokens

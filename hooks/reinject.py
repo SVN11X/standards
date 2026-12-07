@@ -33,6 +33,26 @@ def sections(text: str, wanted: tuple[str, ...]) -> list[str]:
     return found
 
 
+def sdd_phase_line(root: Path) -> str | None:
+    """One concise line describing active Spec Kit phase when .specify/ or docs/specs/* specs exist; 0 overhead otherwise."""
+    candidates: list[Path] = []
+    for base in (root / ".specify" / "specs", root / ".specify", root / "docs" / "specs"):
+        if base.is_dir():
+            candidates.extend(sorted(p for p in base.iterdir() if p.is_dir() and p.name != "memory"))
+    active = next((d for d in reversed(candidates) if any((d / f).is_file() for f in ("tasks.md", "plan.md", "spec.md"))), None)
+    if active is None:
+        return None
+    if (active / "tasks.md").is_file():
+        t = (active / "tasks.md").read_text(encoding="utf-8", errors="ignore")
+        phase = "implement" if re.search(r"^\s*[-*]\s+\[ \]\s+", t, re.MULTILINE) else "tasks"
+    elif (active / "plan.md").is_file():
+        phase = "plan"
+    else:
+        phase = "specify"
+    rel = active.relative_to(root).as_posix()
+    return f"SDD active spec ({rel}): phase {phase}. Keep spec, plan, tasks and code layers separated."
+
+
 def context(cwd: Path) -> str | None:
     root = repository_root(cwd)
     if root is None or not (root / "AGENTS.md").exists():
@@ -45,6 +65,9 @@ def context(cwd: Path) -> str | None:
         text = plan.read_text(encoding="utf-8", errors="ignore")
         pending = re.findall(r"^\s*[-*]\s+\[ \]\s+(?!BLOCKED)(.+)$", text, re.MULTILINE)
         lines.append(f"Improvement plan: {len(pending)} pending items." + (f" Next: {pending[0][:200]}" if pending else ""))
+    sdd = sdd_phase_line(root)
+    if sdd:
+        lines.append(sdd)
     marker = autopilot.marker_path(root)
     if marker is not None and marker.exists():
         lines.append("Autopilot is on. Keep working through the plan.")

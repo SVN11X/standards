@@ -45,7 +45,7 @@ try {
     Pop-Location
 }
 
-gh repo edit "$Owner/skills" --description "Agent skills for $Owner/standards: repo-improve, repo-setup, code-review, web-improve and docs-review. Also a Claude plugin marketplace." --enable-wiki=false --enable-projects=false --add-topic agent-skills --add-topic claude-skills --add-topic claude-plugin
+gh repo edit "$Owner/skills" --description "Agent skills for $Owner/standards: repo-improve, repo-setup, code-review, web-improve, motion-create, docs-review and tool-radar. Multi-client marketplace (Claude Code, Antigravity, Gemini CLI, Cursor, OpenCode)." --enable-wiki=false --enable-projects=false --add-topic agent-skills --add-topic claude-skills --add-topic claude-plugin --add-topic antigravity-skills --add-topic gemini-cli --add-topic cursor-skills --add-topic opencode
 Assert-Ok "gh repo edit"
 
 $zips = @(Get-ChildItem (Join-Path $out "release") -Filter "*.zip" | ForEach-Object { $_.FullName })

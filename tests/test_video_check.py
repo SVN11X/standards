@@ -69,5 +69,24 @@ class VideoCheckTests(unittest.TestCase):
         self.assertTrue(any("true peak" in m for m in found), found)
 
 
+class MockedEvidenceAndAxeTests(unittest.TestCase):
+    def test_evidence_builders_and_axe_graceful_degradation(self):
+        import evidence
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "web-improve" / "scripts"))
+        import audit_site
+
+        self.assertEqual(evidence.media_evidence({"status": "missing_dependency"})["status"], "SKIP")
+        self.assertEqual(evidence.media_evidence({"ok": True, "frames": [1, 2, 3, 4, 5]}, {"ok": True}, {"ok": True})["status"], "PASS")
+        self.assertEqual(evidence.scene3d_evidence([], True)["status"], "PASS")
+        self.assertEqual(evidence.scene3d_evidence(["WebGL error"], True)["status"], "FAIL")
+        self.assertEqual(evidence.axe_evidence({"status": "ok", "critical": 0, "serious": 1})["status"], "FAIL")
+        self.assertEqual(evidence.axe_evidence({"status": "ok", "critical": 0, "serious": 0})["status"], "PASS")
+        self.assertEqual(evidence.perf_rust_evidence(100.0, 2.5)["status"], "PASS")
+        self.assertEqual(evidence.perf_rust_evidence(99.5, 5.0)["status"], "FAIL")
+        degraded = audit_site.run_axe_audit("https://example.com", which=lambda _: None)
+        self.assertEqual(degraded["status"], "missing_dependency")
+        self.assertTrue(degraded["ok"])
+
+
 if __name__ == "__main__":
     unittest.main()

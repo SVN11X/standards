@@ -42,8 +42,9 @@ Check the radar of the standard before adding any of these, and the current lice
 - Apache ECharts for interactive data, importing only the parts used.
 - Storybook when the project already has it or the component catalog pays for its upkeep.
 - Figma through its official MCP server only when the design is reachable on the plan at hand. It is never required.
-- Playwright MCP explores a page while working. Playwright Test is the check that stays in the repository. axe-core adds automatic accessibility checks, and a keyboard walk completes them.
+- Playwright MCP explores a page while working. Playwright Test is the check that stays in the repository. axe-core (`measure_page.mjs --axe`) adds automatic WCAG accessibility checks (gate on 0 `critical`/`serious`), and a keyboard walk completes them.
 - Chrome DevTools MCP on demand, to trace a scene that stutters. Emulation is not a measurement on a real device.
+- For programmatic video (`Remotion`, `HyperFrames`), procedural Web Audio (`Tone.js`), interactive 3D (`Three.js`), `Blender` or `ManimGX` explainers, route through `motion-create` instead of improvising bespoke media pipelines here.
 
 ## Site performance budget
 

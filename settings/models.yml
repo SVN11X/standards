@@ -374,3 +374,21 @@ specialists:
       - {name: VoxCPM2, evidence: candidate, notes: "Interactive voice only."}
       - {name: MiniCPM-o 4.5, source: "https://huggingface.co/openbmb", evidence: candidate, notes: "Interactive voice only."}
     test: "Reuse the 131 transcriptions of the extractor. Listen for service names and acronyms. Check the language and that the WAV plays."
+  - job: code 3D, shaders, Tone.js and Rust hotpaths
+    result: React/Three.js scenes, GLSL shaders, procedural Web Audio or replay-verified Rust ports
+    order:
+      - {name: "sonnet", evidence: declared, notes: "High-capability coding model when remote session/subscription is active."}
+      - {name: "qwen3.5:9b", evidence: declared, notes: "Local baseline for complex planning/coding when running local-only."}
+    test: "Three.js GPU disposal check, 0 console errors, and fast-anything 100% replay equivalence before benchmark."
+  - job: inspect 5-keyframe strips
+    result: frame-level pass/fail findings on 0/25/50/75/100% PNG strips from scripts/media.py extract-keyframes
+    order:
+      - {name: "qwen3.5:4b", evidence: declared, notes: "Vision-capable baseline for local keyframe strip inspection."}
+      - {name: "bonsai-2:9b", evidence: declared, notes: "Alternate local vision model."}
+      - {name: "gemma4:e4b-it-qat", evidence: candidate, notes: "Lote 2 vision upgrade candidate."}
+    test: "Detects black, blank, clipped or mis-aligned frames across 5 keyframes before declaring a video done."
+  - job: deterministic media asset prep
+    result: background-removed PNG, upscaled image, 5-keyframe strip or validated storyboard manifest (no LLM)
+    order:
+      - {name: "scripts/media.py (local CLI, no LLM)", evidence: declared, notes: "Deterministic rembg, realesrgan, ffmpeg and storyboard checks serialized via heavy_job lock."}
+    test: "scripts/media.py exits 0 with valid JSON manifest or clean missing_dependency status."

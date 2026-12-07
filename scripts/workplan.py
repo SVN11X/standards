@@ -10,6 +10,7 @@ import argparse
 import copy
 import fnmatch
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -284,12 +285,102 @@ def split_unit(unit: dict, files: list[str], propose=None, pol: dict | None = No
     return "none", []
 
 
+def parse_spec_requirements(spec_text: str) -> dict[str, str]:
+    """Extract requirement ID -> summary lines from an SDD spec.md."""
+    reqs: dict[str, str] = {}
+    for line in spec_text.splitlines():
+        m = re.search(r"\b((?:FR|NFR|REQ|US)-\d+)\b[:\s-]*(.*)$", line)
+        if m:
+            reqs[m.group(1)] = line.strip()
+    return reqs
+
+
+def converge(repo: Path, spec_dir: Path, tasks_path: Path | None = None, apply: bool = False) -> dict:
+    """Compare SDD spec.md against tasks.md and repo state without ever unchecking completed [x]/[X] items."""
+    root = Path(repo)
+    base = spec_dir if spec_dir.is_absolute() else (root / spec_dir)
+    spec_file = base / "spec.md"
+    tfile = Path(tasks_path) if tasks_path else (base / "tasks.md")
+    spec_text = spec_file.read_text(encoding="utf-8", errors="ignore") if spec_file.is_file() else ""
+    reqs = parse_spec_requirements(spec_text)
+    raw_tasks = tfile.read_text(encoding="utf-8", errors="ignore") if tfile.is_file() else ""
+    lines = raw_tasks.splitlines()
+    done_lines, pending_lines = [], []
+    seen_req_tasks: dict[str, list[tuple[bool, str]]] = {}
+    unrequested, contradicts, partial, missing = [], [], [], []
+    deprecated_reqs = {rid for rid, txt in reqs.items() if re.search(r"\[(DEPRECATED|REMOVED)\]", txt, re.IGNORECASE)}
+
+    for line in lines:
+        m = re.match(r"^\s*[-*]\s+\[([ xX])\]\s+(.+)$", line)
+        if not m:
+            continue
+        checked = m.group(1).lower() == "x"
+        body = m.group(2).strip()
+        if checked:
+            done_lines.append(line)
+        else:
+            pending_lines.append(line)
+        cited = re.findall(r"\b(?:FR|NFR|REQ|US)-\d+\b", body)
+        for rid in cited:
+            seen_req_tasks.setdefault(rid, []).append((checked, body))
+            if rid not in reqs:
+                unrequested.append({"req": rid, "task": body})
+            elif rid in deprecated_reqs:
+                contradicts.append({"req": rid, "task": body, "reason": "task targets a deprecated/removed requirement"})
+        if checked:
+            for p_hit in re.findall(r"`([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)`", body):
+                if not (root / p_hit).exists():
+                    partial.append({"req": cited[0] if cited else None, "task": body, "reason": f"missing referenced file {p_hit}"})
+
+    for rid, summary in reqs.items():
+        if rid in deprecated_reqs:
+            continue
+        entries = seen_req_tasks.get(rid) or []
+        if not entries:
+            missing.append({"req": rid, "summary": summary})
+        elif any(not checked for checked, _ in entries):
+            partial.append({"req": rid, "reason": "task exists in tasks.md but is not checked [x]"})
+
+    applied = False
+    if apply and missing:
+        new_lines = list(lines)
+        if new_lines and new_lines[-1].strip():
+            new_lines.append("")
+        for item in missing:
+            clean = re.sub(r"^\s*[-*]\s+", "", item["summary"])
+            new_lines.append(f"- [ ] {item['req']}: {clean}")
+        tfile.parent.mkdir(parents=True, exist_ok=True)
+        tfile.write_text("\n".join(new_lines) + "\n", encoding="utf-8", newline="\n")
+        applied = True
+
+    return {
+        "converged": not (missing or partial or contradicts),
+        "missing": missing,
+        "partial": partial,
+        "contradicts": contradicts,
+        "unrequested": unrequested,
+        "preserved_done": done_lines,
+        "applied": applied,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["validate", "batches"])
-    parser.add_argument("plan")
+    parser.add_argument("command", choices=["validate", "batches", "converge"])
+    parser.add_argument("plan", nargs="?")
     parser.add_argument("--repo", default=".")
+    parser.add_argument("--spec-dir", help="SDD spec folder for converge")
+    parser.add_argument("--tasks", help="optional tasks.md path for converge")
+    parser.add_argument("--apply", action="store_true", help="append incremental unchecked tasks for missing items")
     args = parser.parse_args()
+    if args.command == "converge":
+        if not args.spec_dir:
+            parser.error("--spec-dir is required for converge")
+        res = converge(Path(args.repo), Path(args.spec_dir), Path(args.tasks) if args.tasks else None, apply=args.apply)
+        print(json.dumps(res, indent=2))
+        return 0 if res["converged"] else 1
+    if not args.plan:
+        parser.error("plan is required for validate and batches")
     plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
     errors = validate(plan)
     if errors:

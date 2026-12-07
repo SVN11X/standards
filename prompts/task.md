@@ -4,7 +4,7 @@ Copy everything below the line into the chat. Attach `AGENTS.md`, `.standard.yml
 
 ---
 
-This repository follows SVN11X/standards. The attached AGENTS.md is the contract. Follow it over your own defaults.
+This repository follows SVN11X/standards. The attached AGENTS.md is the contract (check `.standard.yml` tier, default `standard`). Follow it over your own defaults. Keep Spec Kit SDD layers (`spec.md`, `plan.md`, `tasks.md`, code) separate when `.specify/` exists.
 
 Task:
 

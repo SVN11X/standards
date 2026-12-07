@@ -80,3 +80,8 @@ The saving is measured in the reported cost when every call of both arms reporte
 
 - The OpenCode event fields were read from projects that parse them, not from an OpenCode release note. Check one real run with `usage.py tasks` before trusting the numbers.
 - Calls made inside a Claude Code session, outside the scripts, are not in the telemetry. `hooks/cache_notice.py` reads their cache misses from the transcript.
+
+## Measured progressive-loading footprint
+
+- `skills/motion-create/SKILL.md`: 44 lines, 4,080 characters (~1,020 estimated tokens at 4 chars/token), with 5 specialized `references/*.md` files loaded only on demand when the router selects a motion, video, 3D or explainer recipe.
+- Out-of-domain prompt overhead (`router.render()` and `hooks/route_prompt.py`): 0 extra bytes (`Tier:`, `Steps:`, `MCP required` omitted for `standard` tier and non-motion/SDD/Rust sessions; `hooks/reinject.py` emits SDD lines only when `.specify/` or `docs/specs/` exists).

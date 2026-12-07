@@ -22,6 +22,7 @@ import hashlib
 import html
 import json
 import re
+import shutil
 import subprocess
 import sys
 import urllib.parse
@@ -392,6 +393,133 @@ def video_check(path: Path, frames_dir: Path | None = None, frames: int = 3, run
     return report
 
 
+def remove_bg(inp: Path, out: Path, run=subprocess.run, which=shutil.which) -> dict:
+    """Deterministic background removal via rembg, degrading cleanly when missing."""
+    binary = which("rembg")
+    if not binary:
+        return {"ok": False, "status": "missing_dependency", "tool": "rembg",
+                "install": "pip install rembg", "input": str(inp), "output": str(out)}
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    done = run([binary, "i", str(inp), str(out)], capture_output=True, text=True, timeout=300)
+    return {"ok": done.returncode == 0, "status": "ok" if done.returncode == 0 else "error",
+            "input": str(inp), "output": str(out), "stderr": (done.stderr or "")[-400:]}
+
+
+def upscale(inp: Path, out: Path, scale: int = 4, run=subprocess.run, which=shutil.which,
+            lock_path: Path | None = None) -> dict:
+    """Upscale an image via Real-ESRGAN serialized with heavy_job concurrency 1."""
+    binary = which("realesrgan-ncnn-vulkan") or which("realesrgan")
+    if not binary:
+        return {"ok": False, "status": "missing_dependency", "tool": "realesrgan-ncnn-vulkan",
+                "install": "install realesrgan-ncnn-vulkan", "input": str(inp), "output": str(out)}
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import resources
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with resources.heavy_job_lock(f"realesrgan {inp}", lock_path=lock_path):
+            done = run([binary, "-i", str(inp), "-o", str(out), "-s", str(int(scale))],
+                       capture_output=True, text=True, timeout=300)
+    except RuntimeError as error:
+        return {"ok": False, "status": "busy", "error": str(error), "input": str(inp), "output": str(out)}
+    return {"ok": done.returncode == 0, "status": "ok" if done.returncode == 0 else "error",
+            "scale": int(scale), "input": str(inp), "output": str(out), "stderr": (done.stderr or "")[-400:]}
+
+
+def extract_keyframes(video: Path, out_dir: Path, run=subprocess.run, which=shutil.which) -> dict:
+    """Extract 5 deterministic keyframes at 0, 25, 50, 75 and 100% of video duration."""
+    pcts = [0, 25, 50, 75, 100]
+    probe_bin = which("ffprobe")
+    ffmpeg_bin = which("ffmpeg")
+    if not probe_bin or not ffmpeg_bin:
+        return {"ok": False, "status": "missing_dependency", "tool": "ffmpeg/ffprobe",
+                "percentages": pcts, "frames": [], "install": "install ffmpeg and ffprobe"}
+    probe = run([probe_bin, "-v", "error", "-show_format", "-of", "json", str(video)],
+                capture_output=True, text=True, timeout=60)
+    if probe.returncode != 0:
+        return {"ok": False, "status": "error", "percentages": pcts, "frames": [], "error": (probe.stderr or "ffprobe failed")[:300]}
+    try:
+        duration = float((json.loads(probe.stdout or "{}").get("format") or {}).get("duration") or 0)
+    except (ValueError, TypeError):
+        duration = 0.0
+    if duration <= 0:
+        return {"ok": False, "status": "error", "percentages": pcts, "frames": [], "error": "video has zero or unknown duration"}
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    frames = []
+    for pct in pcts:
+        at = 0.0 if pct == 0 else (max(0.0, duration - 0.05) if pct == 100 else duration * (pct / 100.0))
+        target = out_dir / f"{Path(video).stem}-k{pct:03d}.png"
+        done = run([ffmpeg_bin, "-v", "error", "-y", "-ss", f"{at:.3f}", "-i", str(video), "-frames:v", "1", str(target)],
+                   capture_output=True, text=True, timeout=60)
+        if done.returncode == 0 and target.exists():
+            frames.append({"percent": pct, "time_s": round(at, 3), "path": str(target)})
+    ok = len(frames) == 5
+    return {"ok": ok, "status": "ok" if ok else "error", "duration_s": round(duration, 3),
+            "percentages": pcts, "frames": frames}
+
+
+def storyboard_validate(path: Path, repo: Path | None = None) -> dict:
+    """Validate storyboard JSON structure, durations, narration/captions and asset paths."""
+    problems: list[str] = []
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return {"ok": False, "status": "invalid", "scenes": 0, "total_duration_s": 0.0,
+                "problems": [f"unreadable storyboard JSON: {error}"]}
+    if not isinstance(data, dict):
+        return {"ok": False, "status": "invalid", "scenes": 0, "total_duration_s": 0.0, "problems": ["storyboard root must be an object"]}
+    title = str(data.get("title") or "").strip()
+    if not title:
+        problems.append("missing non-empty title")
+    scenes = data.get("scenes")
+    if not isinstance(scenes, list) or not scenes:
+        problems.append("scenes must be a non-empty list")
+        scenes = []
+    total_dur = 0.0
+    root = Path(repo).resolve() if repo else Path(path).resolve().parent
+    for idx, scene in enumerate(scenes, 1):
+        if not isinstance(scene, dict):
+            problems.append(f"scene {idx}: must be an object")
+            continue
+        dur = scene.get("duration_s")
+        if not isinstance(dur, (int, float)) or isinstance(dur, bool) or dur <= 0:
+            problems.append(f"scene {idx}: duration_s must be > 0")
+        else:
+            total_dur += float(dur)
+        text = str(scene.get("narration") or scene.get("captions") or "").strip()
+        if not text:
+            problems.append(f"scene {idx}: missing narration or captions")
+        elif re.search(r"\b(TODO|TBD|lorem ipsum)\b", text, re.IGNORECASE):
+            problems.append(f"scene {idx}: contains placeholder marker")
+        asset = scene.get("asset")
+        if asset and not (root / str(asset)).exists():
+            problems.append(f"scene {idx}: asset not found: {asset}")
+    return {"ok": not problems, "status": "ok" if not problems else "invalid",
+            "scenes": len(scenes), "total_duration_s": round(total_dur, 2), "problems": problems}
+
+
+def gemini_media(prompt_text: str, kind: str, out: Path, *, estimated_cost: float = 0.1, budget_limit: float = 1.0,
+                 confirmed: bool = False, cost_mode: str | None = None, model: str = "gemini-media-cli",
+                 run=subprocess.run, which=shutil.which) -> dict:
+    """Budget-gated wrapper around gemini CLI for paid external image/video generation."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import guardrails
+    import usage
+    budget = guardrails.check_media_budget(estimated_cost, budget_limit, confirmed, cost_mode)
+    if not budget["allowed"]:
+        return {"ok": False, "status": "budget_blocked", "budget": budget}
+    binary = which("gemini-api")
+    if not binary:
+        return {"ok": False, "status": "missing_dependency", "tool": "gemini-api",
+                "install": "install official Gemini API CLI (gemini-api)", "budget": budget}
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    done = run([binary, kind, prompt_text, "--out", str(out)], capture_output=True, text=True, timeout=300)
+    status = "ok" if done.returncode == 0 else "error"
+    usage.record_media_usage("gemini", model, f"gemini-media:{kind}", estimated_cost, output_path=str(out), status=status)
+    return {"ok": done.returncode == 0, "status": status, "kind": kind, "output": str(out),
+            "budget": budget, "stderr": (done.stderr or "")[-400:]}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -418,7 +546,49 @@ def main(argv=None) -> int:
     clip.add_argument("--frames-dir", type=Path)
     clip.add_argument("--frames", type=int, default=3)
     clip.add_argument("--loudness-target", type=float, default=-14.0)
+    rbg = sub.add_parser("remove-bg", help="remove background deterministically via rembg")
+    rbg.add_argument("input", type=Path)
+    rbg.add_argument("output", type=Path)
+    up = sub.add_parser("upscale", help="upscale an image via Real-ESRGAN serialized with heavy_job lock")
+    up.add_argument("input", type=Path)
+    up.add_argument("output", type=Path)
+    up.add_argument("--scale", type=int, default=4)
+    kf = sub.add_parser("extract-keyframes", help="extract 5 keyframes at 0, 25, 50, 75 and 100 percent")
+    kf.add_argument("file", type=Path)
+    kf.add_argument("--out-dir", type=Path, required=True)
+    sb = sub.add_parser("storyboard-validate", help="validate storyboard JSON schema and referenced assets")
+    sb.add_argument("file", type=Path)
+    sb.add_argument("--repo", type=Path)
+    gm = sub.add_parser("gemini-media", help="budget-gated external media generation via gemini CLI")
+    gm.add_argument("prompt")
+    gm.add_argument("--kind", choices=("image", "video"), default="image")
+    gm.add_argument("--out", type=Path, required=True)
+    gm.add_argument("--estimated-cost", type=float, default=0.1)
+    gm.add_argument("--budget-limit", type=float, default=1.0)
+    gm.add_argument("--confirmed", action="store_true")
+    gm.add_argument("--cost-mode")
     args = parser.parse_args(argv)
+    if args.command == "remove-bg":
+        report = remove_bg(args.input, args.output)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0 if report["ok"] else 1
+    if args.command == "upscale":
+        report = upscale(args.input, args.output, scale=args.scale)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0 if report["ok"] else 1
+    if args.command == "extract-keyframes":
+        report = extract_keyframes(args.file, args.out_dir)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0 if report["ok"] else 1
+    if args.command == "storyboard-validate":
+        report = storyboard_validate(args.file, args.repo)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0 if report["ok"] else 1
+    if args.command == "gemini-media":
+        report = gemini_media(args.prompt, args.kind, args.out, estimated_cost=args.estimated_cost,
+                              budget_limit=args.budget_limit, confirmed=args.confirmed, cost_mode=args.cost_mode)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0 if report["ok"] else 1
     if args.command == "video-check":
         report = video_check(args.file, args.frames_dir, args.frames, loudness_target=args.loudness_target)
         print(json.dumps(report, indent=2, ensure_ascii=False))

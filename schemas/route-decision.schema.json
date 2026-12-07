@@ -121,6 +121,32 @@
       "type": "string",
       "minLength": 1
     },
+    "tier": {
+      "type": "string"
+    },
+    "mcp_required": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stealth_fallback": {
+      "type": "object",
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
     "alternatives": {
       "type": "array",
       "items": {

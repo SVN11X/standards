@@ -1,5 +1,6 @@
 """Visual assets: license-aware search with fake Openverse and Commons answers, attach with credits, media audit."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -160,6 +161,79 @@ class AuditTests(unittest.TestCase):
         self.write("node_modules/pkg/x.html", "<img src=a>")
         self.write("dist/index.html", "<img src=a>")
         self.assertEqual(media.audit(self.root)["issues"], {})
+
+
+class PipelineCliTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name).resolve()
+
+    def test_remove_bg_and_upscale_degrade_and_run_with_mocked_binaries(self):
+        inp = self.root / "sprite.png"
+        inp.write_bytes(b"PNG")
+        out = self.root / "out.png"
+        self.assertEqual(media.remove_bg(inp, out, which=lambda _: None)["status"], "missing_dependency")
+
+        def fake_run(cmd, **kw):
+            Path(cmd[-1] if "rembg" in cmd[0] else cmd[cmd.index("-o") + 1]).write_bytes(b"DONE")
+            return type("P", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+        self.assertTrue(media.remove_bg(inp, out, run=fake_run, which=lambda name: name)["ok"])
+        up_out = self.root / "up.png"
+        up_res = media.upscale(inp, up_out, run=fake_run, which=lambda n: n if "realesrgan" in n else None,
+                               lock_path=self.root / "heavy.lock")
+        self.assertTrue(up_res["ok"])
+        self.assertTrue(up_out.is_file())
+
+    def test_extract_keyframes_outputs_five_percentages_and_degrades_when_missing(self):
+        vid = self.root / "clip.mp4"
+        vid.write_bytes(b"MP4")
+        missing = media.extract_keyframes(vid, self.root / "kf", which=lambda _: None)
+        self.assertFalse(missing["ok"])
+        self.assertEqual(missing["status"], "missing_dependency")
+
+        def fake_run(cmd, **kw):
+            if "ffprobe" in cmd[0]:
+                return type("P", (), {"returncode": 0, "stdout": json.dumps({"format": {"duration": "10.0"}}), "stderr": ""})()
+            Path(cmd[-1]).write_bytes(b"PNG")
+            return type("P", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+        res = media.extract_keyframes(vid, self.root / "kf", run=fake_run, which=lambda n: n)
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["percentages"], [0, 25, 50, 75, 100])
+        self.assertEqual(len(res["frames"]), 5)
+
+    def test_storyboard_validate_and_gemini_budget_gate(self):
+        (self.root / "hero.png").write_bytes(b"PNG")
+        sb = self.root / "story.json"
+        sb.write_text(json.dumps({"title": "Launch", "scenes": [{"duration_s": 4, "captions": "Intro", "asset": "hero.png"}]}), encoding="utf-8")
+        self.assertTrue(media.storyboard_validate(sb, self.root)["ok"])
+        bad = self.root / "bad.json"
+        bad.write_text(json.dumps({"title": "", "scenes": [{"duration_s": -1, "asset": "missing.png"}]}), encoding="utf-8")
+        self.assertFalse(media.storyboard_validate(bad, self.root)["ok"])
+        blocked = media.gemini_media("prompt", "image", self.root / "g.png", estimated_cost=0.5, confirmed=False)
+        self.assertEqual(blocked["status"], "budget_blocked")
+        ok_out = self.root / "gen.png"
+        ran_cmds = []
+
+        def fake_gemini(cmd, **kw):
+            ran_cmds.append(cmd)
+            Path(cmd[cmd.index("--out") + 1]).write_bytes(b"GEN")
+            return type("P", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+        old_home = os.environ.get("STANDARDS_HOME")
+        os.environ["STANDARDS_HOME"] = str(self.root / "home")
+        try:
+            ok_res = media.gemini_media("banner", "image", ok_out, estimated_cost=0.2, confirmed=True,
+                                        run=fake_gemini, which=lambda n: n if n == "gemini-api" else None)
+            self.assertTrue(ok_res["ok"])
+            self.assertEqual(ran_cmds[0], ["gemini-api", "image", "banner", "--out", str(ok_out)])
+        finally:
+            if old_home is None:
+                os.environ.pop("STANDARDS_HOME", None)
+            else:
+                os.environ["STANDARDS_HOME"] = old_home
 
 
 if __name__ == "__main__":

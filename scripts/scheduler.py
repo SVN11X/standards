@@ -20,7 +20,8 @@ class Pools:
     """Slots per resource, such as remote_free, local or tests. A limit shrinks after a rate limit and grows back."""
 
     def __init__(self, limits: dict[str, int], grow_after: int = 3):
-        self.ceiling = {name: max(1, int(size)) for name, size in limits.items()}
+        # heavy_job is hardware-locked at concurrency 1 regardless of caller overrides.
+        self.ceiling = {name: (1 if name == "heavy_job" else max(1, int(size))) for name, size in limits.items()}
         self.limits = dict(self.ceiling)
         self.used = {name: 0 for name in limits}
         self.peak = {name: 0 for name in limits}

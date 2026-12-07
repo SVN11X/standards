@@ -294,9 +294,12 @@ concurrency:
   # Units at once, all pools together. A run can lower or raise it with --parallel.
   max_parallel: 3
   # remote_free: free remote models through OpenCode. local: models on this machine's graphics card.
-  pools: {remote_free: 2, local: 1}
+  # heavy_job: CPU/GPU/compile jobs (Remotion, Blender, ManimGX, Real-ESRGAN, ComfyUI, fast-anything) locked at max concurrency 1.
+  pools: {remote_free: 2, local: 1, heavy_job: 1}
   # Test suites that may run at once. One keeps a heavy suite from fighting a local model for the CPU.
   tests: 1
+  # Commands serialized at concurrency 1 regardless of --parallel.
+  heavy_commands: [remotion render, blender, manimgx, realesrgan, real-esrgan, comfyui, fast-anything]
   # A local model starts only when the graphics card has this much memory free, or already holds that model.
   local_min_free_vram_mib: 1024
   # A pool loses one slot after a rate limit and gets it back after this many units passed in a row.

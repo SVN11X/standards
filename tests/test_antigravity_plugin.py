@@ -75,13 +75,14 @@ class PluginGenerationTests(unittest.TestCase):
         for rel in ("plugin.json", "hooks.json", "README.md", "LICENSE"):
             self.assertTrue((self.out / rel).is_file(), rel)
         skills = standard.skill_names()
-        self.assertEqual(len(skills), 11)
+        self.assertEqual(len(skills), 12)
+        self.assertIn("motion-create", skills)
         self.assertFalse((ROOT / "skills" / "assigned-tasks").exists())
         for name in skills:
             self.assertTrue((self.out / "skills" / name / "SKILL.md").is_file(), name)
         self.assertTrue((self.out / "skills" / "assigned-tasks" / "SKILL.md").is_file())
         manifest = json.loads((self.out / "plugin.json").read_text(encoding="utf-8"))
-        self.assertIn("12 skills", manifest["description"])
+        self.assertIn("13 skills", manifest["description"])
         self.assertIn("Continue with the tasks assigned by Claude Code", manifest["suggestedPrompts"])
         self.assertTrue((self.out / "skills" / "repo-setup" / "standard" / "VERSION").is_file())
         self.assertTrue((self.out / "skills" / "repo-setup" / "standard" / "scripts" / "router.py").is_file())
@@ -421,12 +422,18 @@ class RouterAndComplianceTests(unittest.TestCase):
         self.root = Path(self.tmp.name).resolve()
         self.old_home = os.environ.get("STANDARDS_HOME")
         os.environ["STANDARDS_HOME"] = str(self.root / "home")
+        self.old_ag_mcp = os.environ.get("ANTIGRAVITY_MCP_CONFIG")
+        os.environ["ANTIGRAVITY_MCP_CONFIG"] = str(self.root / "missing-ag-mcp.json")
 
     def tearDown(self):
         if self.old_home is None:
             os.environ.pop("STANDARDS_HOME", None)
         else:
             os.environ["STANDARDS_HOME"] = self.old_home
+        if self.old_ag_mcp is None:
+            os.environ.pop("ANTIGRAVITY_MCP_CONFIG", None)
+        else:
+            os.environ["ANTIGRAVITY_MCP_CONFIG"] = self.old_ag_mcp
 
     def test_router_client_antigravity_schema_and_browser_fallback(self):
         schema = json.loads((ROOT / "schemas" / "route-decision.schema.json").read_text(encoding="utf-8"))

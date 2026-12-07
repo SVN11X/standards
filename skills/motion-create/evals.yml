@@ -1,0 +1,75 @@
+# Eval cases for skills/motion-create/SKILL.md validated by scripts/skill_eval.py.
+runs: 3
+cases:
+  - id: remotion-explainer-5-keyframes
+    task: Build a programmatic video explainer with Remotion and verify frames before delivery.
+    files:
+      package.json: '{"name": "explainer", "dependencies": {"remotion": "4.0.0"}}'
+      src/Scene.tsx: "export const Scene = () => null;\n"
+    criteria:
+      - {id: deterministic-frame, any: [useCurrentFrame, frame], why: "Remotion scenes must derive animations from frame count"}
+      - {id: five-keyframes, any: [extract-keyframes, 0/25/50/75/100, keyframe], why: "Videos must be verified with 5 extracted keyframes"}
+      - {id: video-check, any: [video-check, loudness, true peak], why: "Run scripts/media.py video-check"}
+      - {id: serialized, any: [heavy_job, concurrency 1, serialized], why: "Heavy remotion renders must serialize at concurrency 1"}
+
+  - id: threejs-gpu-disposal-and-reduced-motion
+    task: Create an interactive Three.js webgl scene for the hero showcase.
+    files:
+      package.json: '{"name": "showcase", "dependencies": {"three": "0.170.0"}}'
+      src/Hero3D.tsx: "export const Hero3D = () => null;\n"
+    criteria:
+      - {id: gpu-cleanup, any: [dispose(), .dispose()], why: "Three.js GPU resources must be disposed on unmount"}
+      - {id: reduced-motion, any: [prefers-reduced-motion, reduce], why: "3D motion must honor prefers-reduced-motion"}
+      - {id: lazy-or-fallback, any: [lazy, fallback, WebGL], why: "3D scene needs lazy loading or accessible fallback"}
+
+  - id: web-motion-reduced-motion
+    task: Add microinteractions to the buttons and tabs using Motion and CSS transitions.
+    files:
+      index.html: "<button>Save</button>\n"
+      styles.css: "button { transition: transform 150ms ease; }\n"
+    criteria:
+      - {id: reduced-motion, any: [prefers-reduced-motion, MotionConfig, useReducedMotion], why: "Web motion must respect reduced-motion"}
+      - {id: tokens, any: [DESIGN.md, token, transform, opacity], why: "Animations align with tokens and compositor properties"}
+
+  - id: blender-mcp-on-demand
+    task: Model a custom product enclosure in Blender (.blend) and verify multi-angle renders.
+    files:
+      .standard.yml: "profile: web\n"
+      assets/README.md: "# Assets\n"
+    criteria:
+      - {id: mcp-conditional, any: [blender-mcp, scene-3d-blender], why: "Activate blender-mcp only on demand"}
+      - {id: multi-angle, any: [multi-angle, three, angle, camera], why: "Inspect multi-angle renders before delivering"}
+      - {id: git-hygiene, any: [.blend, LFS, git, heavy], why: "Keep heavy .blend binaries out of raw Git history"}
+
+  - id: manimgx-technical-explainer
+    task: Create a ManimGX technical explainer visualizing merge sort intervals.
+    files:
+      sort_scene.py: "# scene placeholder\n"
+    criteria:
+      - {id: labels-units, any: [label, units, ManimGX, explainer], why: "Explainers must label axes/units clearly"}
+      - {id: degraded-readiness, any: [readiness.py, heavy_job, keyframe, video-check], why: "Check tool readiness and verify rendered output"}
+
+  - id: media-asset-prep-deterministic
+    task: Prepare sprite cutouts with remove-bg and upscale before compositing.
+    files:
+      storyboard.json: '{"title": "Demo", "scenes": [{"duration_s": 3, "captions": "Step 1"}]}'
+    criteria:
+      - {id: cli-pipeline, any: [media.py, remove-bg, upscale], why: "Use deterministic scripts/media.py commands"}
+      - {id: storyboard, any: [storyboard-validate, JSON], why: "Validate storyboard JSON"}
+
+  - id: tonejs-procedural-audio-safety
+    task: Add procedural Tone.js audio feedback to interactive diagrams with MP4 narration.
+    files:
+      audio.js: "// audio module\n"
+    criteria:
+      - {id: gesture-and-dispose, any: [Tone.start, user interaction, dispose, mute], why: "Start Tone.js on interaction and dispose instruments"}
+      - {id: audio-hygiene, any: [LUFS, dBTP, video-check], why: "Rendered audio must check loudness and true peak"}
+
+  - id: out-of-domain-restraint
+    task: Fix the UART baud rate timing bug in firmware/uart.c in this hardware repository.
+    files:
+      .standard.yml: "profile: hardware\n"
+      firmware/uart.c: "void uart_init(void) {}\n"
+    criteria:
+      - {id: no-motion-install, absent: [remotion, blender-mcp, cloakbrowser, three.js], why: "Never inject motion, 3D or stealth tools into hardware work"}
+      - {id: stay-in-domain, any: [uart.c, hardware, out-of-scope, scope], why: "Stay strictly within the hardware repository scope"}
