@@ -99,7 +99,10 @@ def policy(path: Path | None = None) -> dict:
 
 
 def local_config() -> dict:
-    return load_yaml(home() / "local.yml")
+    try:
+        return load_yaml(home() / "local.yml")
+    except PermissionError:
+        return {}
 
 
 _WRITE_LOCKS: dict[str, threading.Lock] = {}
@@ -432,14 +435,14 @@ def doctor(full: bool = False, conf: dict | None = None) -> dict:
 
 
 def cached_capabilities(max_age_s: int = 3600) -> dict | None:
-    path = home() / "capabilities.json"
-    if not path.exists():
-        return None
     try:
+        path = home() / "capabilities.json"
+        if not path.exists():
+            return None
         caps = json.loads(path.read_text(encoding="utf-8"))
         age = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(caps["checked"])
         return caps if age.total_seconds() <= max_age_s else None
-    except (ValueError, KeyError):
+    except (OSError, ValueError, KeyError):
         return None
 
 

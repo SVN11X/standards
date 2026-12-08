@@ -67,7 +67,7 @@ The selftest creates one repository per profile and checks it. The unit tests co
 ## Not covered
 
 - The standard does not run a project's own build or deploy. It checks structure, intent and the pull request contract.
-- Hooks and subagents run only in Claude Code. In OpenCode the checks are commands the agent runs.
+- Hooks and subagents run in both Claude Code (`hooks/hooks.json`) and Antigravity (`hooks/antigravity_hook.py` via `standard.py antigravity-plugin`), directing immediate automatic parallel agent execution and local AI orchestration from start to finish without asking. In OpenCode the checks are commands the agent runs.
 - A worktree separates the files of a delegated agent. It is not an operating system sandbox: the agent can still reach the network and other folders the user can.
 - No provider adapter was tested against its real service. They were tested against a fake server.
 - Planning, deep review and visual direction have no bench class, so no free model can earn them yet.

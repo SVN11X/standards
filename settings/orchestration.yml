@@ -283,6 +283,11 @@ routing:
   # order to plan_autopilot.py, so the owner types no switch. session: the session does it with the decision as
   # context. The owner keeps that with `python scripts/orchestrate.py consent --route session`.
   owner: coordinator
+  # Run parallel agents and local AI via the standards orchestrator automatically from start to finish, immediately
+  # and without asking permission, in both Claude Code and Antigravity.
+  auto_parallel: true
+  auto_local_ai: true
+  ask_before_orchestrate: false
   # Hours a task without news still counts as the one a follow-up belongs to.
   task_ttl_h: 12
   # Characters of context the hook may add to one request.

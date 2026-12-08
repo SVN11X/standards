@@ -26,5 +26,8 @@ The first entries were transcribed from rules the owner has already stated. Revi
 ## Working with the owner
 
 - [core] Reply in the language the owner writes in. Write every repository artifact in English.
+- [core] Run parallel agents and local AI through the standards orchestrator automatically from start to finish in both Claude Code and Antigravity, immediately and without asking permission.
+  - Good: launch `repo-scout`, `delegate-runner` and `item-worker` in parallel and run `orchestrate.py` / `plan_autopilot.py` / `execute.py` / `review.py` right away.
+  - Bad: ask the owner whether to run parallel agents or delegate eligible work to local AI.
 - Prefer concise, direct answers that can be acted on right away.
 - Claude Code leads and Antigravity obeys assigned tasks. Before assigning work to Antigravity, Claude Code asks the owner whether to use Antigravity. When approved, Claude Code queues tasks with `handoff.py add` (never invoking `agy`), and the owner types "continuar con las tareas asignadas" in Antigravity.
