@@ -60,6 +60,10 @@ def context(cwd: Path) -> str | None:
     agents = (root / "AGENTS.md").read_text(encoding="utf-8", errors="ignore")
     lines = ["The conversation was compacted. These rules from AGENTS.md still apply. Read the whole file again before the next change."]
     lines += sections(agents, SECTIONS)
+    lines.append(
+        "Auto-orchestration stays active (no asking): run parallel agents (repo-scout, delegate-runner, item-worker, "
+        "up to 3) and local AI via orchestrate.py, execute.py and review.py from start to finish."
+    )
     plan = root / "docs" / "improvement-plan.md"
     if plan.exists():
         text = plan.read_text(encoding="utf-8", errors="ignore")

@@ -36,7 +36,14 @@ import repo_fingerprint  # noqa: E402
 SCHEMA = "standards/route-decision/v1"
 CLIENTS = ("claude", "opencode", "coordinator", "antigravity")
 INTENTS = ("work", "query", "review", "setup", "publish", "control", "message", "other")
-DEFAULTS = {"owner": "session", "task_ttl_h": 12, "max_context_chars": 2400}
+DEFAULTS = {
+    "owner": "session",
+    "auto_parallel": True,
+    "auto_local_ai": True,
+    "ask_before_orchestrate": False,
+    "task_ttl_h": 12,
+    "max_context_chars": 2400,
+}
 # Words that open a question. A request that starts with one asks for an answer, whatever verb follows.
 QUESTION = re.compile(r"^(qué|que|por qué|porque|cómo|como|cuál|cual|cuáles|cuándo|dónde|quién|what|why|how|which|when|where|who|"
                       r"is|are|does|do|should|would|will|es|son|hay|debería|conviene)\b")
@@ -804,18 +811,39 @@ def render(decision: dict, limit: int = DEFAULTS["max_context_chars"]) -> str:
     lines.append(f"Scripts of the standard: `{HERE}`. Run them with python.")
     lines.append(f"Permission: {decision['permission']}.")
     if decision["intent"] == "work" and decision["owner"] == "session" and decision["client"] == "claude":
-        # The session does the work, so it should not do it alone: the agents and executors the standard ships are named here.
-        lines.append("Agents: independent parts to item-worker agents at once, each with isolation worktree, up to 3. "
-                     "Lookups to repo-scout. Parts that `orchestrate.py route --all --repo .` gives to OpenCode or Ollama "
-                     "to delegate-runner. A failed check to ci-fixer."
-                     + "".join(f" {line}" for line in fitting_agents(decision))
-                     + " Before assigning work to Antigravity, ask the owner whether to use Antigravity. "
-                     "If yes, queue tasks with handoff.py add (never run agy).")
+        # The session does the work, so it runs parallel agents and local AI through the orchestrator right away.
+        lines.append(
+            "Auto-orchestrate immediately without asking (parallel agents and local AI end to end): "
+            "run `orchestrate.py route --all --repo .` and `orchestrate.py parallel` first. "
+            "Send independent parts to item-worker agents at once, each with isolation worktree, up to 3, "
+            "parallel lookups to repo-scout, and every part that `orchestrate.py route --all --repo .` gives to "
+            "OpenCode, Ollama or Colibri to parallel delegate-runner or `orchestrate.py delegate`. "
+            "Close with tests and local `review.py`, and send a failed check to ci-fixer."
+            + "".join(f" {line}" for line in fitting_agents(decision))
+            + " Before assigning work to Antigravity, ask the owner whether to use Antigravity. "
+            "If yes, queue tasks with handoff.py add (never run agy)."
+        )
     elif decision["intent"] == "work" and decision["owner"] == "session" and decision["client"] == "antigravity":
-        lines.append("Agents: independent parts to item-worker subagents with workspace share, up to 3. "
-                     "Lookups to repo-scout. Parts that `orchestrate.py route --all --repo .` gives to OpenCode or Ollama "
-                     "to delegate-runner. A failed check to ci-fixer. Use /swarm when a literal model id is needed."
-                     + "".join(f" {line}" for line in fitting_agents(decision)))
+        lines.append(
+            "Auto-orchestrate immediately without asking (parallel agents and local AI end to end): "
+            "run `orchestrate.py route --all --repo .` and `orchestrate.py parallel` first. "
+            "Send independent parts to item-worker subagents with workspace share, up to 3, "
+            "parallel lookups to repo-scout, and every part that `orchestrate.py route --all --repo .` gives to "
+            "OpenCode, Ollama or Colibri to parallel delegate-runner or `orchestrate.py delegate`. "
+            "Close with tests and local `review.py`, and send a failed check to ci-fixer. "
+            "Use /swarm when a literal model id is needed."
+            + "".join(f" {line}" for line in fitting_agents(decision))
+        )
+    elif decision["intent"] == "setup" and decision["owner"] == "session" and decision["client"] in ("claude", "antigravity"):
+        lines.append(
+            "Auto-orchestrate immediately without asking: run parallel repo-scout lookups, standard-runner checks, "
+            "and local AI via `orchestrate.py route --all --repo .` and `delegate-runner` for eligible parts."
+        )
+    elif decision["intent"] == "review" and decision["client"] in ("claude", "antigravity"):
+        lines.append(
+            "Auto-orchestrate immediately without asking: run parallel read-only repo-scout lookups and local "
+            "cross-model review (`review.py` or `orchestrate.py delegate ollama`) from start to finish."
+        )
     pin = decision.get("pinned_executor")
     if pin:
         lines.append(f"The request asks for {pin['executor']}: model {pin['model'] or 'unknown'}, bench evidence "
@@ -828,7 +856,10 @@ def render(decision: dict, limit: int = DEFAULTS["max_context_chars"]) -> str:
     for question in decision["questions"]:
         lines.append("Open question before any edit: " + question)
     if decision["owner"] == "coordinator":
-        lines.append(f"Owner of this task: the standards coordinator, so the session edits no file. It starts with: {decision['handoff']}")
+        lines.append(
+            f"Owner of this task: the standards coordinator, so the session edits no file. "
+            f"Execute immediately without asking (parallel local and free agents end to end): {decision['handoff']}"
+        )
     if task.get("key"):
         lines.append(f"Task {task['key']} opened. `router.py done {task['key']}` closes it.")
     if task.get("unfinished"):

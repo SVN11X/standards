@@ -1792,7 +1792,9 @@ def antigravity_assigned_tasks_skill() -> str:
         '   python "<path>/handoff.py" resume --repo . --for antigravity\n'
         "   ```\n"
         "2. If no open tasks exist for this repository, tell the owner and stop.\n"
-        "3. Execute each task in order:\n"
+        "3. Execute tasks immediately without asking, running independent tasks in parallel (up to 3 via `item-worker` "
+        "with workspace share and `delegate-runner` for parts `orchestrate.py route --all --repo .` gives to Ollama, "
+        "OpenCode or Colibri) and dependent tasks in order:\n"
         '   - Mark it started: `python "<path>/handoff.py" start <id>`.\n'
         "   - Respect its allowed paths, instructions, `AGENTS.md`, and hook safety guardrails "
         '(`python "<plugin-root>/hooks/antigravity_hook.py" check --cwd . --command "..." --file ... --style`).\n'

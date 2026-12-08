@@ -63,7 +63,7 @@ Claude Code and Antigravity can work on the same repository at the same time:
 - Both share `~/.standards/shift.db`. Antigravity sessions record their ID with the `antigravity-` prefix, so each client sees edits made by the other across worktrees.
 - Both share `~/.standards/peerbox.sqlite` under the repository's `@<folder>` group, registered as `claude-<folder>-<id6>` and `antigravity-<folder>-<id6>`.
 - Both share `~/.standards/router/tasks` and `~/.standards/style/`.
-- In `scripts/router.py`, `client="antigravity"` keeps `owner="session"` so Antigravity never tries to launch `plan_autopilot.py` (which calls `claude -p`).
+- In `scripts/router.py`, `client="antigravity"` keeps `owner="session"` so Antigravity never tries to launch `plan_autopilot.py` (which calls `claude -p`). Instead, `SessionStart`, `PreInvocation` and `reinject` direct Antigravity to execute immediately without asking, running parallel subagents (`item-worker` with `workspace: share`, `repo-scout`, `delegate-runner`, up to 3 at once) and local AI through `orchestrate.py` (`route --all`, `parallel`, `delegate`, `review.py`) from start to finish.
 
 ## Claude Code -> Antigravity handoff
 

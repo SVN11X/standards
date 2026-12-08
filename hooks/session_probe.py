@@ -88,7 +88,13 @@ def context(cwd: Path, client: str = "claude") -> str | None:
             f"`{command} route <task-type> --repo . --files <n> --risk <green|yellow|red>` and, when it names opencode or "
             f"ollama, `{command} delegate ...`. That command checks the diff, the protected files and the tests itself. "
             f"`{command} route --all --repo .` lists who does each task type here and why. A blocked task is reduced or goes "
-            "to the owner, never to a paid model. Never treat an executor's own summary as evidence.")
+            "to the owner, never to a paid model. Never treat an executor's own summary as evidence."
+            "\nAuto-orchestration (automatic, immediate, no asking): on every work request in both Claude Code and "
+            "Antigravity, run parallel agents and local AI through the orchestrator from start to finish without asking "
+            f"permission. Start with `{command} route --all --repo .` and `{command} parallel`, launch independent "
+            "subagents in parallel (`repo-scout`, `delegate-runner`, `item-worker`, up to 3 at once), delegate every "
+            f"eligible local or free task with `{command} delegate` or `execute.py`, and close with tests and local "
+            "cross-model review (`review.py`).")
     if client == "claude":
         handoff_script = script.with_name("handoff.py") if script and script.with_name("handoff.py").is_file() else None
         handoff_cmd = f'python "{handoff_script}"' if handoff_script else "python <standard>/scripts/handoff.py"

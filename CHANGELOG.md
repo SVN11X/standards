@@ -6,6 +6,7 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ### Added
 
+- Automatic immediate parallel-agent and local-AI orchestration across both Claude Code and Antigravity (`routing.auto_parallel`, `auto_local_ai`, `ask_before_orchestrate: false` in `settings/orchestration.yml`, `[core]` preference in `preferences.md`, updated `base/agents.md.tmpl`, `hooks/session_probe.py`, `scripts/router.py`, `hooks/reinject.py`, `agents/delegate-runner.md`, `agents/item-worker.md`, `scripts/standard.py`, fail-closed `local_config`/`cached_capabilities` in `scripts/orchestrate.py`, safe orchestrator allowlist in `.claude/settings.json`, and `tests/test_auto_orchestration.py`).
 - Complete maturity `tiers` (`lab`, `standard`, `flagship`, default `standard`), discoverability checks in `scripts/standard.py`, `tests/test_tiers.py`, `CONTRIBUTING.md`, and issue form templates.
 - 72-repository external tooling inventory in `radar/radar.yml` (169 total entries) and 5 conditional on-demand `assess` MCP servers (`blender-mcp`, `penpot-mcp`, `comfyui`, `cloakbrowser`, `fast-anything`) in `settings/mcp/catalog.yml`.
 - Ten explicit opt-in recipes in `settings/recipes.yml` and `scripts/router.py` (`web-motion-upgrade`, `video-explainer`, `repo-launch-video`, `technical-explainer`, `scene-3d-web`, `scene-3d-blender`, `media-asset-prep`, `external-web-audit-stealth`, `sdd-feature`, `perf-hotpath-rust`) with single-pass composition (`steps`), conditional `mcp_required`, localhost/RFC 1918 stealth block, and 0 out-of-domain token overhead.
