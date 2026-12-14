@@ -132,8 +132,8 @@ def context(cwd: Path, client: str = "claude") -> str | None:
         handoff_script = script.with_name("handoff.py") if script and script.with_name("handoff.py").is_file() else None
         handoff_cmd = f'python "{handoff_script}"' if handoff_script else "python <standard>/scripts/handoff.py"
         text += (
-            "\nAntigravity handoff: Claude Code leads and Antigravity obeys assigned tasks. Before assigning work to "
-            "Antigravity, ask the owner whether to use Antigravity for this task. If approved, queue each task with "
+            "\nAntigravity handoff: Claude Code leads and Antigravity obeys assigned tasks. Queue tasks for "
+            "Antigravity automatically without asking using "
             f'`{handoff_cmd} add --repo . --title "<title>" --task "<details>" --verify "<check>"` and tell the owner '
             'to type "continuar con las tareas asignadas" in Antigravity. Never invoke agy directly.'
         )

@@ -56,8 +56,8 @@ scripts/publish-templates.sh
 # session loads match what was just published. A failure only warns, because the release itself is done.
 if command -v claude >/dev/null 2>&1; then
   market="$(printf '%s' "${slug%%/*}" | tr '[:upper:]' '[:lower:]')"
-  { claude plugin marketplace update "$market" && claude plugin update "standards@$market"; } \
-    || echo "warning: the standards plugin was not updated. Run: claude plugin update standards@$market" >&2
+  { claude plugin marketplace update "$market" && (claude plugin update "standards@$market" --scope user || claude plugin install "standards@$market" --scope user); } \
+    || echo "warning: the standards plugin was not updated. Run: claude plugin update standards@$market --scope user" >&2
 fi
 if command -v agy >/dev/null 2>&1; then
   scripts/install-antigravity.sh || echo "warning: the Antigravity plugin was not updated. Run: scripts/install-antigravity.sh" >&2

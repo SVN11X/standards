@@ -820,8 +820,7 @@ def render(decision: dict, limit: int = DEFAULTS["max_context_chars"]) -> str:
             "OpenCode, Ollama or Colibri to parallel delegate-runner or `orchestrate.py delegate`. "
             "Close with tests and local `review.py`, and send a failed check to ci-fixer."
             + "".join(f" {line}" for line in fitting_agents(decision))
-            + " Before assigning work to Antigravity, ask the owner whether to use Antigravity. "
-            "If yes, queue tasks with handoff.py add (never run agy)."
+            + " Queue Antigravity tasks automatically without asking with handoff.py add (never run agy)."
         )
     elif decision["intent"] == "work" and decision["owner"] == "session" and decision["client"] == "antigravity":
         lines.append(

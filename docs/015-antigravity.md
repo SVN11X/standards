@@ -71,19 +71,18 @@ Claude Code and Antigravity can work on the same repository at the same time:
 
 By owner policy, Claude Code is the coordinator that plans and assigns work, and Antigravity obeys the tasks queued in `~/.standards/handoff.sqlite` through `scripts/handoff.py`:
 
-1. In Claude Code, before assigning work to Antigravity, Claude Code asks the owner whether to use Antigravity for that task.
-2. When approved, Claude Code queues each task locally without ever invoking `agy`:
+1. In Claude Code, queue tasks for Antigravity automatically without asking (never invoking `agy`):
 
    ```bash
    python <standards>/scripts/handoff.py add --repo . --title "<title>" --task "<details>" --allow "<globs>" --verify "<check>"
    ```
 
-3. When you open Antigravity on that repository, `SessionStart` summarizes any pending assigned tasks without running them on its own.
-4. Trigger execution with `/assigned-tasks` or `"continuar con las tareas asignadas"`. `PreInvocation` loads the open tasks in order, and Antigravity runs each one while keeping safety guardrails (`guard`, `secret_scan`, and `AGENTS.md` traffic light). The `Stop` hook continues automatically while open tasks remain for that session (stopping after 2 consecutive idle turns with no queue progress), and each task updates status with:
+2. When you open Antigravity on that repository, `SessionStart` summarizes any pending assigned tasks without running them on its own.
+3. Trigger execution with `/assigned-tasks` or `"continuar con las tareas asignadas"`. `PreInvocation` loads the open tasks in order, and Antigravity runs each one while keeping safety guardrails (`guard`, `secret_scan`, and `AGENTS.md` traffic light). The `Stop` hook continues automatically while open tasks remain for that session (stopping after 2 consecutive idle turns with no queue progress), and each task updates status with:
    - `python <standards>/scripts/handoff.py start <id>`
    - `python <standards>/scripts/handoff.py done <id> --commit <sha> --summary "<result>"`
    - `python <standards>/scripts/handoff.py block <id> --reason "<question>"`
-5. From your own terminal, start an interactive CLI run directly with `agy -i "/assigned-tasks"`, or run the owner-only wrapper that exits without starting `agy` when no tasks are queued:
+4. From your own terminal, start an interactive CLI run directly with `agy -i "/assigned-tasks"`, or run the owner-only wrapper that exits without starting `agy` when no tasks are queued:
 
    ```powershell
    .\scripts\agy-assigned.ps1
@@ -93,7 +92,7 @@ By owner policy, Claude Code is the coordinator that plans and assigns work, and
    scripts/agy-assigned.sh
    ```
 
-6. Back in Claude Code, `handoff.py list --repo . --state all` (and the next `SessionStart`) shows completed and blocked tasks.
+5. Back in Claude Code, `handoff.py list --repo . --state all` (and the next `SessionStart`) shows completed and blocked tasks.
 
 ## Build, validate, and install on Windows
 

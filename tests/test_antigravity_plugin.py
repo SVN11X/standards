@@ -581,19 +581,21 @@ class HandoffWorkflowTests(unittest.TestCase):
         ):
             self.assertFalse(handoff.is_continue_assigned(no), no)
 
-    def test_claude_startup_and_router_ask_before_using_antigravity(self):
+    def test_claude_startup_and_router_queue_antigravity_automatically(self):
         task = handoff.add_task(self.repo, "Build module", "Implement helper")
         handoff.update_task(task["id"], "done", commit_sha="deadbeef", result="passed")
         startup = session_probe.context(self.repo, client="claude")
         self.assertIn("Antigravity handoff: Claude Code leads", startup)
-        self.assertIn("ask the owner whether to use Antigravity", startup)
+        self.assertIn("automatically without asking", startup)
+        self.assertNotIn("ask the owner whether to use Antigravity", startup)
         self.assertIn("Never invoke agy directly", startup)
         self.assertIn("1 done", startup)
 
         limits = {"owner": "session", "task_ttl_h": 12, "max_context_chars": 2400, "local_only": False, "privacy": "personal-public", "cost_mode": "existing-subscription", "why_local": ""}
         decision = router.decide("Agrega validación al módulo", self.repo, client="claude", limits=limits, session="cl-1")
         rendered = router.render(decision, limit=2400)
-        self.assertIn("ask the owner whether to use Antigravity", rendered)
+        self.assertIn("Queue Antigravity tasks automatically without asking", rendered)
+        self.assertNotIn("ask the owner whether to use Antigravity", rendered)
         self.assertIn("handoff.py add (never run agy)", rendered)
 
     def test_antigravity_session_start_and_pre_invocation_handoff(self):

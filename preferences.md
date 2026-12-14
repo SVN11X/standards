@@ -30,4 +30,4 @@ The first entries were transcribed from rules the owner has already stated. Revi
   - Good: launch `repo-scout`, `delegate-runner` and `item-worker` in parallel and run `orchestrate.py` / `plan_autopilot.py` / `execute.py` / `review.py` right away.
   - Bad: ask the owner whether to run parallel agents or delegate eligible work to local AI.
 - Prefer concise, direct answers that can be acted on right away.
-- Claude Code leads and Antigravity obeys assigned tasks. Before assigning work to Antigravity, Claude Code asks the owner whether to use Antigravity. When approved, Claude Code queues tasks with `handoff.py add` (never invoking `agy`), and the owner types "continuar con las tareas asignadas" in Antigravity.
+- Claude Code leads and Antigravity obeys assigned tasks. Claude Code queues tasks for Antigravity automatically without asking with `handoff.py add` (never invoking `agy`), and the owner types "continuar con las tareas asignadas" in Antigravity.
