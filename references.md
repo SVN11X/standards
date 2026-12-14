@@ -113,8 +113,8 @@ Sources behind the rules. Prefer the original source. The check verifies these l
 
 ## Comparable measurements on consumer GPUs
 
-- HyperQwen, field tests that name card, power limit, driver, OS, commit and setup: https://github.com/syv-ai/HyperQwen#field-tests-wanted
-- HyperQwen, one line per patch with its upstream reference and what retires it: https://github.com/syv-ai/HyperQwen/blob/main/PATCHES.md
+- HyperQwen, field tests that name card, power limit, driver, OS, commit and setup: https://github.com/syv-ai/HyperQwen/blob/main/docs/field-tests.md
+- HyperQwen, one line per patch with its upstream reference and what retires it: https://github.com/syv-ai/HyperQwen/blob/main/docs/optimizations.md
 
 ## Hardware previews
 

@@ -4,8 +4,11 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-14
+
 ### Added
 
+- Mechanical model tier enforcement (`hooks/model_gate.py`) and automatic cross-repo learning loop (`scripts/learnings.py`, `hooks/learn_capture.py`) across both Claude Code (`hooks/hooks.json`) and Antigravity (`hooks/antigravity_hook.py`, `scripts/standard.py`): blocks generic subagents from silently inheriting flagship models (Opus or Neon), nudges direct small edits toward routed free/local executors (OpenCode, Colibri, Ollama) once per session window with exact delegate commands, refreshes live Ollama availability mid-session in `session_probe.py` and `route_prompt.py`, captures recurring errors, model bypasses, missing MCPs, failed runs and large cache misses into `~/.standards/learnings.sqlite`, surfaces open cross-repo digests automatically at startup in `standards`, warns other repos of recurring errors, and guards `orchestrate.py doctor` cache writes against read-only sandboxes (`tests/test_model_gate.py`, `tests/test_learnings.py`).
 - Automatic immediate parallel-agent and local-AI orchestration across both Claude Code and Antigravity (`routing.auto_parallel`, `auto_local_ai`, `ask_before_orchestrate: false` in `settings/orchestration.yml`, `[core]` preference in `preferences.md`, updated `base/agents.md.tmpl`, `hooks/session_probe.py`, `scripts/router.py`, `hooks/reinject.py`, `agents/delegate-runner.md`, `agents/item-worker.md`, `scripts/standard.py`, fail-closed `local_config`/`cached_capabilities` in `scripts/orchestrate.py`, safe orchestrator allowlist in `.claude/settings.json`, and `tests/test_auto_orchestration.py`).
 - Complete maturity `tiers` (`lab`, `standard`, `flagship`, default `standard`), discoverability checks in `scripts/standard.py`, `tests/test_tiers.py`, `CONTRIBUTING.md`, and issue form templates.
 - 72-repository external tooling inventory in `radar/radar.yml` (169 total entries) and 5 conditional on-demand `assess` MCP servers (`blender-mcp`, `penpot-mcp`, `comfyui`, `cloakbrowser`, `fast-anything`) in `settings/mcp/catalog.yml`.

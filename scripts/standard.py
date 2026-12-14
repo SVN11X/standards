@@ -1528,7 +1528,7 @@ BUNDLED_SCRIPTS = ("standard.py", "guardrails.py", "orchestrate.py", "verify.py"
                    "safe_patch.py", "memory.py", "bench_tasks.py", "analyze.py", "providers.py", "usage.py",
                    # The executor loop, the planner and the router. verify.py and adversarial.py import them.
                    "execute.py", "workplan.py", "review.py", "scheduler.py", "resources.py", "plan_autopilot.py",
-                   "plan_contract.py", "planner.py", "repo_fingerprint.py", "router.py", "blockers.py", "supervisor.py", "reuse.py", "readiness.py", "peerbox.py", "recall.py", "handoff.py",
+                   "plan_contract.py", "planner.py", "repo_fingerprint.py", "router.py", "blockers.py", "supervisor.py", "reuse.py", "readiness.py", "peerbox.py", "recall.py", "handoff.py", "learnings.py",
                    # Learning, writing and media checks the web-improve and docs-review skills call.
                    "learning_check.py", "text_check.py", "media.py",
                    # The checked merge the guard hook points to when the owner allows merges.
@@ -1557,7 +1557,7 @@ def cmd_package_skills(out_dir: Path) -> None:
     for script in BUNDLED_SCRIPTS:
         shutil.copy2(STANDARD_ROOT / "scripts" / script, snapshot / "scripts" / script)
     (snapshot / "hooks").mkdir()
-    for hook in ("guard.py", "secret_scan.py", "autopilot.py", "context_log.py"):
+    for hook in ("guard.py", "secret_scan.py", "autopilot.py", "context_log.py", "model_gate.py", "learn_capture.py"):
         shutil.copy2(STANDARD_ROOT / "hooks" / hook, snapshot / "hooks" / hook)
     shutil.copytree(STANDARD_ROOT / "schemas", snapshot / "schemas", ignore=ignore)
     (snapshot / "settings").mkdir()
@@ -1637,6 +1637,7 @@ ANTIGRAVITY_ALLOWED_TOOLS = {
 ANTIGRAVITY_HOOK_MODULES = (
     "antigravity_hook.py", "guard.py", "secret_scan.py", "session_probe.py",
     "route_prompt.py", "shift_notice.py", "autopilot.py", "style.py", "context_log.py", "reinject.py",
+    "model_gate.py", "learn_capture.py",
 )
 
 
@@ -1694,6 +1695,16 @@ def antigravity_hooks_config() -> dict:
                         }
                     ],
                 },
+                {
+                    "matcher": "invoke_subagent",
+                    "hooks": [
+                        {
+                            "type": "command",
+                            "command": "python hooks/antigravity_hook.py pre-tool",
+                            "timeout": 15,
+                        }
+                    ],
+                },
             ],
             "PostToolUse": [
                 {
@@ -1705,7 +1716,17 @@ def antigravity_hooks_config() -> dict:
                             "timeout": 10,
                         }
                     ],
-                }
+                },
+                {
+                    "matcher": "run_command",
+                    "hooks": [
+                        {
+                            "type": "command",
+                            "command": "python hooks/antigravity_hook.py post-tool",
+                            "timeout": 10,
+                        }
+                    ],
+                },
             ],
             "PreInvocation": [
                 {
@@ -1817,8 +1838,9 @@ def antigravity_plugin_readme(version: str) -> str:
         "- Subagents in `agents/`: `repo-scout`, `standard-runner` and `delegate-runner` on `flash`, "
         "`item-worker`, `ci-fixer`, `content-auditor`, `web-tester` and `desktop-tester` on `pro`, "
         "and `deep-reviewer` on `inherit` (use `/swarm` when you need a literal model id such as `gemini-4-neon-high`).\n"
-        "- Lifecycle hooks in `hooks.json`: startup executor probe and answer style, command guardrails, "
-        "pre-write secret scanning, shared `shift.db` edit notices, request routing with `context_log.py` deduplication, "
+        "- Lifecycle hooks in `hooks.json`: startup executor probe, live model routing summary and answer style, command guardrails, "
+        "subagent and direct-edit model tier enforcement (`model_gate.py`), pre-write secret scanning, shared `shift.db` edit notices, "
+        "automatic cross-repo learning capture (`learn_capture.py` + `learnings.py`), request routing with `context_log.py` deduplication, "
         "`reinject.py` rule recovery, `peerbox` inbox delivery, unified on-demand check "
         "(`python hooks/antigravity_hook.py check`), bidirectional handover (`handoff.py handover` / `resume`, "
         "`/assigned-tasks` or `\"continuar con las tareas asignadas\"`) with automatic Stop continuation, and autopilot.\n"

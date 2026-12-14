@@ -11,6 +11,26 @@
             "timeout": 120
           }
         ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/model_gate.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/hooks/model_gate.py\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/model_gate.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/hooks/model_gate.py\"",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -30,6 +50,16 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/shift_notice.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/hooks/shift_notice.py\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/learn_capture.py\" bash 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/hooks/learn_capture.py\" bash",
             "timeout": 10
           }
         ]
@@ -95,6 +125,11 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/cache_notice.py\" stop 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/hooks/cache_notice.py\" stop",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/learn_capture.py\" stop 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/hooks/learn_capture.py\" stop",
             "timeout": 10
           }
         ]

@@ -67,9 +67,13 @@ def recover(script: Path | None) -> None:
                      stderr=subprocess.DEVNULL, **flags)
 
 
+def is_standards_source(root: Path) -> bool:
+    return (root / "base" / "base.yml").is_file() and (root / "profiles").is_dir()
+
+
 def follows_standard(root: Path) -> bool:
     """True for a repository with .standard.yml, or for the standard's own source (base/base.yml and profiles/)."""
-    return (root / ".standard.yml").is_file() or ((root / "base" / "base.yml").is_file() and (root / "profiles").is_dir())
+    return (root / ".standard.yml").is_file() or is_standards_source(root)
 
 
 def context(cwd: Path, client: str = "claude") -> str | None:
@@ -95,6 +99,35 @@ def context(cwd: Path, client: str = "claude") -> str | None:
             "subagents in parallel (`repo-scout`, `delegate-runner`, `item-worker`, up to 3 at once), delegate every "
             f"eligible local or free task with `{command} delegate` or `execute.py`, and close with tests and local "
             "cross-model review (`review.py`).")
+    try:
+        import model_gate
+        live = model_gate.live_route_summary(root, client=client)
+        if live:
+            text += "\n" + live
+    except Exception:  # noqa: BLE001 (fail open, the session must start)
+        pass
+    learnings_script = script.with_name("learnings.py") if script and script.with_name("learnings.py").is_file() else None
+    if learnings_script is not None:
+        try:
+            if str(learnings_script.parent) not in sys.path:
+                sys.path.insert(0, str(learnings_script.parent))
+            import learnings
+            if is_standards_source(root):
+                digest = learnings.standards_startup_digest(limit=5, script_path=learnings_script)
+                if digest:
+                    text += "\n" + digest
+            else:
+                warnings = learnings.repo_warnings(root.name, limit=3)
+                if warnings:
+                    text += "\n" + warnings
+                text += (
+                    "\nCross-repo learning: when you fix a recurring error, missing MCP, library gap or repetitive task "
+                    f'worth sharing across repos, record it with `python "{learnings_script}" record --category '
+                    '<model-routing|error-pattern|mcp|workflow|library|rule> --title "<title>" --detail "<detail>" '
+                    f'--repo "{root.name}" --client {client}`.'
+                )
+        except Exception:  # noqa: BLE001 (fail open, the session must start)
+            pass
     if client == "claude":
         handoff_script = script.with_name("handoff.py") if script and script.with_name("handoff.py").is_file() else None
         handoff_cmd = f'python "{handoff_script}"' if handoff_script else "python <standard>/scripts/handoff.py"

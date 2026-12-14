@@ -430,7 +430,10 @@ def doctor(full: bool = False, conf: dict | None = None) -> dict:
         real = Path(os.environ.get("WINDIR", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
         caps["shells"] = {"powershell_exists": real.exists(), "powershell_on_path": bool(shutil.which("powershell.exe")),
                           "pwsh": shutil.which("pwsh")}
-    write_json(home() / "capabilities.json", caps)
+    try:
+        write_json(home() / "capabilities.json", caps)
+    except OSError:
+        pass
     return caps
 
 

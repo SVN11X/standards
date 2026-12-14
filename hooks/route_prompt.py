@@ -63,8 +63,26 @@ def context_parts(data: dict, client: str = "claude") -> dict:
     if router.classify(prompt)[0] == "query" or repo_fingerprint.git(cwd, "rev-parse", "--show-toplevel") is None:
         return {}
     decision = router.decide(prompt, cwd, client, session=data.get("session_id"), permission_mode=data.get("permission_mode"))
+    try:
+        hook_dir = str(Path(__file__).resolve().parent)
+        if hook_dir not in sys.path:
+            sys.path.insert(0, hook_dir)
+        import learn_capture
+        learn_capture.on_router_decision(decision, client=client)
+    except Exception:  # noqa: BLE001 (learning capture never blocks routing)
+        pass
     limit = int(router.owner_limits(Path(decision["repository"]["root"])).get("max_context_chars", 1800))
     text = router.render(decision, limit) or ""
+    models_text = None
+    if decision["intent"] in ("work", "review", "setup"):
+        try:
+            hook_dir = str(Path(__file__).resolve().parent)
+            if hook_dir not in sys.path:
+                sys.path.insert(0, hook_dir)
+            import model_gate
+            models_text = model_gate.live_route_summary(Path(decision["repository"]["root"]), client=client)
+        except Exception:  # noqa: BLE001 (live model summary is a hint)
+            models_text = None
     if decision["intent"] == "message":
         name = peer_name(data, client=client)
         if name is not None:
@@ -82,10 +100,17 @@ def context_parts(data: dict, client: str = "claude") -> dict:
             found = recall.lines(Path(decision["repository"]["root"]), prompt)
         except Exception:  # noqa: BLE001 (recall is a hint, the request goes on without it)
             found = []
+        try:
+            import learnings
+            warn = learnings.repo_warnings(decision["repository"]["name"], limit=2)
+            if warn:
+                found = [*found, *warn.splitlines()[1:]]
+        except Exception:  # noqa: BLE001
+            pass
         if found:
-            return {"router": text or None, "recall": "Read before planning (recalled, not the whole history):\n"
-                    + "\n".join(found)[:900]}
-    return {"router": text or None}
+            return {"router": text or None, "models": models_text,
+                    "recall": "Read before planning (recalled, not the whole history):\n" + "\n".join(found)[:900]}
+    return {"router": text or None, "models": models_text}
 
 
 def folder_slug(data: dict) -> str:
@@ -190,7 +215,8 @@ def main() -> int:
         styled = None
     blocks = [("style", styled, "always"), ("handoff", assigned_text, "always"),
               ("peerbox", messages, "always"), ("supervisor", resumed, "always"),
-              ("router", parts.get("router"), "once"), ("recall", parts.get("recall"), "lines")]
+              ("router", parts.get("router"), "once"), ("models", parts.get("models"), "once"),
+              ("recall", parts.get("recall"), "lines")]
     try:
         import context_log
         sent, row = context_log.select(data, blocks)
