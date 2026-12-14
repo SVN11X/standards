@@ -67,6 +67,12 @@ class BranchDeletion(unittest.TestCase):
         for command in ("git branch -D feat/item-3", "git branch --delete --force feat/item-3", "git branch -d -f feat/item-3"):
             self.assertEqual(self.decision(command), "ask", command)
 
+    def test_routine_installs_and_ollama_pull_do_not_pause_while_destructive_commands_still_ask(self):
+        for routine in ("ollama pull qwen3.5:4b", "npm install -g typescript", "winget install Git.Git"):
+            self.assertIsNone(self.decision(routine), routine)
+        for destructive in ("ollama rm qwen3.5:4b", "git push --force", "git reset --hard HEAD~1", "rm -rf build", "wrangler deploy"):
+            self.assertEqual(self.decision(destructive), "ask", destructive)
+
 
 class SecurityAndHygieneGates(unittest.TestCase):
     def test_stealth_browser_is_denied_on_localhost_and_private_networks(self):

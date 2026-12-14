@@ -72,8 +72,11 @@ try {
     if (Get-Command claude -ErrorAction SilentlyContinue) {
         $market = ($slug -split "/")[0].ToLower()
         claude plugin marketplace update $market
-        if ($LASTEXITCODE -eq 0) { claude plugin update "standards@$market" }
-        if ($LASTEXITCODE -ne 0) { Write-Warning "The standards plugin was not updated. Run: claude plugin update standards@$market" }
+        if ($LASTEXITCODE -eq 0) {
+            claude plugin update "standards@$market" --scope user
+            if ($LASTEXITCODE -ne 0) { claude plugin install "standards@$market" --scope user }
+        }
+        if ($LASTEXITCODE -ne 0) { Write-Warning "The standards plugin was not updated. Run: claude plugin update standards@$market --scope user" }
     }
     if (Get-Command agy -ErrorAction SilentlyContinue) {
         try {

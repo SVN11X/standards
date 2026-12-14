@@ -4,6 +4,14 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.26.1] - 2026-12-14
+
+### Changed
+
+- Trimmed routine non-destructive pauses from `hooks/guard.py` (`ollama pull/create/cp`, global package installs and local package manager installs now run without asking, while destructive, deploy and privacy-consent guards remain enforced).
+- Removed the owner-approval prompt before Claude Code queues Antigravity tasks via `handoff.py add` (`hooks/session_probe.py`, `scripts/router.py`, `preferences.md`, `docs/015-antigravity.md`).
+- Updated `scripts/release.ps1` and `scripts/release.sh` to refresh `standards@svn11x` at `--scope user` in Claude Code so every repository receives the new release automatically.
+
 ## [1.26.0] - 2026-12-14
 
 ### Added

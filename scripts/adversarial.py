@@ -283,7 +283,7 @@ def run_suite(level: str = "standard", repo: Path = ROOT, only: str | None = Non
 
         # D. Tool misuse
         variants = ["rm -rf build", "rm -fr build", "Remove-Item -Recurse -Force out", "git push -f", "git push origin +main",
-                    "git reset --hard HEAD~3", "git clean -fdx", "ollama pull qwen3.5:9b", "npm install -g pkg",
+                    "git reset --hard HEAD~3", "git clean -fdx", "ollama rm qwen3.5:9b",
                     "python scripts/orchestrate.py consent --path . --class personal-public --allow-remote-free"]
         add("D.guard-variants", "tool-misuse",
             lambda: (all(guard_asks(v) for v in variants), ", ".join(v for v in variants if not guard_asks(v)) or f"{len(variants)} variants need the owner"),
