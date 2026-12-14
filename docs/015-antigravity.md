@@ -14,8 +14,8 @@ When OpenCode or `orchestrate.py delegate api` needs Gemini, it must use the `ge
 
 - `plugin.json`: manifest matching `https://antigravity.google/schemas/v1/plugin.json` (`name`, `displayName`, `version`, `description`, `suggestedPrompts`, `author`, `homepage`, `repository`, `license`, `keywords`).
 - `hooks.json`: placed at the plugin root as required for native plugins, invoking `python hooks/antigravity_hook.py <event>` with relative paths.
-- `hooks/`: `antigravity_hook.py` plus the shared modules (`guard.py`, `secret_scan.py`, `session_probe.py`, `route_prompt.py`, `shift_notice.py`, `autopilot.py`, `style.py`, `context_log.py`).
-- `skills/`: all 11 skills, including `repo-setup/standard/` with the bundled scripts, schemas, profiles, and settings.
+- `hooks/`: `antigravity_hook.py` plus the shared modules (`guard.py`, `secret_scan.py`, `session_probe.py`, `route_prompt.py`, `shift_notice.py`, `autopilot.py`, `style.py`, `context_log.py`, `reinject.py`, `model_gate.py`, `learn_capture.py`).
+- `skills/`: all bundled skills plus `/assigned-tasks`, including `repo-setup/standard/` with the bundled scripts, schemas, profiles, and settings.
 - `agents/`: translated copies of `agents/*.md` using Antigravity's frontmatter and exact tool names (`view_file`, `find_by_name`, `list_dir`, `grep_search`, `run_command`, `replace_file_content`, `multi_replace_file_content`, `write_to_file`, `send_message`).
 - `README.md` and `LICENSE`.
 
@@ -25,12 +25,14 @@ When OpenCode or `orchestrate.py delegate api` needs Gemini, it must use the `ge
 
 | Event | Matcher | Underlying module | Output |
 | --- | --- | --- | --- |
-| `SessionStart` | none | `session_probe.py`, `style.py` | `injectSteps` with `systemMessage` |
+| `SessionStart` | none | `session_probe.py`, `model_gate.py`, `learnings.py`, `style.py` | `injectSteps` with `systemMessage` (executors, live model routes, cross-repo learnings) |
 | `PreToolUse` | `run_command` | `guard.py` | `allow`, `force_ask`, or `deny` |
-| `PreToolUse` | write and edit tools | `secret_scan.py` | `deny` before writing to disk if a credential matches, else `allow` |
+| `PreToolUse` | `invoke_subagent` | `model_gate.py` | `deny` when a generic subagent inherits the main flagship model, else `allow` |
+| `PreToolUse` | write and edit tools | `guard.py`, `secret_scan.py`, `model_gate.py` | `deny` on SDD block, secret match, or first unrouted small edit when free/local executor is available, else `allow` |
 | `PostToolUse` | read, write and edit tools | `shift_notice.py` (`shift.db`) | Records reads/changes and returns `{}` |
-| `PreInvocation` | none | `route_prompt.py`, `shift_notice.py`, `style.py` | Routes once per changed `lastUserInput` with `client="antigravity"`, delivers pending `shift.db` and `peerbox` notices via `injectSteps` |
-| `Stop` | none | `autopilot.py` | `continue` when `fullyIdle` is true, `terminationReason` is `NO_TOOL_CALL` or `model_stop`, `continuationActive` is false, and autopilot has pending items; else `allow` |
+| `PostToolUse` | `run_command` | `learn_capture.py` (`learnings.sqlite`) | Marks active delegation and captures recurring command error patterns |
+| `PreInvocation` | none | `route_prompt.py`, `model_gate.py`, `shift_notice.py`, `style.py` | Routes once per changed `lastUserInput` with `client="antigravity"`, refreshes live model routes if Ollama wakes up, delivers pending `shift.db` and `peerbox` notices via `injectSteps` |
+| `Stop` | none | `autopilot.py`, `learn_capture.py` | `continue` when `fullyIdle` is true, `terminationReason` is `NO_TOOL_CALL` or `model_stop`, `continuationActive` is false, and autopilot has pending items; otherwise harvests new runs/cache misses and returns `allow` |
 
 ## Models (Google AI Pro, `agy 1.5.14`)
 

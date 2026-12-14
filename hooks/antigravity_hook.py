@@ -212,8 +212,16 @@ def handle_pre_tool(data: dict) -> dict:
         if perm == "ask":
             return {"decision": "force_ask", "reason": reason}
         return {"decision": "allow"}
+    if name == "invoke_subagent":
+        import model_gate
+        session = shift_session_id(data) or raw_session_id(data)
+        reason = model_gate.check_subagent_antigravity(args, cwd=cwd, session=session)
+        if reason:
+            return {"decision": "deny", "reason": reason}
+        return {"decision": "allow"}
     if name in WRITE_TOOLS:
         import guard
+        import model_gate
         import secret_scan
         raw_path = _extract_path(args)
         path = Path(raw_path) if raw_path else Path("")
@@ -240,16 +248,34 @@ def handle_pre_tool(data: dict) -> dict:
                     "tell the owner to rotate it."
                 ),
             }
+        session = shift_session_id(data) or raw_session_id(data)
+        gate_reason = model_gate.check_direct_edit(raw_path, cwd=cwd, session=session, client="antigravity")
+        if gate_reason:
+            return {"decision": "deny", "reason": gate_reason}
         return {"decision": "allow"}
     return {"decision": "allow"}
 
 
 def handle_post_tool(data: dict) -> dict:
-    """Record reads and writes in shift.db without consuming pending notices (delivered in PreInvocation)."""
-    if os.environ.get("STANDARDS_SHIFT_NOTICE") == "0":
-        return {}
+    """Record reads/writes in shift.db and capture bash delegation or error learnings."""
     _bootstrap_env()
     name, args = _tool_call(data)
+    if name == "run_command":
+        try:
+            import learn_capture
+            cwd = resolve_cwd(data)
+            session = shift_session_id(data) or raw_session_id(data)
+            command = str(args.get("CommandLine") or args.get("command") or "")
+            raw_res = data.get("toolResult") or data.get("tool_response") or data.get("result") or ""
+            _, output, exit_code = learn_capture._extract_command_and_result(
+                {"tool_input": {"command": command}, "tool_response": raw_res}
+            )
+            learn_capture.on_bash_post(command, output, exit_code, cwd=cwd, session=session, client="antigravity")
+        except Exception:  # noqa: BLE001 (never break tool completion)
+            pass
+        return {}
+    if os.environ.get("STANDARDS_SHIFT_NOTICE") == "0":
+        return {}
     if name not in READ_TOOLS | WRITE_TOOLS:
         return {}
     session = shift_session_id(data)
@@ -373,6 +399,7 @@ def handle_pre_invocation(data: dict) -> dict:
         ("peerbox", messages, "always"),
         ("supervisor", resumed, "always"),
         ("router", parts.get("router"), "once"),
+        ("models", parts.get("models"), "once"),
         ("recall", parts.get("recall"), "lines"),
     ]
     log_data = {"session_id": session_key, "transcript_path": str(data.get("transcriptPath") or "")}
@@ -517,6 +544,11 @@ def handle_stop(data: dict) -> dict:
         decision = autopilot.decide({"cwd": str(cwd), "session_id": session})
         if decision and decision.get("decision") == "block":
             return {"decision": "continue", "reason": str(decision.get("reason") or "")}
+    except Exception:  # noqa: BLE001 (never trap the session on hook error)
+        pass
+    try:
+        import learn_capture
+        learn_capture.on_stop(cwd=cwd, session=session_key, client="antigravity")
     except Exception:  # noqa: BLE001 (never trap the session on hook error)
         pass
     return {"decision": "allow"}

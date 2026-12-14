@@ -19,6 +19,7 @@
 - `preserve.py`: snapshots and compares protected data, and lists what an extraction still misses.
 - `safe_patch.py`: builds a patch for git am and proves it applies and passes the tests on its base.
 - `memory.py`: local technical memory in SQLite FTS5, outside every repository, with export and expiry of agent hints, meaning vectors from the local Ollama (`index`), search by words and meaning with references (`find`) and a comparison on the owner's questions (`eval`).
+- `learnings.py`: cross-repo learning store in `~/.standards/learnings.sqlite` (`record`, `harvest`, `list`, `digest`, `promote`, `apply`, `dismiss`). Hooks feed recurring errors, model routing bypasses, missing MCPs and workflow gaps from every repository back into `standards` automatically at startup.
 - `workqueue.py`: a queue between the owner's remote VM and the notebook, over SSH, with claims that expire, one result per task, privacy checks before a task enters, and backup and restore.
 - `skill_eval.py`: runs the cases of a skill's `evals.yml` several times on fresh fixtures, grades each answer with a program and flags the steps most runs skip. `guardrails.py`: the forbidden patterns and module boundaries a repository declares, enforced by `standard.py check`.
 - `evidence.py`: the result format and the report writer the other scripts share.
