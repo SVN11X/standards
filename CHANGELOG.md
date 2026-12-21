@@ -4,6 +4,10 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+### Fixed
+
+- A plain review in a web app no longer picks a topical recipe only because the folder is a web or CI project. Recipes can set `subject_signals`: without one of those signals in the folder, the request has to name the recipe's words. `learning-site` needs `learning-content`, `web-visitor-ai` needs `cloudflare-worker`, and `ci-maintenance` needs its words. `web-experience` now also takes reviews, so "revisa la página" in a web app gets a web review instead of falling back to a PR review (`scripts/router.py`, `settings/recipes.yml`).
+
 ## [1.26.3] - 2026-12-21
 
 ### Fixed

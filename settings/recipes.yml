@@ -1757,7 +1757,10 @@ capabilities:
 # The first recipe whose intent matches and that has the most signals and words wins. `signals_any` are
 # fingerprint signals of the folder the request is about. `words` name the subject of the request, in English
 # and Spanish. They also pick the folder when a repository holds several projects. `verbs` only tell two
-# recipes with the same signals apart, such as a fix from a redesign. `proof` is what shows the task is done.
+# recipes with the same signals apart, such as a fix from a redesign. `subject_signals` lists the folder signals
+# that name a topical recipe's subject. When it is set and the request names none of its words, the recipe needs
+# one of those signals, so a signal many projects share, such as web or ci, never picks it alone, and each one
+# it shows counts twice. An empty list means only its words pick it. `proof` is what shows the task is done.
 # It is evidence to collect, never a claim.
 recipes:
   - id: repo-onboarding
@@ -1773,7 +1776,7 @@ recipes:
     capabilities: [code-review, github, unit-test]
     proof: every finding names a line of the diff and the tests of the repository ran
   - id: web-experience
-    intents: [work]
+    intents: [work, review]
     signals_any: [web, static-web, react, vue, svelte, astro, next, pwa]
     words: [design, diseño, visual, attention, atención, layout, style, estilo, look, hero, landing, page, página, portada, ui,
             interface, interfaz, animation, animación, typography, tipografía, mobile, móvil, responsive, understand, entienda]
@@ -1816,6 +1819,7 @@ recipes:
   - id: learning-site
     intents: [work, review]
     signals_any: [learning-content, web, static-web]
+    subject_signals: [learning-content]
     words: [aprender, aprendizaje, aprende, estudiar, estudio, estudiante, estudiantes, examen, exámenes, quiz, pregunta, preguntas, lección, lecciones, curso,
       repaso, repasar, memorizar, recordar, practicar, práctica, flashcards, tarjetas, learn, learning, learner, learners, study, student, exam, question,
       questions, lesson, lessons, course, flashcard, practice, retention, remember, certificación, certification]
@@ -1889,12 +1893,14 @@ recipes:
   - id: ci-maintenance
     intents: [work, review]
     signals_any: [ci]
+    subject_signals: []
     words: [workflow, workflows, actions, ci, pipeline, dependabot, renovate, dependencias, dependencies, release, versión]
     capabilities: [ci-maintenance, supply-chain]
     proof: actionlint and zizmor report nothing new and the workflow runs green on a pull request
   - id: web-visitor-ai
     intents: [work, review]
     signals_any: [web, static-web, cloudflare-worker]
+    subject_signals: [cloudflare-worker]
     words: [semantic search, búsqueda semántica, búsqueda por significado, workers ai, env.ai, evaluar la respuesta, evaluate the answer,
       práctica sin ia, practice without ai, cuota, quota, notebook apagado, machine off]
     profile: web

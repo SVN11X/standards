@@ -333,6 +333,16 @@ class LearningVisualWritingTests(Base):
     QUIZ = {"package.json": {"scripts": {"test": "vitest run"}, "dependencies": {"react": "19"}, "devDependencies": {"vitest": "3"}},
             "src/App.tsx": "x\n", "src/content/questions.json": [{"question": "q", "options": ["a", "b", "c"], "answer": 0}]}
 
+    def test_a_plain_review_of_a_web_app_does_not_pick_a_topical_recipe(self):
+        app = repo(self.root / "app", {**WEB, ".github/workflows/ci.yml": "on: push\n"})
+        plain = self.decide("vuelve revisar", app, session="plain")
+        self.assertEqual(plain["intent"], "review")
+        self.assertNotIn(plain["recipe"], {"learning-site", "ci-maintenance", "web-visitor-ai"})
+        self.assertEqual(self.decide("revisa las lecciones", app, session="named")["recipe"], "learning-site")
+        self.assertEqual(self.decide("revisa el workflow de CI", app, session="ci")["recipe"], "ci-maintenance")
+        quiz = repo(self.root / "quiz", self.QUIZ)
+        self.assertEqual(self.decide("vuelve revisar", quiz, session="quiz")["recipe"], "learning-site")
+
     def test_a_learning_request_in_a_repository_with_a_question_bank(self):
         quiz = repo(self.root / "quiz", self.QUIZ)
         decision = self.decide("Mejora el aprendizaje, que las preguntas ayuden a recordar", quiz)

@@ -398,11 +398,14 @@ def pick_recipe(intent: str, signals: set[str], prompt: str, recipes: list[dict]
         explicit_hit = bool(words or named) or (recipe.get("id") == "perf-hotpath-rust" and perf_hotpath_explicit(prompt))
         if recipe.get("require_explicit") and not explicit_hit:
             continue
+        subject_hits = set(recipe.get("subject_signals") or []) & signals
+        if recipe.get("subject_signals") is not None and not explicit_hit and not subject_hits:
+            continue
         if profile and recipe.get("profile") and recipe["profile"] != profile and not explicit_hit:
             continue
         # A request that names the recipe's object (a PR, a diff) beats any signal of the folder.
         bonus = 50 if recipe.get("require_explicit") and explicit_hit else 0
-        score = len(hits) * 2 + (len(words) + len(verbs)) * 3 + bonus + (1000 if named else 0)
+        score = (len(hits) + len(subject_hits)) * 2 + (len(words) + len(verbs)) * 3 + bonus + (1000 if named else 0)
         scored.append((score, -order, recipe, hits, named + words + verbs, len(words) * 3))
     if not scored:
         return None, [], "no recipe matches this request in this folder", 0
