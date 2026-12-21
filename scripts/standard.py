@@ -58,6 +58,8 @@ CONVENTIONAL_TITLE = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build
 TODO_MARK = re.compile(r"\b(TODO|FIXME)\b(?!\(owner\))")
 ISSUE_REF = re.compile(r"#\d+|https?://")
 PR_SECTIONS = ["Task", "What I understood", "Assumptions", "Decisions", "Not done", "How to verify"]
+# Bots that open dependency pull requests write their own body, so only their title is checked.
+DEPENDENCY_BOTS = {"dependabot[bot]"}
 TEXT_SUFFIXES = {".md", ".txt", ".html", ".htm", ".css", ".scss", ".js", ".mjs", ".jsx", ".ts", ".tsx",
                  ".vue", ".svelte", ".py", ".c", ".h", ".cpp", ".hpp", ".rs", ".go", ".java", ".tex", ".typ"}
 GENERATED_FILES = {"AGENTS.md", "CLAUDE.md"}
@@ -1047,6 +1049,8 @@ def check_pull_request(report: Report) -> None:
         report.error("pull request", f"Title '{title}' does not follow Conventional Commits: a type (feat, fix, docs, style, "
                                      "refactor, perf, test, build, ci, chore or revert), an optional scope, a colon and a space, "
                                      "for example 'feat(api): add weather endpoint'.")
+    if os.environ.get("PR_AUTHOR", "") in DEPENDENCY_BOTS:
+        return
     sections = markdown_sections(body)
     for name in PR_SECTIONS:
         if name not in sections:
@@ -2037,6 +2041,16 @@ def cmd_selftest() -> int:
             failures.append("a complete pull request should pass")
         else:
             print("positive case passed: complete pull request")
+        os.environ["PR_AUTHOR"] = "dependabot[bot]"
+        os.environ["PR_TITLE"], os.environ["PR_BODY"] = "build(deps): bump pypdf from 6.21.4 to 7.4.1", "Bumps pypdf."
+        if run_check(first_repo, pull_request=True).errors:
+            failures.append("a Dependabot pull request with a valid title should pass")
+        else:
+            print("positive case passed: Dependabot pull request")
+        os.environ["PR_TITLE"] = "Bump pypdf"
+        expect_error("Dependabot pull request title", "Conventional Commits", pull_request=True)
+        os.environ.pop("PR_AUTHOR")
+        os.environ["PR_TITLE"], os.environ["PR_BODY"] = "feat(api): add weather endpoint", good_body
 
         goals = first_repo / "docs" / "goals.md"
         write_text(goals, goals.read_text(encoding="utf-8").replace(
