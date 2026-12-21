@@ -4,6 +4,11 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+### Fixed
+
+- The model routing gate no longer stops a direct edit when the route is Ollama. Ollama only answers with text, so the `delegate ollama --allow` command the gate suggested ran, reported `verified` and changed no file (`hooks/model_gate.py`).
+- `orchestrate.py delegate ollama` and `delegate api` refuse `--allow`, `--protect` and `--test` with an error, instead of ignoring them (`scripts/orchestrate.py`).
+
 ## [1.26.3] - 2026-12-21
 
 ### Fixed

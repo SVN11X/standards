@@ -358,7 +358,10 @@ def check_direct_edit(
     client: str = "claude",
     is_subagent: bool = False,
 ) -> str | None:
-    """Nudge once before the main session directly edits a small file routed to OpenCode/Colibri/Ollama."""
+    """Nudge once before the main session directly edits a small file routed to OpenCode or Colibri.
+
+    Ollama and the API only answer with text, so a route to them never asks for a delegated edit.
+    """
     if os.environ.get("STANDARDS_MODEL_GATE") == "0" or is_subagent or not raw_path:
         return None
     target = Path(raw_path)
@@ -395,7 +398,7 @@ def check_direct_edit(
         return None
 
     executor = decision.get("executor")
-    if executor not in ("opencode", "colibri", "ollama"):
+    if executor not in ("opencode", "colibri"):
         return None
     model = decision.get("model") or ""
 
