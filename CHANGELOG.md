@@ -4,6 +4,8 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.26.2] - 2026-12-21
+
 ### Fixed
 
 - The pull request contract checks only the title of pull requests opened by `dependabot[bot]`, because Dependabot writes its own body and every one of its pull requests failed on the missing template sections (`scripts/standard.py`, `PR_AUTHOR` in `.github/workflows/check.yml`).
