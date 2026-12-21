@@ -38,5 +38,20 @@ class RepeatedGlobs(unittest.TestCase):
         self.assertEqual(self.run_delegate("--allow", "a.py", "b.md")["allow"], ["a.py", "b.md"])
 
 
+
+class AnswerOnlyExecutors(unittest.TestCase):
+    """Ollama and the API answer with text and never edit files, so flags that only make sense for an edit fail loudly."""
+
+    def test_edit_flags_are_refused_for_executors_that_only_answer(self) -> None:
+        for executor in ("ollama", "api"):
+            for flag in ("--allow", "--protect", "--test"):
+                with self.subTest(executor=executor, flag=flag):
+                    err = io.StringIO()
+                    with self.assertRaises(SystemExit) as raised, contextlib.redirect_stderr(err):
+                        orchestrate.main(["delegate", executor, "--model", "m/x", "--task", "t", flag, "a.md"])
+                    self.assertEqual(raised.exception.code, 2)
+                    self.assertIn("never edits files", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

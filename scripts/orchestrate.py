@@ -2791,6 +2791,9 @@ def main(argv: list[str] | None = None) -> int:
         task = args.task_file.read_text(encoding="utf-8") if args.task_file else (args.task or "")
         if not task.strip():
             parser.error("give --task or --task-file")
+        if args.executor in ("ollama", "api") and (args.allow or args.protect or args.test):
+            parser.error(f"{args.executor} only answers and never edits files. --allow, --protect and --test need opencode "
+                         "or colibri")
         untrusted = args.context_file.read_text(encoding="utf-8") if args.context_file else None
         if args.executor == "api":
             if not args.model:

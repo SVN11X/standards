@@ -6,6 +6,8 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ### Fixed
 
+- The model routing gate no longer stops a direct edit when the route is Ollama. Ollama only answers with text, so the `delegate ollama --allow` command the gate suggested ran, reported `verified` and changed no file (`hooks/model_gate.py`).
+- `orchestrate.py delegate ollama` and `delegate api` refuse `--allow`, `--protect` and `--test` with an error, instead of ignoring them (`scripts/orchestrate.py`).
 - A plain review in a web app no longer picks a topical recipe only because the folder is a web or CI project. Recipes can set `subject_signals`: without one of those signals in the folder, the request has to name the recipe's words. `learning-site` needs `learning-content`, `web-visitor-ai` needs `cloudflare-worker`, and `ci-maintenance` needs its words. `web-experience` now also takes reviews, so "revisa la página" in a web app gets a web review instead of falling back to a PR review (`scripts/router.py`, `settings/recipes.yml`).
 
 ## [1.26.3] - 2026-12-21

@@ -183,6 +183,14 @@ class ModelGateTests(unittest.TestCase):
             )
             self.assertIsNone(after)
 
+    def test_direct_edit_gate_does_not_nudge_toward_an_executor_that_only_answers(self):
+        fake_route = {"executor": "ollama", "model": "qwen3.5:4b", "reasons": ["local"]}
+        with mock.patch.object(model_gate, "live_capabilities", return_value={"ollama": {"up": True}}), \
+             mock.patch("orchestrate.route", return_value=fake_route):
+            self.assertIsNone(
+                model_gate.check_direct_edit(str(self.repo / "notes.md"), cwd=self.repo, session="sess-ollama", client="claude")
+            )
+
     def test_live_capabilities_refreshes_ollama_when_it_wakes_up_mid_session(self):
         stale = {"opencode": {"path": "/usr/bin/opencode"}, "ollama": {"up": False, "models": []}}
         fresh_ollama = {"up": True, "models": [{"name": "qwen3.5:4b"}]}
