@@ -4,6 +4,12 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.26.3] - 2026-12-21
+
+### Fixed
+
+- The skills package ships `settings/repository.yml`, so the packaged `standard.py check` no longer stops with `FileNotFoundError`. Selftest now runs the packaged check on a repository, because `--help` never read that file (`scripts/standard.py`).
+
 ## [1.26.2] - 2026-12-21
 
 ### Fixed

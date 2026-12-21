@@ -1565,7 +1565,7 @@ def cmd_package_skills(out_dir: Path) -> None:
         shutil.copy2(STANDARD_ROOT / "hooks" / hook, snapshot / "hooks" / hook)
     shutil.copytree(STANDARD_ROOT / "schemas", snapshot / "schemas", ignore=ignore)
     (snapshot / "settings").mkdir()
-    for name in ("orchestration.yml", "models.yml", "providers.yml", "recipes.yml"):
+    for name in ("orchestration.yml", "models.yml", "providers.yml", "recipes.yml", "repository.yml"):
         shutil.copy2(STANDARD_ROOT / "settings" / name, snapshot / "settings" / name)
     for name in ("mcp", "opencode"):
         shutil.copytree(STANDARD_ROOT / "settings" / name, snapshot / "settings" / name, ignore=ignore)
@@ -2125,6 +2125,15 @@ def cmd_selftest() -> int:
             failures.append(f"a packaged script does not start: {broken}")
         else:
             print("positive case passed: every packaged script starts")
+
+        # The package once shipped standard.py without settings/repository.yml, and --help never reads it.
+        checked = subprocess.run([sys.executable, str(bundle / "standard.py"), "check", str(first_repo)],
+                                 capture_output=True, text=True, timeout=120)
+        if "Traceback" in checked.stderr:
+            tail = checked.stderr.strip().splitlines()
+            failures.append(f"the packaged standard.py check crashes: {tail[-1]}")
+        else:
+            print("positive case passed: the packaged check runs on a repository")
 
         # A work request typed in Claude Code reaches the router through the packaged hook.
         routed = root / "routed"
