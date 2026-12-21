@@ -2021,4 +2021,15 @@ entries:
     expression: []
     notes: Experimental AI design workspace GUI; manual inspection only, never automate GUI.
     evaluated: 2026-12-06
+  - name: MCP Python SDK
+    url: https://github.com/modelcontextprotocol/python-sdk
+    status: trial
+    profiles: [software, data-ai]
+    kind: library
+    license: MIT
+    cost: free
+    privacy: local stdio server, nothing leaves the machine unless a tool you write sends it
+    expression: []
+    notes: Official SDK (PyPI mcp, maintained by the Model Context Protocol project) to build MCP servers and clients in Python. Version 2.4.0 is a new major that renamed FastMCP to MCPServer, so pin the exact version. Adds about 17 transitive packages, all MIT. SVN11X/career-hub uses it for a read-only stdio server (docs/decisions/0006-mcp-server.md). Move to adopt after a second repository uses it and an upgrade passes without code changes.
+    evaluated: 2026-12-21
 
