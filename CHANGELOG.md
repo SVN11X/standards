@@ -4,6 +4,8 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.26.4] - 2026-12-21
+
 ### Fixed
 
 - The model routing gate no longer stops a direct edit when the route is Ollama. Ollama only answers with text, so the `delegate ollama --allow` command the gate suggested ran, reported `verified` and changed no file (`hooks/model_gate.py`).
