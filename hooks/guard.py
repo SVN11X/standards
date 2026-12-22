@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook for Bash commands.
+"""PreToolUse hook for Bash and PowerShell commands.
 
 Asks the owner before actions that cannot be undone or that leave the machine (merge, deploy,
 force push, mass deletion, publishing secrets), and blocks a git commit while the standard check
@@ -38,6 +38,10 @@ ASK = [
     (r"\bgit\s+push\b[^\n]*\s\+\S", "a force push with a + refspec"),
     (r"\bollama\s+(rm|push)\b", "deleting or publishing a local model"),
     (r"\borchestrate\.py\b[^\n]*\b(consent|merge-opencode)\b", "changing what may leave the machine or the global OpenCode config"),
+]
+# PowerShell only: Remove-Item has aliases and takes any prefix of -Recurse. In Bash, `rm -r` keeps its own rule above.
+POWERSHELL_ASK = [
+    (r"(?<!git )\b(Remove-Item|ri|rm|rd|rmdir|del|erase)\b[^\n;|]*\s-r(e(c(u(r(s(e)?)?)?)?)?)?\b", "a recursive deletion"),
 ]
 COMMIT = re.compile(r"\bgit\s+commit\b")
 STEALTH_CMD = re.compile(r"\b(cloakbrowser(?:-agent)?|browser-stealth)\b", re.IGNORECASE)
@@ -299,7 +303,8 @@ def decide(data: dict) -> dict | None:
     if MERGE.search(command):
         return merge_decision(command)
     checked = without_scratch_deletions(without_owned_deletions(command))
-    for pattern, what in ASK:
+    rules = ASK + POWERSHELL_ASK if data.get("tool_name") == "PowerShell" else ASK
+    for pattern, what in rules:
         if re.search(pattern, checked, re.IGNORECASE):
             return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
                                            "permissionDecisionReason": f"This is {what}. The owner decides."}}

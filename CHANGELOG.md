@@ -4,6 +4,10 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+### Fixed
+
+- The guard hook now also runs before `PowerShell` commands. It was registered only for `Bash`, so on Windows a `git reset --hard`, a recursive `Remove-Item` or a commit with a failing check went through without it. In PowerShell it also knows the aliases of `Remove-Item` and the short forms of `-Recurse` (`hooks/hooks.json`, `hooks/guard.py`).
+
 ## [1.27.0] - 2026-12-21
 
 ### Added
