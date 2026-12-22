@@ -4,6 +4,12 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-21
+
+### Added
+
+- `skills/gcp-tutor`: dedicated Google Cloud Platform (GCP) and Professional Data Engineer (PDE) professor skill with 5-part visual blocks, decision tables, official documentation verification, study modes and mandatory active recall.
+
 ## [1.26.4] - 2026-12-21
 
 ### Fixed

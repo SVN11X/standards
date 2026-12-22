@@ -75,14 +75,15 @@ class PluginGenerationTests(unittest.TestCase):
         for rel in ("plugin.json", "hooks.json", "README.md", "LICENSE"):
             self.assertTrue((self.out / rel).is_file(), rel)
         skills = standard.skill_names()
-        self.assertEqual(len(skills), 12)
+        self.assertEqual(len(skills), 13)
         self.assertIn("motion-create", skills)
+        self.assertIn("gcp-tutor", skills)
         self.assertFalse((ROOT / "skills" / "assigned-tasks").exists())
         for name in skills:
             self.assertTrue((self.out / "skills" / name / "SKILL.md").is_file(), name)
         self.assertTrue((self.out / "skills" / "assigned-tasks" / "SKILL.md").is_file())
         manifest = json.loads((self.out / "plugin.json").read_text(encoding="utf-8"))
-        self.assertIn("13 skills", manifest["description"])
+        self.assertIn("14 skills", manifest["description"])
         self.assertIn("Continue with the tasks assigned by Claude Code", manifest["suggestedPrompts"])
         self.assertTrue((self.out / "skills" / "repo-setup" / "standard" / "VERSION").is_file())
         self.assertTrue((self.out / "skills" / "repo-setup" / "standard" / "scripts" / "router.py").is_file())

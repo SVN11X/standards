@@ -1,5 +1,5 @@
 # Rules and files shared by every profile.
-version: 1.26.4
+version: 1.27.0
 
 default_tier: standard
 
