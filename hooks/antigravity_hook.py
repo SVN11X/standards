@@ -200,8 +200,12 @@ def handle_pre_tool(data: dict) -> dict:
     cwd = resolve_cwd(data)
     if name == "run_command":
         import guard
+        import install_gate
         command = str(args.get("CommandLine") or args.get("command") or "")
-        decision = guard.decide({"tool_input": {"command": command}, "cwd": str(cwd)})
+        call = {"tool_input": {"command": command}, "cwd": str(cwd)}
+        found = [d for d in (guard.decide(call), install_gate.decide(call)) if d]
+        # Both hooks run. A denial of either one wins over a question of the other.
+        decision = min(found, key=lambda d: d["hookSpecificOutput"].get("permissionDecision") != "deny", default=None)
         if not decision:
             return {"decision": "allow"}
         out = decision.get("hookSpecificOutput") or {}

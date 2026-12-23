@@ -31,6 +31,16 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/install_gate.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/hooks/install_gate.py\"",
+            "timeout": 60
+          }
+        ]
       }
     ],
     "PostToolUse": [

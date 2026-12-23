@@ -21,7 +21,7 @@ Turn a tool someone found into a recorded decision. Judge it with evidence, not 
 
 - Show the owner the proposed entry and the reasoning in a few lines.
 - After approval, add or update the entry in `radar/radar.yml` of the standards repository with today's date, keeping the fields described in `radar/README.md`.
-- Never install the tool while evaluating it.
+- Never install the tool while evaluating it. A skill, plugin or MCP server also goes through `audit-before-install` before anyone installs it.
 
 ## Answer
 
