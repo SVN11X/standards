@@ -1539,6 +1539,8 @@ BUNDLED_SCRIPTS = ("standard.py", "guardrails.py", "orchestrate.py", "verify.py"
                    "learning_check.py", "text_check.py", "media.py",
                    # The checked merge the guard hook points to when the owner allows merges.
                    "merge_when_green.py",
+                   # The audit the install gate hook reads.
+                   "skill_audit.py",
                    # The desktop UX measures the desktop-tester agent runs.
                    "desktop_ux.py",
                    # Every script above prints through it, so a Windows pipe never stops a report half way.
@@ -1643,7 +1645,7 @@ ANTIGRAVITY_ALLOWED_TOOLS = {
 ANTIGRAVITY_HOOK_MODULES = (
     "antigravity_hook.py", "guard.py", "secret_scan.py", "session_probe.py",
     "route_prompt.py", "shift_notice.py", "autopilot.py", "style.py", "context_log.py", "reinject.py",
-    "model_gate.py", "learn_capture.py",
+    "model_gate.py", "learn_capture.py", "install_gate.py",
 )
 
 

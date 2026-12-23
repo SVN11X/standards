@@ -18,6 +18,7 @@
 - `providers.py`: the transport for providers with an OpenAI-compatible API (`status`, `models`, `check`). Keys come from the environment and are never stored or printed.
 - `preserve.py`: snapshots and compares protected data, and lists what an extraction still misses.
 - `safe_patch.py`: builds a patch for git am and proves it applies and passes the tests on its base.
+- `skill_audit.py`: lists what a third-party skill, plugin or MCP server can do, without running it, saves the verdict `hooks/install_gate.py` checks, and looks for known campaigns in the skills already installed.
 - `memory.py`: local technical memory in SQLite FTS5, outside every repository, with export and expiry of agent hints, meaning vectors from the local Ollama (`index`), search by words and meaning with references (`find`) and a comparison on the owner's questions (`eval`).
 - `learnings.py`: cross-repo learning store in `~/.standards/learnings.sqlite` (`record`, `harvest`, `list`, `digest`, `promote`, `apply`, `dismiss`). Hooks feed recurring errors, model routing bypasses, missing MCPs and workflow gaps from every repository back into `standards` automatically at startup.
 - `workqueue.py`: a queue between the owner's remote VM and the notebook, over SSH, with claims that expire, one result per task, privacy checks before a task enters, and backup and restore.

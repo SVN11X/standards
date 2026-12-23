@@ -6,6 +6,7 @@ Source of the skills for Claude and for every tool that reads the open Agent Ski
 - `code-review`: review code or a pull request against the standard, with a deep mode.
 - `web-improve`: audit and improve a website, for the web profile.
 - `docs-review`: review documents and documentation, for the docs profile.
+- `audit-before-install`: audit a third-party skill, plugin or MCP server before it is installed, and save the verdict the install gate checks.
 - `gcp-tutor`: dedicated Google Cloud Platform (GCP) and Professional Data Engineer (PDE) professor with visual blocks, decision tables, official MCP verification and mandatory active recall.
 - `published-readme.md.tmpl`: README of the public skills repository.
 

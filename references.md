@@ -133,6 +133,12 @@ Sources behind the rules. Prefer the original source. The check verifies these l
 - Wikimedia Commons API: https://commons.wikimedia.org/wiki/Commons:API
 - HyperFrames, video from HTML: https://github.com/heygen-com/hyperframes
 
+## Third-party skills
+
+- Yuyo34, audit-before-install (MIT), the method behind `skills/audit-before-install`: https://github.com/Yuyo34/audit-before-install
+- Snyk, LeaderboardCoup, malicious agent skills on skills.sh: https://snyk.io/blog/leaderboardcoup-skills-sh-malicious-agent-skills/
+- The CyberSec Guru, indicators of the same campaign: https://thecybersecguru.com/advisory/skills-sh-malware-leaderboardcoup/
+
 ## Token use
 
 - Claude Agent SDK, cost tracking: https://code.claude.com/docs/en/agent-sdk/cost-tracking
