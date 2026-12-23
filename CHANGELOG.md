@@ -10,6 +10,20 @@ All notable changes to this standard are documented here. The format follows [Ke
 - `scripts/skill_audit.py`: inventories what a skill can do without running it, saves the verdict for the exact files, and looks for that campaign in the skills already installed.
 - `hooks/install_gate.py`: denies installing a third-party skill nobody audited and asks the owner for audited folders, plugins and MCP servers, in Claude Code and Antigravity.
 
+## [1.27.1] - 2026-12-22
+
+### Fixed
+
+- The guard hook now also runs before `PowerShell` commands. It was registered only for `Bash`, so on Windows a `git reset --hard`, a recursive `Remove-Item` or a commit with a failing check went through without it. In PowerShell it also knows the aliases of `Remove-Item` and the short forms of `-Recurse` (`hooks/hooks.json`, `hooks/guard.py`).
+- In PowerShell the guard also asks before a recursive listing piped to `Remove-Item`, and does not ask when every target is inside a temporary folder (`hooks/guard.py`).
+- `learn_capture.py` also runs after `PowerShell` commands (`hooks/hooks.json`).
+- The release script also updates the plugin in repositories that installed it at project scope, which stayed on an older version (`scripts/release.ps1`).
+- The router hook test measures the router text against its configured limit of 2400 characters. It used the old limit of 1800 and counted the model routes of the machine, so it failed where local models are installed (`tests/test_router.py`).
+
+### Changed
+
+- The model catalog confirms `deepseek-v4.1-flash-free` and `hy4-flash-free` as listed and free on 2026-12-22, and notes that `glm-5.3-flash-free` is no longer listed (`settings/models.yml`).
+
 ## [1.27.0] - 2026-12-21
 
 ### Added

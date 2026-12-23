@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Automatic cross-repo learning capture hook for Claude Code and Antigravity.
 
-Runs on PostToolUse (Bash / run_command) and Stop:
+Runs on PostToolUse (Bash / PowerShell / run_command) and Stop:
 - Marks delegation activity in model_gate when orchestrate.py delegate / execute.py /
   plan_autopilot.py runs so direct edits after delegation are not nudged again.
 - Captures high-signal failing command patterns (standard.py check errors, missing modules,

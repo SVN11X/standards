@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook for Bash commands.
+"""PreToolUse hook for Bash and PowerShell commands.
 
 Asks the owner before actions that cannot be undone or that leave the machine (merge, deploy,
 force push, mass deletion, publishing secrets), and blocks a git commit while the standard check
@@ -38,6 +38,13 @@ ASK = [
     (r"\bgit\s+push\b[^\n]*\s\+\S", "a force push with a + refspec"),
     (r"\bollama\s+(rm|push)\b", "deleting or publishing a local model"),
     (r"\borchestrate\.py\b[^\n]*\b(consent|merge-opencode)\b", "changing what may leave the machine or the global OpenCode config"),
+]
+# PowerShell only: Remove-Item has aliases and takes any prefix of -Recurse. In Bash, `rm -r` keeps its own rule above.
+PS_REMOVE = r"(?<!git )\b(?:Remove-Item|ri|rm|rd|rmdir|del|erase)\b"
+PS_RECURSE = r"\s-r(?:e(?:c(?:u(?:r(?:s(?:e)?)?)?)?)?)?\b"
+POWERSHELL_ASK = [
+    (PS_REMOVE + r"[^\n;|]*" + PS_RECURSE, "a recursive deletion"),
+    (r"\b(?:Get-ChildItem|gci|ls|dir)\b[^\n;|]*" + PS_RECURSE + r"[^\n;]*\|[^\n;]*" + PS_REMOVE, "a recursive deletion"),
 ]
 COMMIT = re.compile(r"\bgit\s+commit\b")
 STEALTH_CMD = re.compile(r"\b(cloakbrowser(?:-agent)?|browser-stealth)\b", re.IGNORECASE)
@@ -262,6 +269,27 @@ def without_scratch_deletions(command: str) -> str:
     return RM_RF.sub(drop, command)
 
 
+PS_DELETION = re.compile(PS_REMOVE + r"\s+([^;&|\n<>]+)", re.IGNORECASE)
+PS_SAFE_FLAG = re.compile(r"-(?:r(?:ecurse)?|fo(?:rce)?|path|literalpath|confirm:\$false)", re.IGNORECASE)
+PS_TEMP = re.compile(r"\$env:(TEMP|TMP)\b", re.IGNORECASE)
+
+
+def without_powershell_scratch_deletions(command: str) -> str:
+    """The same exception for Remove-Item. A flag or a target that is not understood still asks."""
+    if re.search(r"\$env:(TEMP|TMP)\s*=", command, re.IGNORECASE):
+        return command
+    roots = [root for root in scratch_roots() if root != "/tmp"]  # PowerShell reads /tmp as a folder of the drive
+
+    def drop(match: re.Match) -> str:
+        text = PS_TEMP.sub(lambda m: os.environ.get(m.group(1).upper(), m.group(0)), match.group(1))
+        words = [a or b or c for a, b, c in re.findall(r"\"([^\"]*)\"|'([^']*)'|([^\s,\"']+)", text)]
+        targets = [w for w in words if not w.startswith("-")]
+        flags = [w for w in words if w.startswith("-")]
+        safe = targets and all(PS_SAFE_FLAG.fullmatch(f) for f in flags) and all(is_scratch(t, roots) for t in targets)
+        return "" if safe else match.group(0)
+    return PS_DELETION.sub(drop, command)
+
+
 def merge_script() -> Path | None:
     """merge_when_green.py from the standards checkout or from the copy the plugin ships."""
     candidates = [Path(__file__).resolve().parents[1] / "scripts"]
@@ -299,7 +327,11 @@ def decide(data: dict) -> dict | None:
     if MERGE.search(command):
         return merge_decision(command)
     checked = without_scratch_deletions(without_owned_deletions(command))
-    for pattern, what in ASK:
+    rules = ASK
+    if data.get("tool_name") == "PowerShell":
+        checked = without_powershell_scratch_deletions(checked)
+        rules = ASK + POWERSHELL_ASK
+    for pattern, what in rules:
         if re.search(pattern, checked, re.IGNORECASE):
             return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
                                            "permissionDecisionReason": f"This is {what}. The owner decides."}}

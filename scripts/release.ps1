@@ -75,6 +75,18 @@ try {
         if ($LASTEXITCODE -eq 0) {
             claude plugin update "standards@$market" --scope user
             if ($LASTEXITCODE -ne 0) { claude plugin install "standards@$market" --scope user }
+            $userResult = $LASTEXITCODE
+            # A repository that installed the plugin for itself keeps its own version, so it is refreshed too.
+            $installed = Join-Path $env:USERPROFILE ".claude\plugins\installed_plugins.json"
+            if (Test-Path $installed) {
+                $entries = (Get-Content -Raw -Encoding UTF8 $installed | ConvertFrom-Json).plugins."standards@$market"
+                foreach ($entry in @($entries | Where-Object { $_.scope -eq "project" -and $_.projectPath -and (Test-Path $_.projectPath) })) {
+                    Push-Location $entry.projectPath
+                    try { claude plugin update "standards@$market" --scope project } finally { Pop-Location }
+                    if ($LASTEXITCODE -ne 0) { Write-Warning "The plugin was not updated in $($entry.projectPath)." }
+                }
+            }
+            $global:LASTEXITCODE = $userResult
         }
         if ($LASTEXITCODE -ne 0) { Write-Warning "The standards plugin was not updated. Run: claude plugin update standards@$market --scope user" }
     }
