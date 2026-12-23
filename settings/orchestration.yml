@@ -189,13 +189,19 @@ executors:
     # keep_alive: 10m
   colibri:
     # Local inference engine with an OpenAI-compatible API. OpenCode runs its model as colibri/<id>.
-    # home is the clone that scripts/standards.ps1 installs. A stopped server blocks the run, it is never replaced.
+    # home is the clone that scripts/standards.ps1 installs. With auto_start a delegation starts a stopped server
+    # when min_free_ram_gb is free (the 30B model uses about 17 GB), and a server started that way stops after
+    # idle_stop_min minutes without use. A server started by hand is never stopped. A run that cannot start it is
+    # blocked, never moved to another model.
     url: http://127.0.0.1:8000
     home: ~/.standards/tools/colibri
     command: [opencode, run, --model, "{model}", "{message}"]
     usage_flags: [--format, json]
     ready_timeout_s: 300
     chat_timeout_s: 600
+    auto_start: true
+    idle_stop_min: 15
+    min_free_ram_gb: 20
   opencode:
     # {model} and {message} are filled in. The message points to a task file in the worktree.
     command: [opencode, run, --model, "{model}", "{message}"]

@@ -47,7 +47,7 @@ python scripts/orchestrate.py route edit-small --executor colibri --json
 python scripts/orchestrate.py route edit-small --executor colibri --model colibri/<id>
 ```
 
-A pinned route uses that executor or is blocked, and it has no fallback. The answer names the model the executor serves, its bench evidence for the task (runs, accepted runs, timeouts, median and date) and the reason. A stopped server, a served id other than `--model`, a failed bench class or an executor the task type does not list blocks the route with that reason. The prompt hook does the same when a work request says "con Colibri", "with Ollama" or "using OpenCode". `delegate` and `runs` print the model, the input and output tokens and the seconds of each run, and a counter the executor did not report reads `n/a`. OpenCode reports no tokens, so an agent run shows the size of its task packet in characters instead.
+A pinned route uses that executor or is blocked, and it has no fallback. The answer names the model the executor serves, its bench evidence for the task (runs, accepted runs, timeouts, median and date) and the reason. A stopped server that cannot start on demand (`auto_start` off, no clone, or no `colibri/<id>` in the OpenCode model list), a served id other than `--model`, a failed bench class or an executor the task type does not list blocks the route with that reason. The prompt hook does the same when a work request says "con Colibri", "with Ollama" or "using OpenCode". `delegate` and `runs` print the model, the input and output tokens and the seconds of each run, and a counter the executor did not report reads `n/a`. OpenCode reports no tokens, so an agent run shows the size of its task packet in characters instead.
 
 ## What is found, and what the files add
 

@@ -4,7 +4,7 @@
 - `verify.py`: the independent verifier. `python scripts/verify.py --level deep --live` checks everything in one run and writes a JSON and Markdown report. `verify-all.ps1` and `verify-all.sh` run it from Windows PowerShell or bash.
 - `adversarial.py`: tries to break the standard's controls with fake executors and synthetic data, in quick, standard and deep levels.
 - `orchestrate.py`: finds the executors of the machine, chooses one per task under the cost and privacy rules, delegates to OpenCode or Ollama and verifies the result, runs benchmarks, records consent and the cost mode, merges the OpenCode config and prints MCP configs.
-- `colibri.py` and `ecosystem.py`: manage the local Colibri server and install, diagnose, repair, update and verify the whole local AI setup. Run them through `standards.ps1`.
+- `colibri.py` and `ecosystem.py`: manage the local Colibri server and install, diagnose, repair, update and verify the whole local AI setup. Run them through `standards.ps1`. A delegation starts a stopped Colibri by itself, and it stops again after idle time.
 - `learning_check.py`: audits a question bank: keys, explanations, key position, option length, topics and sources, each rule with its study.
 - `text_check.py`: readability and plain language measures of a text (`check`), and the comprehension test with readers (`protocol`, `evidence`).
 - `media.py`: finds open-licensed images with their author (`search`), saves one with its alt text and credit (`attach`), and audits the media of a repository (`audit`).
