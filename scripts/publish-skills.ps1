@@ -1,5 +1,5 @@
 # Builds the public skills repository from this standard and publishes it, with a release that holds the ZIP files.
-# The skills repository is generated output, so each run replaces its history.
+# The skills repository is generated output: each run commits the new files on top of the published ones.
 # Usage: .\scripts\publish-skills.ps1 [-Owner SVN11X]
 param([string]$Owner = "SVN11X")
 
@@ -28,14 +28,24 @@ Push-Location (Join-Path $out "repo")
 try {
     git init -q -b main
     Assert-Ok "git init"
+    gh repo view "$Owner/skills" *> $null
+    $exists = $LASTEXITCODE -eq 0
+    if ($exists) {
+        # Start from the published commit, so the new one adds to its history and needs no force push.
+        git remote add origin "https://github.com/$Owner/skills.git"
+        git fetch -q --depth 1 origin main
+        Assert-Ok "git fetch"
+        git update-ref refs/heads/main FETCH_HEAD
+        Assert-Ok "git update-ref"
+    }
     git add -A
     Assert-Ok "git add"
-    git commit -q -m "chore: publish skills $version from standards"
-    Assert-Ok "git commit"
-    gh repo view "$Owner/skills" *> $null
-    if ($LASTEXITCODE -eq 0) {
-        git remote add origin "https://github.com/$Owner/skills.git"
-        git push -q --force origin main
+    if (git status --porcelain) {
+        git commit -q -m "chore: publish skills $version from standards"
+        Assert-Ok "git commit"
+    }
+    if ($exists) {
+        git push -q origin main
         Assert-Ok "git push"
     } else {
         gh repo create "$Owner/skills" --public --source=. --push --description "Agent skills for $Owner/standards"

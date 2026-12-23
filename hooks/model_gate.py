@@ -4,8 +4,8 @@
 Two mechanical checks keep flagship models (Opus / Neon) from burning tokens on work that
 belongs to cheaper subagents or free/local executors:
 
-1. Subagent gate (Agent/Task in Claude Code, invoke_subagent in Antigravity): blocks
-   generic subagents that silently inherit the main flagship model, and names the exact
+1. Subagent gate (Agent/Task in Claude Code, invoke_subagent in Antigravity): gives a generic
+   subagent without a model haiku or sonnet in Claude Code, and blocks the other generic subagents that silently inherit the main flagship model, and names the exact
    cheaper agent (repo-scout, delegate-runner, standard-runner, item-worker) or model tier.
 2. Direct edit gate (Write/Edit/MultiEdit in Claude Code, write/edit tools in Antigravity):
    when the repository routes docs-small or edit-small to a free or local executor
@@ -229,11 +229,22 @@ def _suggest_agent(prompt: str, client: str) -> str:
     return "item-worker"
 
 
+def lighter_agent_input(tool_input: dict) -> dict | None:
+    """The same Agent call with a cheaper model, for a generic subagent that names none. None when the gate decides."""
+    name = str(tool_input.get("subagent_type") or tool_input.get("type") or "").strip()
+    if (os.environ.get("STANDARDS_MODEL_GATE") == "0" or name == "fork" or str(tool_input.get("model") or "").strip()
+            or name.removeprefix("standards:") in HAIKU_AGENTS | SONNET_AGENTS | OPUS_ALLOWED_AGENTS):
+        return None
+    prompt = f"{tool_input.get('description') or ''} {tool_input.get('prompt') or ''}"
+    cheap = name in ("web-fetch", "Explore") or _suggest_agent(prompt, "claude") in HAIKU_AGENTS
+    return {**tool_input, "model": "haiku" if cheap else "sonnet"}
+
+
 def check_subagent_claude(tool_input: dict, cwd: Path, session: str = "") -> str | None:
     """Return a deny reason if a Claude Code Agent/Task call inherits Opus unnecessarily."""
     if os.environ.get("STANDARDS_MODEL_GATE") == "0":
         return None
-    subagent_type = str(tool_input.get("subagent_type") or tool_input.get("type") or "").strip()
+    subagent_type = str(tool_input.get("subagent_type") or tool_input.get("type") or "").strip().removeprefix("standards:")
     model = str(tool_input.get("model") or "").strip().lower()
     prompt = f"{tool_input.get('description') or ''} {tool_input.get('prompt') or ''}"
     root = _repository_root(cwd)
@@ -445,6 +456,9 @@ def decide_claude(data: dict) -> dict | None:
 
     reason = None
     if tool_name in ("Agent", "Task"):
+        lighter = lighter_agent_input(tool_input)
+        if lighter:
+            return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": lighter}}
         reason = check_subagent_claude(tool_input, cwd=cwd, session=session)
     elif tool_name in ("Write", "Edit", "MultiEdit"):
         raw_path = str(tool_input.get("file_path") or tool_input.get("path") or "")

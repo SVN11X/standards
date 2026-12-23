@@ -1,5 +1,5 @@
 # Builds one template repository per profile and pushes it to GitHub as a template repository.
-# Template repositories are generated output, so each run replaces their history.
+# Template repositories are generated output: each run commits the new files on top of the published ones.
 # Usage: powershell -ExecutionPolicy Bypass -File .\scripts\publish-templates.ps1 [-Owner SVN11X]
 param([string]$Owner = "SVN11X")
 
@@ -29,14 +29,24 @@ foreach ($dir in Get-ChildItem $out -Directory -Filter "template-*") {
     try {
         git init -q -b main
         Assert-Ok "git init"
+        gh repo view "$Owner/$name" *> $null
+        $exists = $LASTEXITCODE -eq 0
+        if ($exists) {
+            # Start from the published commit, so the new one adds to its history and needs no force push.
+            git remote add origin "https://github.com/$Owner/$name.git"
+            git fetch -q --depth 1 origin main
+            Assert-Ok "git fetch"
+            git update-ref refs/heads/main FETCH_HEAD
+            Assert-Ok "git update-ref"
+        }
         git add -A
         Assert-Ok "git add"
-        git commit -q -m "chore: generate $name from standards"
-        Assert-Ok "git commit (if git asks who you are, set git config --global user.name and user.email)"
-        gh repo view "$Owner/$name" *> $null
-        if ($LASTEXITCODE -eq 0) {
-            git remote add origin "https://github.com/$Owner/$name.git"
-            git push -q --force origin main
+        if (git status --porcelain) {
+            git commit -q -m "chore: generate $name from standards"
+            Assert-Ok "git commit (if git asks who you are, set git config --global user.name and user.email)"
+        }
+        if ($exists) {
+            git push -q origin main
             Assert-Ok "git push"
         } else {
             gh repo create "$Owner/$name" --public --source=. --push --description "Template for the $name profile of $Owner/standards"

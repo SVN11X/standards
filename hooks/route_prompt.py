@@ -108,9 +108,9 @@ def context_parts(data: dict, client: str = "claude") -> dict:
         except Exception:  # noqa: BLE001
             pass
         if found:
-            return {"router": text or None, "models": models_text,
+            return {"decision": decision, "router": text or None, "models": models_text,
                     "recall": "Read before planning (recalled, not the whole history):\n" + "\n".join(found)[:900]}
-    return {"router": text or None, "models": models_text}
+    return {"decision": decision, "router": text or None, "models": models_text}
 
 
 def folder_slug(data: dict) -> str:
@@ -198,6 +198,12 @@ def main() -> int:
     except Exception:  # noqa: BLE001 (fail open, the request must go through)
         parts = {}
     try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import skill_gate
+        skill = skill_gate.on_prompt(data, parts.get("decision"))
+    except Exception:  # noqa: BLE001 (naming a skill never blocks a request)
+        skill = None
+    try:
         messages = inbox(data)
     except Exception:  # noqa: BLE001 (a message never blocks a request)
         messages = None
@@ -214,7 +220,7 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         styled = None
     blocks = [("style", styled, "always"), ("handoff", assigned_text, "always"),
-              ("peerbox", messages, "always"), ("supervisor", resumed, "always"),
+              ("peerbox", messages, "always"), ("supervisor", resumed, "always"), ("skill", skill, "always"),
               ("router", parts.get("router"), "once"), ("models", parts.get("models"), "once"),
               ("recall", parts.get("recall"), "lines")]
     try:
