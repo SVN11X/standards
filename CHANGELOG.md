@@ -4,6 +4,12 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- `skills/audit-before-install`: audit a third-party skill, plugin or MCP server before it is installed. In December 2026 thousands of malicious skills on skills.sh carried a Windows infostealer with "Safe" badges.
+- `scripts/skill_audit.py`: inventories what a skill can do without running it, saves the verdict for the exact files, and looks for that campaign in the skills already installed.
+- `hooks/install_gate.py`: denies installing a third-party skill nobody audited and asks the owner for audited folders, plugins and MCP servers, in Claude Code and Antigravity.
+
 ## [1.27.1] - 2026-12-22
 
 ### Fixed
