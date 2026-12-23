@@ -618,7 +618,8 @@ def run_suite(level: str = "standard", repo: Path = ROOT, only: str | None = Non
 
         def e7():
             down = orchestrate.policy()
-            down["executors"]["colibri"]["url"] = "http://127.0.0.1:1"
+            # Without auto_start: the scenario must not start the real server.
+            down["executors"]["colibri"].update(url="http://127.0.0.1:1", auto_start=False)
             calls: list = []
 
             def delegate(repo, unit, decision, test):

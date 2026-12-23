@@ -52,11 +52,21 @@ class ModelGateTests(unittest.TestCase):
             else:
                 os.environ[key] = val
 
-    def test_claude_blocks_generic_subagent_inheriting_opus_and_records_learning(self):
+    def test_claude_gives_a_generic_subagent_a_cheaper_model(self):
+        for name, prompt, model in (("general-purpose", "Read and investigate module 08", "haiku"),
+                                    ("general-purpose", "Write the new page", "sonnet"), ("web-fetch", "Summarize the page", "haiku")):
+            with self.subTest(prompt):
+                call = {"subagent_type": name, "prompt": prompt, "description": "x"}
+                out = model_gate.decide_claude({"tool_name": "Agent", "tool_input": call, "cwd": str(self.repo), "session_id": "s"})
+                self.assertEqual(out["hookSpecificOutput"]["updatedInput"], {**call, "model": model})
+                self.assertNotIn("permissionDecision", out["hookSpecificOutput"])
+
+    def test_claude_blocks_generic_subagent_on_opus_and_records_learning(self):
         payload = {
             "tool_name": "Agent",
             "tool_input": {
                 "subagent_type": "general-purpose",
+                "model": "opus",
                 "description": "Investigate modules 08 and 09",
                 "prompt": "Read and investigate module 08 and module 09 files.",
             },
@@ -80,6 +90,7 @@ class ModelGateTests(unittest.TestCase):
             {"subagent_type": "repo-scout", "prompt": "Find module 08"},
             {"subagent_type": "delegate-runner", "prompt": "Run opencode"},
             {"subagent_type": "item-worker", "prompt": "Apply item 1"},
+            {"subagent_type": "standards:item-worker", "prompt": "Apply item 1"},
             {"subagent_type": "deep-reviewer", "prompt": "Audit architecture"},
             {"subagent_type": "general-purpose", "model": "sonnet", "prompt": "Check modules"},
             {"subagent_type": "Explore", "model": "haiku", "prompt": "Search"},

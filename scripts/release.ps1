@@ -1,7 +1,8 @@
 # Releases the standard in one step: selftest, commit, version tag from base/base.yml, major tag, push,
 # then publishes the skills and the templates.
-# Usage: .\scripts\release.ps1 [-Message "feat: short description"] [-Force]
-param([string]$Message = "", [switch]$Force)
+# Usage: .\scripts\release.ps1 [-Message "feat: short description"] [-Force] [-KeepMajor]
+# -KeepMajor publishes without any force push, so an agent can run it. The major tag then stays where it was.
+param([string]$Message = "", [switch]$Force, [switch]$KeepMajor)
 
 function Assert-Ok([string]$Step) {
     if ($LASTEXITCODE -ne 0) { throw "$Step failed with exit code $LASTEXITCODE." }
@@ -49,9 +50,15 @@ try {
     } else {
         git tag $tag
     }
-    git tag -f $major | Out-Null
-    git push -q -f origin $tag $major
-    Assert-Ok "Pushing the tags"
+    if ($Force) { git push -q -f origin $tag } else { git push -q origin $tag }
+    Assert-Ok "Pushing the tag $tag"
+    if ($KeepMajor) {
+        Write-Host "$major was not moved. Repositories that pin @$major keep the standard they had."
+    } else {
+        git tag -f $major | Out-Null
+        git push -q -f origin $major
+        Assert-Ok "Moving the tag $major"
+    }
 
     $slug = ((git remote get-url origin) -replace '^.*github\.com[:/]', '' -replace '\.git$', '').Trim()
     gh repo edit $slug --description "How SVN11X repositories are organized, documented and reviewed, by people and by any AI tool." --enable-wiki=false --enable-projects=false --add-topic repository-standard --add-topic agents-md --add-topic github-templates --add-topic ai-agents
@@ -97,7 +104,7 @@ try {
             Write-Warning "The Antigravity plugin was not updated ($($_.Exception.Message)). Run: .\scripts\install-antigravity.ps1"
         }
     }
-    Write-Host "released $tag ($major now points to $head)"
+    Write-Host "released $tag"
 } finally {
     Pop-Location
 }

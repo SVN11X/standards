@@ -396,18 +396,39 @@ def parse_gpu(line: str) -> dict:
 
 def memory_bytes() -> int | None:
     """Total RAM of this machine, or None when it cannot be read."""
-    try:
-        if os.name == "nt":
-            import ctypes
+    return windows_memory("total") if os.name == "nt" else posix_memory()
 
-            class Status(ctypes.Structure):
-                _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong),
-                            ("free", ctypes.c_ulonglong), ("page_total", ctypes.c_ulonglong), ("page_free", ctypes.c_ulonglong),
-                            ("virtual_total", ctypes.c_ulonglong), ("virtual_free", ctypes.c_ulonglong), ("extended", ctypes.c_ulonglong)]
-            status = Status()
-            status.length = ctypes.sizeof(Status)
-            return int(status.total) if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)) else None
+
+def free_memory_bytes() -> int | None:
+    """RAM a new program can use now, on Windows and Linux, or None when it cannot be read."""
+    if os.name == "nt":
+        return windows_memory("free")
+    try:
+        found = re.search(r"(?m)^MemAvailable:\s+(\d+) kB", Path("/proc/meminfo").read_text(encoding="ascii"))
+    except OSError:
+        return None
+    return int(found.group(1)) * 1024 if found else None
+
+
+def posix_memory() -> int | None:
+    try:
         return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    except (AttributeError, OSError, ValueError):
+        return None
+
+
+def windows_memory(field: str) -> int | None:
+    """One field of GlobalMemoryStatusEx, or None."""
+    try:
+        import ctypes
+
+        class Status(ctypes.Structure):
+            _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong),
+                        ("free", ctypes.c_ulonglong), ("page_total", ctypes.c_ulonglong), ("page_free", ctypes.c_ulonglong),
+                        ("virtual_total", ctypes.c_ulonglong), ("virtual_free", ctypes.c_ulonglong), ("extended", ctypes.c_ulonglong)]
+        status = Status()
+        status.length = ctypes.sizeof(Status)
+        return int(getattr(status, field)) if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)) else None
     except (AttributeError, OSError, ValueError):
         return None
 
@@ -1459,6 +1480,15 @@ def pick_opencode_model(models, repo, conf, local, caps, measured, mode, proven,
     return True, f"{why}. Not measured yet", model
 
 
+def on_demand_colibri(conf: dict, caps: dict) -> list[str]:
+    """The colibri/<id> models a delegation can start a stopped server for, else none."""
+    cconf = conf["executors"].get("colibri") or {}
+    home_dir = cconf.get("home")
+    if not cconf.get("auto_start") or not home_dir or not (Path(str(home_dir)).expanduser() / "c" / "coli").is_file():
+        return []
+    return [name for name in (caps.get("opencode") or {}).get("models") or [] if name.startswith("colibri/")]
+
+
 def eligible(candidate, task, repo, input_chars, conf, local, caps, measured=None, mode=None, proven=False,
              catalog=None, cool=None, model=None, skipped=None) -> tuple[bool, str, str | None]:
     """Whether a candidate may do the task, why, and with which model. Cost and privacy go through gate().
@@ -1498,12 +1528,13 @@ def eligible(candidate, task, repo, input_chars, conf, local, caps, measured=Non
         info = caps.get("colibri") or {}
         if not (caps.get("opencode") or {}).get("path"):
             return False, "OpenCode is not installed, and it is what runs Colibri's model", None
-        if not info.get("up") or not info.get("models"):
+        down = not info.get("up") or not info.get("models")
+        served = on_demand_colibri(conf, caps) if down else [f"colibri/{name}" for name in info["models"]]
+        if not served:
             return False, "Colibri is not running (python scripts/colibri.py ensure)", None
-        served = [f"colibri/{name}" for name in info["models"]]
         wanted = f"colibri/{pinned}" if pinned and not pinned.startswith("colibri/") else pinned
         if wanted and wanted not in served:
-            return False, (f"Colibri serves {', '.join(served)}, not {wanted}. Each id keeps its own bench evidence, "
+            return False, (f"Colibri {'lists' if down else 'serves'} {', '.join(served)}, not {wanted}. Each id keeps its own bench evidence, "
                            "so no other model is used"), None
         model = wanted or served[0]
         if cooled("colibri", model):
@@ -1517,7 +1548,8 @@ def eligible(candidate, task, repo, input_chars, conf, local, caps, measured=Non
         ok, why = gate("colibri", model, repo, conf, local, mode, caps, catalog)
         if not ok:
             return False, why, None
-        return True, why + (". Verified on this machine" if stats else ". Not measured yet"), model
+        note = ". Verified on this machine" if stats else ". Not measured yet"
+        return True, why + note + (". The server is stopped and starts on demand" if down else ""), model
     if candidate == "opencode":
         if not (caps.get("opencode") or {}).get("path"):
             return False, "OpenCode is not installed", None
@@ -1831,6 +1863,20 @@ def usage_flags(executor: str, conf: dict, command: list[str] | None) -> list[st
     return flags if re.search(r"(?m)^\s*(?:-\w, )?" + re.escape(flags[0]) + r"\b", help_text(template[0])) else []
 
 
+def holds_colibri(function):
+    """Keep the on demand Colibri server from being stopped while a delegation to it runs."""
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        conf = kwargs.get("conf") or policy()
+        if kwargs.get("executor") != "colibri" or not conf["executors"]["colibri"].get("auto_start"):
+            return function(*args, **kwargs)
+        import colibri  # imported here: colibri imports this module
+        with colibri.in_use():
+            return function(*args, **kwargs)
+    return wrapper
+
+
+@holds_colibri
 def delegate_opencode(repo: Path, task: str, allowed: list[str], test: str | None, model: str | None = None,
                       protect: list[str] | None = None, untrusted: str | None = None, keep: bool = False,
                       conf: dict | None = None, local: dict | None = None, command: list[str] | None = None,
@@ -1850,9 +1896,20 @@ def delegate_opencode(repo: Path, task: str, allowed: list[str], test: str | Non
     set_state(run_data, "planned")
     if executor == "colibri":
         # No silent substitution: a stopped Colibri blocks the run, it never falls back to another model.
-        found = detect_colibri(conf["executors"]["colibri"])
+        cconf = conf["executors"]["colibri"]
+        found, problem = detect_colibri(cconf), None
+        if (not found["up"] or not found["models"]) and cconf.get("auto_start"):
+            # A run the gate refuses never starts the server.
+            ok, why = gate(executor, model, repo, conf, local, mode, None, catalog)
+            if not ok:
+                set_state(run_data, "blocked", why)
+                return run_data
+            import colibri  # imported here: colibri imports this module
+            found, problem = colibri.autostart(cconf)
         if not found["up"] or not found["models"]:
-            set_state(run_data, "blocked", "Colibri is not running (python scripts/colibri.py ensure). No other model was used")
+            reason = f": {problem}" if problem else ""
+            set_state(run_data, "blocked",
+                      f"Colibri is not running (python scripts/colibri.py ensure){reason}. No other model was used")
             return run_data
         served = [f"colibri/{name}" for name in found["models"]]
         wanted = f"colibri/{model}" if model and not model.startswith("colibri/") else model

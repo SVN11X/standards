@@ -16,7 +16,7 @@ A remote model is used only when all of this holds, and the request is refused b
 
 1. The cost mode allows remote models.
 2. The privacy class of the folder allows them (see `005-verification-and-orchestration.md`).
-3. You checked the model as free in the last 30 days (`consent --free-model <id>`).
+3. The model was checked as free in the last 30 days, by you (`consent --free-model <id>`) or by the automatic renewal below.
 4. `settings/models.yml` does not list it as paid, trial or unknown cost, and its promotion has not passed its review date.
 5. Somebody recorded what the provider does with the data, and the folder allows it. Public code may go to a model that trains. Private code goes only to a model that keeps nothing. A model with no data policy goes nowhere.
 
@@ -47,7 +47,7 @@ python scripts/orchestrate.py route edit-small --executor colibri --json
 python scripts/orchestrate.py route edit-small --executor colibri --model colibri/<id>
 ```
 
-A pinned route uses that executor or is blocked, and it has no fallback. The answer names the model the executor serves, its bench evidence for the task (runs, accepted runs, timeouts, median and date) and the reason. A stopped server, a served id other than `--model`, a failed bench class or an executor the task type does not list blocks the route with that reason. The prompt hook does the same when a work request says "con Colibri", "with Ollama" or "using OpenCode". `delegate` and `runs` print the model, the input and output tokens and the seconds of each run, and a counter the executor did not report reads `n/a`. OpenCode reports no tokens, so an agent run shows the size of its task packet in characters instead.
+A pinned route uses that executor or is blocked, and it has no fallback. The answer names the model the executor serves, its bench evidence for the task (runs, accepted runs, timeouts, median and date) and the reason. A stopped server that cannot start on demand (`auto_start` off, no clone, or no `colibri/<id>` in the OpenCode model list), a served id other than `--model`, a failed bench class or an executor the task type does not list blocks the route with that reason. The prompt hook does the same when a work request says "con Colibri", "with Ollama" or "using OpenCode". `delegate` and `runs` print the model, the input and output tokens and the seconds of each run, and a counter the executor did not report reads `n/a`. OpenCode reports no tokens, so an agent run shows the size of its task packet in characters instead.
 
 ## What is found, and what the files add
 
@@ -142,6 +142,20 @@ python scripts\orchestrate.py consent --free-model opencode/glm-5.3-flash-free
 ```
 
 `ollama pull` downloads a model, so check its size and license on its page first. A model you install appears in `prepare` by itself, with no edit to any file. `consent --free-model` records that you read the provider's page today and the model is still free. Use the exact name `doctor --full` prints under OpenCode.
+
+### Automatic renewal
+
+`scripts/free_models.py renew` renews the check of the OpenCode models already in `free_models`, from https://opencode.ai/docs/console/models/. When a session starts in a repository that follows the standard, the hook runs it in the background with `--if-due`: only when an entry expires within 5 days or has expired, at most once every 24 hours. `STANDARDS_NO_RENEW=1` turns it off.
+
+An entry is renewed only when the page lists its exact id, shows input and output as Free (a cached price may be a dash), does not list it as deprecated, lists no privacy exception for it, and states in its own Free models line that the provider keeps nothing and does not train. Anything else leaves the entry as it was, with the reason. It never adds a model, never renews a provider and changes no other key. A renewed entry records `checked`, `source` and `by: auto`, the previous file is kept as `local.yml.bak`, and the log is `~/.standards/free_models.log`. A rewritten `local.yml` loses its comments.
+
+To see what it would do without writing anything:
+
+```
+python scripts\free_models.py renew --dry-run
+```
+
+A model the page does not support still needs your own check with `consent --free-model`.
 
 To add a provider by API, put its key in the environment of that window only, so it is in no file and not in the command history, then record your check of the account:
 

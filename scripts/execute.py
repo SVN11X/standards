@@ -171,7 +171,8 @@ def blocker_condition(note: str) -> str:
     if "timed out after changing" in text:
         return "someone inspects the kept worktree and keeps or drops its changes"
     if "colibri" in text:
-        return "Colibri running (python scripts/colibri.py ensure). A Colibri unit never moves to another model"
+        return ("Colibri answering (with auto_start it starts on demand, else python scripts/colibri.py ensure). "
+                "A Colibri unit never moves to another model")
     if "no executor" in text or "not a coding agent" in text or "no free model" in text or "slot" in text:
         return "an executor the router accepts for this task type: install or start it, or check a free model in local.yml"
     return "the condition in the evidence changes, then resume the plan"

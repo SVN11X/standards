@@ -6,8 +6,10 @@ import os
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -88,6 +90,158 @@ class ColibriTests(unittest.TestCase):
             self.assertFalse(colibri.register(ROOT / "nonexistent")["ok"])
         finally:
             colibri.probe = original
+
+
+class OnDemandTests(unittest.TestCase):
+    """Auto start and idle stop. Nothing here starts, stops or spawns anything real."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.home = Path(self.tmp.name)
+        (self.home / "clone" / "c").mkdir(parents=True)
+        (self.home / "clone" / "c" / "coli").write_text("", encoding="utf-8")
+        self.patch(mock.patch.dict(os.environ, {"STANDARDS_HOME": self.tmp.name}))
+        self.conf = orchestrate.policy()
+        self.cconf = self.conf["executors"]["colibri"]
+        self.cconf.update(home=str(self.home / "clone"), auto_start=True, idle_stop_min=15, min_free_ram_gb=20)
+        self.up, self.server = False, {"state": "stopped", "pid": None}
+        self.probe = self.patch(mock.patch.object(colibri, "probe", side_effect=self.answer))
+        self.patch(mock.patch.object(colibri, "server_status", side_effect=lambda: {"server": dict(self.server)}))
+        self.ensure = self.patch(mock.patch.object(colibri, "ensure", side_effect=self.started))
+        self.stop = self.patch(mock.patch.object(colibri, "stop", return_value={"exit": 0}))
+        self.spawn = self.patch(mock.patch.object(colibri, "spawn_watcher"))
+        self.alive = self.patch(mock.patch.object(colibri, "alive", return_value=True))
+        self.free = self.patch(mock.patch.object(orchestrate, "free_memory_bytes", return_value=64 * 1024 ** 3))
+
+    def patch(self, patcher):
+        value = patcher.start()
+        self.addCleanup(patcher.stop)
+        return value
+
+    def answer(self, conf=None):
+        return {"up": self.up, "models": ["fake-coder"] if self.up else [], "url": "x"}
+
+    def started(self, **kwargs):
+        self.up, self.server = True, {"state": "ready", "pid": 41}
+        return {"ok": True, **self.answer()}
+
+    def data(self):
+        return json.loads(colibri.state_path().read_text(encoding="utf-8"))
+
+    def route(self, models, model=None):
+        caps = {"opencode": {"path": "opencode", "models": models}, "colibri": {"up": False, "models": []}}
+        return orchestrate.eligible("colibri", "edit-small", ROOT, 0, self.conf, {}, caps, {}, None, False, {}, model=model)
+
+    def test_route_offers_a_stopped_server_that_starts_on_demand(self):
+        ok, why, model = self.route(["opencode/a-free", "colibri/fake-coder"])
+        self.assertEqual((ok, model), (True, "colibri/fake-coder"))
+        self.assertIn("starts on demand", why)
+        self.assertIn("lists colibri/fake-coder", self.route(["colibri/fake-coder"], "colibri/other")[1])
+
+    def test_route_keeps_the_old_message_when_anything_is_missing(self):
+        for change, models in (({"auto_start": False}, ["colibri/fake-coder"]), ({}, ["opencode/a-free"]),
+                               ({"home": str(self.home / "none")}, ["colibri/fake-coder"])):
+            saved = dict(self.cconf)
+            self.cconf.update(change)
+            ok, why, _ = self.route(models)
+            self.assertEqual((ok, why), (False, "Colibri is not running (python scripts/colibri.py ensure)"))
+            self.cconf.update(saved)
+
+    def test_a_stopped_server_is_started_and_recorded_as_owned(self):
+        info, problem = colibri.autostart(self.cconf)
+        self.assertEqual((problem, info["models"]), (None, ["fake-coder"]))
+        self.assertEqual(self.data()["owned"]["pid"], 41)
+        self.spawn.assert_called_once()
+        colibri.autostart(self.cconf)
+        self.ensure.assert_called_once()
+        self.assertFalse((self.home / "colibri-start.lock").exists())
+
+    def test_too_little_free_ram_blocks_the_start(self):
+        self.free.return_value = 8 * 1024 ** 3
+        _, problem = colibri.autostart(self.cconf)
+        self.assertIn("8.0 GB of RAM are free and the start needs 20 GB", problem)
+        self.free.return_value = None
+        self.assertIn("cannot be read", colibri.autostart(self.cconf)[1])
+        self.ensure.assert_not_called()
+
+    def test_a_server_someone_else_is_loading_is_never_owned_or_restarted(self):
+        self.server = {"state": "loading", "pid": 7}
+        colibri.autostart(self.cconf)
+        self.assertEqual(self.ensure.call_args.kwargs["restarts"], 0)
+        self.assertFalse(colibri.state_path().exists())
+        self.free.assert_not_called()
+
+    def test_a_start_lock_of_a_dead_or_old_holder_is_taken_over(self):
+        path = self.home / "lock"
+        path.write_text("999999", encoding="utf-8")
+        self.assertFalse(colibri.acquire(path, 60))
+        self.alive.return_value = False
+        self.assertTrue(colibri.acquire(path, 60))
+        self.alive.return_value = True
+        os.utime(path, (time.time() - 120, time.time() - 120))
+        self.assertTrue(colibri.acquire(path, 60))
+
+    def owned(self, idle_s=3600, pid=41, uses=None):
+        self.server = {"state": "ready", "pid": 41}
+        return {"owned": {"pid": pid}, "last_use": time.time() - idle_s, "uses": uses or {}}
+
+    def test_idle_stop_stops_only_an_idle_owned_server(self):
+        self.assertIsNone(colibri.idle_check(self.cconf, {}))
+        self.assertGreater(colibri.idle_check(self.cconf, self.owned(idle_s=60)), 0)
+        self.stop.assert_not_called()
+        data = self.owned()
+        self.assertIsNone(colibri.idle_check(self.cconf, data))
+        self.stop.assert_called_once()
+        self.assertNotIn("owned", data)
+
+    def test_a_server_restarted_by_hand_is_not_stopped(self):
+        data = self.owned(pid=12)
+        self.assertIsNone(colibri.idle_check(self.cconf, data))
+        self.stop.assert_not_called()
+        self.assertNotIn("owned", data)
+
+    def test_a_running_delegation_holds_the_server_and_a_dead_one_does_not(self):
+        use = {"t": {"pid": 5, "at": time.time()}}
+        self.assertEqual(colibri.idle_check(self.cconf, self.owned(uses=use)), colibri.POLL_S)
+        self.stop.assert_not_called()
+        self.alive.return_value = False
+        self.assertIsNone(colibri.idle_check(self.cconf, self.owned(uses=use)))
+        self.stop.assert_called_once()
+
+    def test_use_is_marked_while_it_runs_and_refreshed_at_the_end(self):
+        with colibri.in_use():
+            self.assertEqual(len(self.data()["uses"]), 1)
+        self.assertEqual(self.data()["uses"], {})
+        self.assertIn("last_use", self.data())
+        self.spawn.assert_not_called()
+
+    def test_only_one_watcher_runs(self):
+        colibri.watcher_lock().write_text(str(os.getpid()), encoding="utf-8")
+        self.assertIn("another", colibri.idle_stop()["note"])
+        colibri.watcher_lock().unlink()
+        self.assertIn("nothing left", colibri.idle_stop()["note"])
+        self.assertFalse(colibri.watcher_lock().exists())
+
+    def delegate(self):
+        repo = orchestrate.make_bench_repo(self.home / "repo")
+        local = {"folders": [{"path": str(self.home), "class": "personal-public"}]}
+        with mock.patch.object(orchestrate, "detect_colibri", return_value={"up": False, "models": []}):
+            return orchestrate.delegate_opencode(repo, "task", ["*"], None, model="colibri/other", conf=self.conf,
+                                                 local=local, executor="colibri")
+
+    def test_delegate_starts_a_stopped_server_and_never_takes_another_model(self):
+        run = self.delegate()
+        self.ensure.assert_called_once()
+        self.assertEqual(run["state"], "blocked")
+        self.assertIn("serves colibri/fake-coder, not colibri/other", run["history"][-1]["note"])
+        self.assertEqual(self.data()["uses"], {})
+
+    def test_delegate_blocks_when_the_start_fails(self):
+        self.ensure.side_effect = lambda **kwargs: {"ok": False, "error": "Colibri did not answer"}
+        note = self.delegate()["history"][-1]["note"]
+        self.assertIn("Colibri is not running", note)
+        self.assertIn("did not answer. No other model was used", note)
 
 
 class McpRegistrationTests(unittest.TestCase):

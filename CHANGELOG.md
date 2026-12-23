@@ -4,11 +4,26 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-22
+
 ### Added
 
+- `hooks/skill_gate.py`: names the skill that fits a request, stops the first direct edit until it is loaded, and asks once for `web-tester` or `desktop-tester` when a page or a window changed. Each stop happens once per request. `STANDARDS_SKILL_GATE=0` turns it off.
+- Colibri starts when a task is delegated to it and stops after 15 minutes without use, when at least 20 GB of memory are free. A server started by hand is never stopped (`scripts/colibri.py`, `scripts/orchestrate.py`, `settings/orchestration.yml`).
+- `scripts/free_models.py`: renews the 30 day check of a free OpenCode model the owner already listed, only while the official page still shows it free with zero retention and no training. A session start runs it in the background when a check is about to expire. `STANDARDS_NO_RENEW=1` turns it off.
+- `release.ps1 -KeepMajor` releases without moving the major tag, so it needs no force push.
 - `skills/audit-before-install`: audit a third-party skill, plugin or MCP server before it is installed. In December 2026 thousands of malicious skills on skills.sh carried a Windows infostealer with "Safe" badges.
 - `scripts/skill_audit.py`: inventories what a skill can do without running it, saves the verdict for the exact files, and looks for that campaign in the skills already installed.
 - `hooks/install_gate.py`: denies installing a third-party skill nobody audited and asks the owner for audited folders, plugins and MCP servers, in Claude Code and Antigravity.
+
+### Changed
+
+- `publish-skills.ps1` and `publish-templates.ps1` commit on top of the published repositories instead of replacing their history.
+- A generic Claude Code subagent without a model gets Haiku or Sonnet instead of being stopped (`hooks/model_gate.py`).
+
+### Fixed
+
+- The model gate no longer stops the standard's own agents when their name carries the `standards:` prefix.
 
 ## [1.27.1] - 2026-12-22
 

@@ -108,6 +108,8 @@ python scripts/orchestrate.py route edit-small --repo ../my-site
 python scripts/orchestrate.py route --all --repo ../my-site
 ```
 
+The check of a free OpenCode model lasts 30 days. It renews itself from the official models page when the page supports it (`scripts/free_models.py`, see `docs/006-model-analyzer.md`).
+
 `route --all` prints who does each task type on this machine, with the exact model and the reason. Three cost modes decide what a run may use: `local-only`, `free-strict` and `existing-subscription`. In a free mode a task that no allowed executor can take is blocked with the reason, and nothing paid is used on its own.
 
 ## Find the best model for each task
@@ -127,7 +129,7 @@ python scripts/analyze.py report
 
 1. Edit the YAML files, templates or skills here.
 2. Add an entry to `CHANGELOG.md` and raise `version` in `base/base.yml`.
-3. Run `scripts/release.ps1` in Windows PowerShell or `scripts/release.sh` in bash. It runs the selftest, commits, tags the version, moves the major tag, pushes, and publishes the skills and the templates. Then it updates the local standards plugin in Claude Code and, when `agy` is installed, in Antigravity.
+3. Run `scripts/release.ps1` in Windows PowerShell or `scripts/release.sh` in bash. It runs the selftest, commits, tags the version, moves the major tag, pushes, and publishes the skills and the templates. `release.ps1 -KeepMajor` leaves the major tag where it is and needs no force push, so an agent the owner authorized can run it. Then it updates the local standards plugin in Claude Code and, when `agy` is installed, in Antigravity.
 4. In each repository, run `agents` to refresh `AGENTS.md`. Until then the check only warns.
 
 A breaking change gets a new major tag (`v2`). Each repository moves to it when the owner decides.
