@@ -573,7 +573,9 @@ class HookTests(Base):
         self.assertEqual(added["hookEventName"], "UserPromptSubmit")
         for text in ("work request", "repository web", "Recipe web-experience", "browser-test: playwright-test", "Verification: `npm test`", "Task "):
             self.assertIn(text, added["additionalContext"])
-        self.assertLessEqual(len(added["additionalContext"]), 1800)
+        # The routes of this machine's models follow the router's text, which has the limit.
+        text = added["additionalContext"].split("\n\nLive model routes here:")[0]
+        self.assertLessEqual(len(text), router.DEFAULTS["max_context_chars"])
 
     def test_a_question_a_thanks_and_a_folder_outside_git_get_nothing(self):
         plain = self.root / "plain"
