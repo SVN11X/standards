@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """SessionStart hook: tell the session which executors this machine has, in about a second.
 
-It only looks: is OpenCode on the PATH, does the local Ollama answer, which free models the owner
-checked, the cost mode, and the privacy class of this folder. It installs nothing, connects to nothing remote and
-never blocks the session. Detection is not delegation: the session still runs orchestrate.py route
+It only looks: is OpenCode on the PATH, does the local Ollama answer, how many free model checks are still
+fresh, the cost mode, and the privacy class of this folder. It installs nothing and never blocks the session.
+The hook itself connects to nothing remote. In the background it may start scripts/free_models.py, which reads
+one official page when a free model check is about to expire (STANDARDS_NO_RENEW=1 turns it off). Detection is not delegation: the session still runs orchestrate.py route
 and orchestrate.py delegate, which do the work and verify it.
 """
+import datetime as dt
 import json
 import os
 import shutil
@@ -35,7 +37,25 @@ def ollama_up(host: str = "127.0.0.1", port: int = 11434) -> bool:
         return False
 
 
-def owner_facts(repo: Path) -> tuple[str, int, str]:
+def fresh_count(entries: list, script: Path | None) -> int:
+    """Free model checks recent enough to count, by the limit of settings/orchestration.yml."""
+    days = 30
+    try:
+        import yaml
+        settings = (script or Path(__file__)).resolve().parents[1] / "settings" / "orchestration.yml"
+        days = yaml.safe_load(settings.read_text(encoding="utf-8"))["limits"]["free_recheck_days"]
+    except Exception:  # noqa: BLE001 (the hook never breaks a session)
+        pass
+    count = 0
+    for item in entries:
+        try:
+            count += bool(item.get("id")) and (dt.date.today() - dt.date.fromisoformat(str(item.get("checked")))).days <= days
+        except (AttributeError, ValueError):
+            pass
+    return count
+
+
+def owner_facts(repo: Path, script: Path | None = None) -> tuple[str, int, str]:
     path = Path(os.environ.get("STANDARDS_HOME") or Path.home() / ".standards") / "local.yml"
     if not path.exists():
         return "not set (default personal-private)", 0, "not set (default existing-subscription)"
@@ -51,8 +71,26 @@ def owner_facts(repo: Path) -> tuple[str, int, str]:
         if target.startswith(pattern) and len(pattern) > len(best):
             best = pattern
             cls = entry.get("class")
-    return ((cls if best else "not set (default personal-private)"), len(data.get("free_models") or []),
+    return ((cls if best else "not set (default personal-private)"), fresh_count(data.get("free_models") or [], script),
             str(data.get("cost_mode") or "not set (default existing-subscription)"))
+
+
+def start_detached(command: list[str]) -> None:
+    flags = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "DETACHED_PROCESS", 0)}
+             if os.name == "nt" else {"start_new_session": True})
+    subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **flags)
+
+
+def renew_free_models(script: Path | None) -> None:
+    """Start the renewal of the free model checks in the background. It decides itself whether one is due."""
+    target = script.with_name("free_models.py") if script else None
+    home = Path(os.environ.get("STANDARDS_HOME") or Path.home() / ".standards")
+    if os.environ.get("STANDARDS_NO_RENEW") or target is None or not target.is_file() or not (home / "local.yml").is_file():
+        return
+    try:
+        start_detached([sys.executable, str(target), "renew", "--if-due"])
+    except OSError:
+        pass
 
 
 def recover(script: Path | None) -> None:
@@ -61,10 +99,7 @@ def recover(script: Path | None) -> None:
     target = script.with_name("supervisor.py") if script else None
     if os.environ.get("STANDARDS_NO_SUPERVISOR") or target is None or not target.is_file():
         return
-    flags = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "DETACHED_PROCESS", 0)}
-             if os.name == "nt" else {"start_new_session": True})
-    subprocess.Popen([sys.executable, str(target), "once"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, **flags)
+    start_detached([sys.executable, str(target), "once"])
 
 
 def is_standards_source(root: Path) -> bool:
@@ -82,7 +117,8 @@ def context(cwd: Path, client: str = "claude") -> str | None:
         return None
     script = orchestrate_path()
     recover(script)
-    privacy, free, cost = owner_facts(root)
+    renew_free_models(script)
+    privacy, free, cost = owner_facts(root, script)
     parts = [f"OpenCode {'found' if shutil.which('opencode') else 'not installed'}",
              f"Ollama {'answering' if ollama_up() else 'off'}",
              f"free models checked by the owner: {free}", f"privacy of this folder: {privacy}", f"cost mode: {cost}"]
