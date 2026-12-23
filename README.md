@@ -108,6 +108,8 @@ python scripts/orchestrate.py route edit-small --repo ../my-site
 python scripts/orchestrate.py route --all --repo ../my-site
 ```
 
+The check of a free OpenCode model lasts 30 days. It renews itself from the official models page when the page supports it (`scripts/free_models.py`, see `docs/006-model-analyzer.md`).
+
 `route --all` prints who does each task type on this machine, with the exact model and the reason. Three cost modes decide what a run may use: `local-only`, `free-strict` and `existing-subscription`. In a free mode a task that no allowed executor can take is blocked with the reason, and nothing paid is used on its own.
 
 ## Find the best model for each task
