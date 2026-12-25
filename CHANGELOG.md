@@ -4,6 +4,8 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-25
+
 ### Changed
 
 - Up to 5 agents and units run at once, before 3. The session texts of the hooks, the router and the Antigravity skill read the number from `concurrency.max_parallel` in `settings/orchestration.yml`, so one line changes them all.
