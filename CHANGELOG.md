@@ -4,6 +4,8 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.29.1] - 2026-12-25
+
 ### Fixed
 
 - Units that started at the same moment could fail with `failed to read .git/worktrees/.../commondir`, because git read the half written worktree of another unit. `add_worktree` in `scripts/orchestrate.py` creates them one at a time and tries again when another process is writing one.
