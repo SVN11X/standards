@@ -62,7 +62,7 @@ def context(cwd: Path) -> str | None:
     lines += sections(agents, SECTIONS)
     lines.append(
         "Auto-orchestration stays active (no asking): run parallel agents (repo-scout, delegate-runner, item-worker, "
-        "up to 3) and local AI via orchestrate.py, execute.py and review.py from start to finish."
+        f"up to {autopilot.parallel_limit()}) and local AI via orchestrate.py, execute.py and review.py from start to finish."
     )
     plan = root / "docs" / "improvement-plan.md"
     if plan.exists():

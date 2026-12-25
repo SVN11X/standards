@@ -143,6 +143,24 @@ class AutoOrchestrationTests(unittest.TestCase):
         self.assertIn("Auto-orchestration stays active (no asking)", text)
         self.assertIn("orchestrate.py", text)
 
+    def test_every_session_text_reads_the_parallel_limit_from_the_settings(self):
+        limit = orchestrate.policy()["concurrency"]["max_parallel"]
+        self.assertEqual(session_probe.autopilot.parallel_limit(), limit)
+        self.assertIn(f"(up to {limit} via `item-worker`", standard.antigravity_assigned_tasks_skill())
+        sample = self.root / "limit-repo"
+        standard.init_repo(sample, {"profile": "software", "name": "limit-repo", "setup_done": True, "description": "Sample."})
+        standard.git_add_all(sample)
+        with mock.patch.object(session_probe.autopilot, "parallel_limit", return_value=7):
+            self.assertIn("up to 7 at once", session_probe.context(sample) or "")
+            self.assertIn("up to 7)", reinject.context(sample) or "")
+        open_session = {"owner": "session", "auto_parallel": True, "auto_local_ai": True, "ask_before_orchestrate": False,
+                        "task_ttl_h": 12, "max_context_chars": 2400, "local_only": False, "privacy": "personal-public",
+                        "cost_mode": "existing-subscription", "why_local": ""}
+        with mock.patch.object(router, "parallel_limit", return_value=7):
+            for client in ("claude", "antigravity"):
+                text = router.render(router.decide("Corrige el botón", self.web, client=client, limits=open_session, session=client), 2400)
+                self.assertIn("up to 7, ", text)
+
     def test_local_config_fails_closed_on_permission_error(self):
         with mock.patch.object(orchestrate, "load_yaml", side_effect=PermissionError("sandbox blocked")):
             self.assertEqual(orchestrate.local_config(), {})

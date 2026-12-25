@@ -19,6 +19,20 @@ PENDING = re.compile(r"^\s*[-*]\s+\[ \]\s+(?!BLOCKED)", re.IGNORECASE | re.MULTI
 MAX_STALLS = 2
 
 
+def parallel_limit() -> int:
+    """concurrency.max_parallel of settings/orchestration.yml, read without PyYAML so a hook never needs a package."""
+    base = Path(__file__).resolve().parents[1]
+    for root in (base / "skills" / "repo-setup" / "standard", base):
+        try:
+            text = (root / "settings" / "orchestration.yml").read_text(encoding="utf-8")
+        except OSError:
+            continue
+        found = re.search(r"^  max_parallel:\s*(\d+)", text, re.MULTILINE)
+        if found:
+            return max(1, int(found.group(1)))
+    return 3
+
+
 def git_paths(start: Path) -> tuple[Path, Path] | None:
     """The worktree root and its own git folder. In a linked worktree .git is a file, not a folder."""
     try:

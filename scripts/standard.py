@@ -1806,6 +1806,7 @@ def translate_antigravity_agent(card_path: Path) -> str:
 
 def antigravity_assigned_tasks_skill() -> str:
     """Return the Antigravity-only /assigned-tasks skill that executes queued handoff tasks."""
+    limit = load_yaml(STANDARD_ROOT / "settings" / "orchestration.yml")["concurrency"]["max_parallel"]
     return (
         "---\n"
         "name: assigned-tasks\n"
@@ -1821,7 +1822,8 @@ def antigravity_assigned_tasks_skill() -> str:
         '   python "<path>/handoff.py" resume --repo . --for antigravity\n'
         "   ```\n"
         "2. If no open tasks exist for this repository, tell the owner and stop.\n"
-        "3. Execute tasks immediately without asking, running independent tasks in parallel (up to 3 via `item-worker` "
+        "3. Execute tasks immediately without asking, running independent tasks in parallel (up to "
+        f"{limit} via `item-worker` "
         "with workspace share and `delegate-runner` for parts `orchestrate.py route --all --repo .` gives to Ollama, "
         "OpenCode or Colibri) and dependent tasks in order:\n"
         '   - Mark it started: `python "<path>/handoff.py" start <id>`.\n'
