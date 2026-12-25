@@ -44,7 +44,7 @@ class FakeAgent:
             return {"state": "blocked", "note": "Colibri is not running"}
         base = orchestrate.git(repo, "rev-parse", "HEAD")
         tree = Path(tempfile.mkdtemp(dir=os.environ["STANDARDS_HOME"])) / unit["id"]
-        orchestrate.git(repo, "worktree", "add", "-q", "-b", f"u/{unit['id']}-{tree.parent.name}", str(tree), base)
+        orchestrate.add_worktree(repo, "-b", f"u/{unit['id']}-{tree.parent.name}", str(tree), base)
         if unit["id"] in self.fail:
             return {"state": "failed", "checks": {"tests": "FAIL"}, "worktree": str(tree)}
         (tree / unit["allowed"][0]).write_text(unit["id"] + "\n")

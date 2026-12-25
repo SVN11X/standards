@@ -363,7 +363,7 @@ class Executor:
             raise StaleIntegration(f"the integration worktree {path} was built on another commit than {head[:12]}. "
                                    f"Run `python scripts/execute.py clean PLAN.json` and start the plan again")
         if not path.exists():
-            orchestrate.git(self.repo, "worktree", "add", "-q", "-B", branch, str(path), "HEAD")
+            orchestrate.add_worktree(self.repo, "-B", branch, str(path), "HEAD")
         self.state["integration"] = {"branch": branch, "worktree": str(path), "base": head}
         self.save()
         return path

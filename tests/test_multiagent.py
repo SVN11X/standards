@@ -287,6 +287,24 @@ class Scenarios(Base):
         merged = root / "home-2" / "worktrees" / "execute-bench-p2"
         self.assertEqual(orchestrate.git(merged, "ls-files").split(), ["module1.py", "module2.py"])
 
+    def test_a_worktree_another_process_is_still_writing_is_waited_for(self):
+        """Found in the release of 1.29.0: a unit failed because git read the half written folder of another one."""
+        half = self.repo / ".git" / "worktrees" / "half"
+        half.mkdir(parents=True)
+        (half / "gitdir").write_text(str(Path(self.tmp.name) / "half" / ".git") + "\n")
+        (half / "HEAD").write_text("ref: refs/heads/half\n")
+        (half / "commondir").write_text("")
+        tree = Path(self.tmp.name) / "tree"
+        with self.assertRaisesRegex(RuntimeError, "commondir"):
+            orchestrate.git(self.repo, "worktree", "add", "-q", "-b", "u/0", str(tree), "HEAD")
+        written = threading.Timer(0.3, (half / "commondir").write_text, ["../..\n"])
+        written.start()
+        self.addCleanup(written.join)
+        orchestrate.add_worktree(self.repo, "-b", "u/1", str(tree), "HEAD")
+        self.assertTrue((tree / "a.txt").is_file())
+        with self.assertRaisesRegex(RuntimeError, "already exists"):
+            orchestrate.add_worktree(self.repo, "-b", "u/1", str(tree) + "2", "HEAD")
+
     def test_parallel_run_is_faster_than_the_sequential_one_with_the_same_result(self):
         def measure(limit, name):
             repo = Path(tempfile.mkdtemp(dir=self.tmp.name))
