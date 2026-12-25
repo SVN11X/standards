@@ -258,6 +258,25 @@ def git(repo: Path, *args, check=True) -> str:
     return result["stdout"].strip()
 
 
+WORKTREE_LOCK = threading.Lock()
+
+
+def add_worktree(repo: Path, *args) -> None:
+    """`git worktree add`, safe when several units start at once. Git reads the folder of every other worktree and
+    fails when one is half written. The lock covers this process, the retries cover another one."""
+    with WORKTREE_LOCK:
+        for wait in (0.1, 0.5, 2.0, None):
+            try:
+                git(repo, "worktree", "add", "-q", *args)
+                return
+            except RuntimeError as error:
+                if wait is None or "commondir" not in str(error):
+                    raise
+            # The failed try can leave the new branch behind, so the next one resets it instead of creating it.
+            args = tuple("-B" if arg == "-b" else arg for arg in args)
+            time.sleep(wait)
+
+
 def repo_root(path: Path) -> Path:
     return Path(git(path, "rev-parse", "--show-toplevel"))
 
@@ -1936,7 +1955,7 @@ def delegate_opencode(repo: Path, task: str, allowed: list[str], test: str | Non
     run_data["base"] = base
     branch = f"delegate/{run_data['id']}"
     worktree = home() / "worktrees" / run_data["id"]
-    git(repo, "worktree", "add", "-q", "-b", branch, str(worktree), base)
+    add_worktree(repo, "-b", branch, str(worktree), base)
     run_data.update(branch=branch, worktree=str(worktree))
     set_state(run_data, "approved", why)
     protected = protected_patterns(conf, protect or [])
