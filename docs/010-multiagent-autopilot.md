@@ -82,7 +82,7 @@ No role got a new model where a program or an existing tool already did the job.
 
 - A unit starts when its own dependencies passed, a slot of its pool is free and no running unit shares a file with it. It does not wait for the rest of a batch.
 - A unit whose dependency did not pass is skipped. Independent units go on.
-- `concurrency` in `settings/orchestration.yml` holds the limits: `max_parallel` (3), `pools.remote_free` (2), `pools.local` (1) and `tests` (1). `--parallel N` changes the first for one run.
+- `concurrency` in `settings/orchestration.yml` holds the limits: `max_parallel` (5, also the number of agents a session is told to start at once), `pools.remote_free` (2), `pools.local` (1) and `tests` (1). `--parallel N` changes the first for one run.
 - A pool loses one slot when a unit hits a rate limit and gets it back after `grow_after` units passed in a row.
 - A ready unit that gets no slot within `stall_s` is blocked with that reason.
 

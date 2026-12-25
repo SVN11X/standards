@@ -218,6 +218,10 @@ def load_yaml(path: Path) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
 
+def parallel_limit() -> int:
+    return load_yaml(ROOT / "settings" / "orchestration.yml")["concurrency"]["max_parallel"]
+
+
 def load_recipes(path: Path | None = None) -> dict:
     return load_yaml(path or ROOT / "settings" / "recipes.yml")
 
@@ -818,7 +822,8 @@ def render(decision: dict, limit: int = DEFAULTS["max_context_chars"]) -> str:
         lines.append(
             "Auto-orchestrate immediately without asking (parallel agents and local AI end to end): "
             "run `orchestrate.py route --all --repo .` and `orchestrate.py parallel` first. "
-            "Send independent parts to item-worker agents at once, each with isolation worktree, up to 3, "
+            "Send independent parts to item-worker agents at once, each with isolation worktree, "
+            f"up to {parallel_limit()}, "
             "parallel lookups to repo-scout, and every part that `orchestrate.py route --all --repo .` gives to "
             "OpenCode, Ollama or Colibri to parallel delegate-runner or `orchestrate.py delegate`. "
             "Close with tests and local `review.py`, and send a failed check to ci-fixer."
@@ -829,7 +834,8 @@ def render(decision: dict, limit: int = DEFAULTS["max_context_chars"]) -> str:
         lines.append(
             "Auto-orchestrate immediately without asking (parallel agents and local AI end to end): "
             "run `orchestrate.py route --all --repo .` and `orchestrate.py parallel` first. "
-            "Send independent parts to item-worker subagents with workspace share, up to 3, "
+            "Send independent parts to item-worker subagents with workspace share, "
+            f"up to {parallel_limit()}, "
             "parallel lookups to repo-scout, and every part that `orchestrate.py route --all --repo .` gives to "
             "OpenCode, Ollama or Colibri to parallel delegate-runner or `orchestrate.py delegate`. "
             "Close with tests and local `review.py`, and send a failed check to ci-fixer. "

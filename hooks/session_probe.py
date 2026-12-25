@@ -132,7 +132,8 @@ def context(cwd: Path, client: str = "claude") -> str | None:
             "\nAuto-orchestration (automatic, immediate, no asking): on every work request in both Claude Code and "
             "Antigravity, run parallel agents and local AI through the orchestrator from start to finish without asking "
             f"permission. Start with `{command} route --all --repo .` and `{command} parallel`, launch independent "
-            "subagents in parallel (`repo-scout`, `delegate-runner`, `item-worker`, up to 3 at once), delegate every "
+            "subagents in parallel (`repo-scout`, `delegate-runner`, `item-worker`, "
+            f"up to {autopilot.parallel_limit()} at once), delegate every "
             f"eligible local or free task with `{command} delegate` or `execute.py`, and close with tests and local "
             "cross-model review (`review.py`).")
     try:

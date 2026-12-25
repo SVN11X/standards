@@ -302,8 +302,9 @@ routing:
 # How many units the executor loop runs at once. A unit starts when its own dependencies passed and its pool
 # has a free slot. More slots are not always faster: `python scripts/bench_parallel.py` measures it here.
 concurrency:
-  # Units at once, all pools together. A run can lower or raise it with --parallel.
-  max_parallel: 3
+  # Units and agents at once, all pools together. The session texts of hooks/ and scripts/router.py read it from here.
+  # A run can lower or raise it with --parallel.
+  max_parallel: 5
   # remote_free: free remote models through OpenCode. local: models on this machine's graphics card.
   # heavy_job: CPU/GPU/compile jobs (Remotion, Blender, ManimGX, Real-ESRGAN, ComfyUI, fast-anything) locked at max concurrency 1.
   pools: {remote_free: 2, local: 1, heavy_job: 1}
