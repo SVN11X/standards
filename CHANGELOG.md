@@ -4,6 +4,12 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- `review.py DIFF --check REPORT.json`: without a model, says which changed files a review did not cover and drops findings whose quote is not on the cited line. The code-review skill uses it for large changes.
+- Generated `AGENTS.md` asks for the cause of a bug before any edit, one change at a time, and a stop after three failed fixes.
+- Radar entries: Open Code Review and Superpowers at assess. FreeLLMAPI has its license, cost and limits.
+
 ## [1.30.0] - 2026-12-26
 
 ### Added

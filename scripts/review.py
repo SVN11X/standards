@@ -7,6 +7,7 @@ part at a time, so the reviewer never gets a prompt cut at its context limit, an
 diff over the review limit is refused instead of judged in part.
 
 Usage: python scripts/review.py DIFF_FILE --author MODEL --reviewer MODEL [--repo DIR]
+       python scripts/review.py DIFF_FILE --check REPORT.json   (no model: coverage and cited lines of a finished review)
 """
 from __future__ import annotations
 
@@ -164,6 +165,51 @@ def parts(diff: str, limit: int = PART_CHARS) -> list[str]:
 
 def change_map(diff: str) -> list[str]:
     return [b["name"] for b in file_blocks(diff) if b["name"]]
+
+
+def changed_files(diff: str) -> list[str]:
+    """Every file of the diff, also the ones without text lines: a binary, a pure rename or a mode change."""
+    names = []
+    for block in file_blocks(diff):
+        header = re.match(r"diff --git .* b/(.+)$", block["header"][0]) if block["header"] else None
+        name = block["name"] or (header.group(1) if header else None)
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def new_side(diff: str) -> dict[tuple[str, int], str]:
+    """The text of each line the diff shows, by file and new line number."""
+    text: dict[tuple[str, int], str] = {}
+    for block in file_blocks(diff):
+        for hunk in block["hunks"]:
+            match = HUNK.match(hunk[0])
+            number = int(match.group(1)) if match else 0
+            for line in hunk[1:]:
+                if line[:1] in ("+", " "):
+                    text[(block["name"], number)] = line[1:]
+                    number += 1
+    return text
+
+
+def check_report(diff: str, report: dict) -> dict:
+    """What a program can settle about a review: every file was read, and every finding points at the line it quotes."""
+    report = report if isinstance(report, dict) else {}
+    reviewed = report.get("reviewed") if isinstance(report.get("reviewed"), dict) else {}
+    files, text = changed_files(diff), new_side(diff)
+    missing = [name for name in files if not str(reviewed.get(name) or "").strip()]
+    kept, dropped = validate_findings(report.get("findings"), diff_lines(diff))
+    good = []
+    for item in kept:
+        quote = str(item.get("quote") or "").strip()
+        lines = range(item["line_start"], item.get("line_end", item["line_start"]) + 1)
+        if quote and any(quote in text.get((item["file"], n), "") for n in lines):
+            good.append(item)
+            continue
+        places = [n for (name, n), line in text.items() if quote and name == item["file"] and quote in line]
+        reason = "no quote" if not quote else f"the quote is on line {places[0]}" if len(places) == 1 else "the quote is not on the cited lines"
+        dropped.append({"finding": item, "reason": reason})
+    return {"files": len(files), "missing": missing, "findings": good, "dropped": dropped, "ok": not missing and not dropped}
 
 
 def prompt_for(diff: str, scope: list[str] | None = None) -> str:
@@ -328,13 +374,19 @@ def main(argv=None) -> int:
     parser.add_argument("--repo", default=".")
     parser.add_argument("--analyze-docs", dest="analyze_docs", help="path to SDD spec folder for doc-vs-doc analysis")
     parser.add_argument("--plan", help="optional path to plan.md when running --analyze-docs")
+    parser.add_argument("--check", help="JSON report of a finished review: reviewed (file to what was checked) and findings")
     args = parser.parse_args(argv)
     if args.analyze_docs:
         result = analyze_docs(Path(args.repo), Path(args.analyze_docs), Path(args.plan) if args.plan else None)
         print(json.dumps(result, indent=2))
         return 1 if result["blocked"] else 0
+    if args.check and args.diff_file:
+        report = json.loads(Path(args.check).read_text(encoding="utf-8-sig"))
+        result = check_report(Path(args.diff_file).read_text(encoding="utf-8", errors="replace"), report)
+        print(json.dumps(result, indent=2))
+        return 0 if result["ok"] else 1
     if not args.diff_file or not args.author or not args.reviewer:
-        parser.error("diff_file, --author and --reviewer are required unless --analyze-docs is set")
+        parser.error("diff_file, --author and --reviewer are required unless --analyze-docs or --check is set")
     diff = Path(args.diff_file).read_text(encoding="utf-8")
     result = review(diff, args.author, args.reviewer, ollama_reviewer(Path(args.repo), args.reviewer),
                     **limits(orchestrate.policy()))
