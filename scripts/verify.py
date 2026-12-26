@@ -293,6 +293,22 @@ def check_gallery(repo: Path) -> dict:
              expected="every pattern works with keyboard and touch, keeps its state across languages and stays still with reduced motion")
 
 
+def check_effects(repo: Path) -> dict:
+    """The named effects page of web-improve in a real browser. Skipped without Node or Playwright, as the gallery is."""
+    script = repo / "tests" / "web" / "effects.test.mjs"
+    if not script.exists() or not shutil.which("node"):
+        return R("S.effects", "web", "SKIP", severity="info", evidence="Node is not installed" if script.exists() else "no effects test here")
+    ran = sh(["node", str(script)], repo, 300)
+    lines = [line for line in (ran["stdout"] or "").splitlines() if line.strip()]
+    if ran["exit"] == 77:
+        return R("S.effects", "web", "SKIP", severity="info", evidence="Playwright is not installed for Node. Run it where a browser is available.")
+    failed = [line for line in lines if line.startswith("FAIL")]
+    return R("S.effects", "web", "PASS" if ran["exit"] == 0 else "FAIL", severity="medium",
+             evidence="; ".join(failed)[:800] or f"{len(lines)} browser checks passed: effects, details, touch, width, reduced motion",
+             repro="node tests/web/effects.test.mjs",
+             expected="every effect works with keyboard and touch, and nothing travels with reduced motion")
+
+
 def check_control_page(repo: Path) -> dict:
     """The Autopilot view of Standards AI Control in a real browser, against a real server and seeded state."""
     script = repo / "tests" / "web" / "control.test.mjs"
@@ -517,6 +533,7 @@ def main(argv: list[str] | None = None) -> int:
                                          repo, "the unit tests of the scripts pass"))
             results.append(check_ruff(repo, args.ci))
             results.append(check_gallery(repo))
+            results.append(check_effects(repo))
             results.append(check_control_page(repo))
             results.append(check_powershell(repo))
     else:
