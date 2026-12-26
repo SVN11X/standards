@@ -2032,4 +2032,58 @@ entries:
     expression: []
     notes: Official SDK (PyPI mcp, maintained by the Model Context Protocol project) to build MCP servers and clients in Python. Version 2.4.0 is a new major that renamed FastMCP to MCPServer, so pin the exact version. Adds about 17 transitive packages, all MIT. SVN11X/career-hub uses it for a read-only stdio server (docs/decisions/0006-mcp-server.md). Move to adopt after a second repository uses it and an upgrade passes without code changes.
     evaluated: 2026-12-21
-
+  - name: Graphify
+    url: https://github.com/Graphify-Labs/graphify
+    status: assess
+    profiles: [software, data-ai, docs]
+    kind: skill
+    license: Apache-2.0
+    cost: free CLI, with a paid hosted service
+    privacy: code is parsed on the machine. Docs, PDFs and images go to the model of the assistant or of a configured key
+    expression: []
+    notes: Builds a graph of a repository that an agent queries instead of reading files. Overlaps agentgrep and Serena MCP. Its installer adds hooks that run before search and read tools, which can clash with the hooks of this standard. The saving of 4.2 times in tokens comes from one question in a video. Move to trial after audit-before-install and the same five questions in one repository with and without it, comparing tokens and right answers.
+    evaluated: 2026-12-26
+  - name: CLI-Anything
+    url: https://github.com/HKUDS/CLI-Anything
+    status: assess
+    profiles: [software, hardware, web]
+    kind: tool
+    license: Apache-2.0
+    cost: free
+    privacy: depends on each CLI. Some wrap online services
+    expression: []
+    notes: Generates a command line, tests and a skill for a desktop program such as Blender, FreeCAD, GIMP or draw.io, and has a registry of ready ones. The registry installs contributed packages through pip, npm or brew, so every one needs audit-before-install, and an agent never installs from it by itself. Move to trial with one program that a repository already needs and that has no command line of its own.
+    evaluated: 2026-12-26
+  - name: OhMyGame
+    url: https://github.com/WhiteTowerAI/ohmygame
+    status: assess
+    profiles: [web, software]
+    kind: app
+    license: Apache-2.0
+    cost: free, the models use the keys or subscription of the owner
+    privacy: projects and keys stay on the machine, prompts go to the chosen provider. Its README says it sends no usage data
+    expression: [expressive]
+    notes: Desktop studio that makes games with an agent, web games with Phaser or Three.js first. The Windows build is not signed, and its installer is a script piped to the shell. No repository of the owner is a game today. Move to trial when a game project exists, after auditing the installer.
+    evaluated: 2026-12-26
+  - name: Bruma Motion Lab
+    url: https://github.com/VKevinxz/bruma-motion-lab
+    status: assess
+    profiles: [web]
+    kind: reference
+    license: MIT
+    cost: free
+    privacy: static page, nothing leaves the browser
+    expression: [expressive]
+    notes: Six motion effects in one page without libraries. A reference to read, not a dependency. web-improve has its own version in gallery/effects.html.
+    evaluated: 2026-12-26
+  - name: llm.asm
+    url: https://github.com/alesha-pro/llm.asm
+    status: hold
+    profiles: [data-ai]
+    kind: tool
+    license: MITNC-1.0, MIT with a clause that excludes Anthropic and Claude
+    cost: free
+    privacy: runs on the machine
+    expression: []
+    notes: Inference engine in assembly. Its license reserves every right, including reading and modifying, against Claude and Claude Code when they act for Anthropic. Whether that reaches the work of an owner is a legal question nobody here settled, so no agent of this standard opens or uses it. Ollama and llama.cpp cover the need.
+    evaluated: 2026-12-26
