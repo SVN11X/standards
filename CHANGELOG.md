@@ -4,6 +4,8 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-26
+
 ### Added
 
 - `skills/web-improve/references/layouts.md` and `gallery/layouts.html`: bento grid, split screen, masonry, full-bleed hero and asymmetric editorial, with when to use each one, when not, and working CSS.
