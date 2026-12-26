@@ -6,7 +6,8 @@ Runs on PostToolUse, PostToolUseFailure (Bash / PowerShell / run_command) and St
   plan_autopilot.py runs so direct edits after delegation are not nudged again.
 - Captures high-signal failing command patterns (standard.py check errors, missing modules,
   test failures, executor errors) into ~/.standards/learnings.sqlite automatically.
-- On Stop, runs learnings.py harvest incrementally over ~/.standards/runs and cache misses.
+- On a prompt (called by route_prompt.py), keeps what the owner says about a bad result.
+- On Stop, closes what is resolved and runs learnings.py harvest incrementally over ~/.standards/runs and cache misses.
 
 Always fails open and exits 0 so it never slows or blocks a session.
 """
@@ -154,6 +155,33 @@ def on_bash_post(
     return captured
 
 
+# What the owner says when a result is not good enough. Narrow on purpose: only words that judge a result.
+COMPLAINTS = re.compile(
+    r"\b(?:se ve[n]? (?:muy )?(?:fe[oa]s?|mal|horribles?|feos?|viej[oa]s?|barat[oa]s?|recargad[oa]s?)"
+    r"|(?:no me gusta|no me gustó|no me convence)"
+    r"|(?:parecen?|parece hech[oa]|cread[oa]s?|hech[oa]s?) (?:cread[oa]s? |hech[oa]s? )?(?:de|por|para) (?:un )?(?:novatos?|principiantes?|amateurs?)"
+    r"|(?:qued[oó]|est[aá]|sali[oó]) (?:muy )?(?:mal|fe[oa]|horrible|peor)"
+    r"|(?:sigue|siguen) (?:sin|mal|igual|fallando)"
+    r"|(?:ya te|te) (?:lo )?(?:dije|hab[ií]a dicho|ped[ií])"
+    r"|otra vez (?:lo mismo|el mismo)|muy textos[oa]"
+    r"|(?:looks?|it's|is) (?:ugly|awful|amateur(?:ish)?|cheap)|i (?:don't|do not) like|still (?:broken|wrong)|i (?:already )?told you)\b",
+    re.IGNORECASE)
+
+
+def on_prompt(prompt: str, cwd: Path, client: str = "claude") -> bool:
+    """Keep what the owner said about a result, in their words, on this machine. One item for each different complaint."""
+    if os.environ.get("STANDARDS_AUTO_LEARN") == "0" or not prompt or "<pasted_content" in prompt:
+        return False
+    sentence = next((s.strip() for s in re.split(r"[\n.!?]+", prompt) if COMPLAINTS.search(s)), None)
+    learnings = _load_learnings() if sentence else None
+    if learnings is None:
+        return False
+    repo = _repo_name(cwd)
+    return learnings.record_safe(category="owner-feedback", title=f"{repo}: {sentence[:180]}",
+                                 detail=f"The owner said in {repo}: {' '.join(prompt.split())[:500]}",
+                                 repo=repo, client=client, target="skills/", evidence="prompt") is not None
+
+
 def on_router_decision(decision: dict, client: str = "claude") -> int:
     """Capture missing MCP servers, missing capability providers, or recipe gaps from a router decision."""
     if os.environ.get("STANDARDS_AUTO_LEARN") == "0" or not isinstance(decision, dict):
@@ -208,6 +236,7 @@ def on_stop(cwd: Path, session: str = "", client: str = "claude") -> int:
         return 0
     try:
         res = learnings.harvest(cwd=cwd, client=client)
+        learnings.close_resolved(cwd if (cwd / "base" / "base.yml").is_file() else None)
         return int(res.get("captured") or 0)
     except Exception:  # noqa: BLE001
         return 0

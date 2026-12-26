@@ -190,6 +190,41 @@ class LearningsTests(unittest.TestCase):
         added_second = learnings.promote(plan, min_count=2)
         self.assertEqual(len(added_second), 0)
 
+    def test_what_the_owner_says_about_a_result_is_kept_and_shown_first(self):
+        for text in ("Porque no generas sitio web y aplicaciones de calidad, parecen creadas por novatos", "La portada se ve fea",
+                     "no me gusta el menú", "ya te dije que sin guiones", "The page looks ugly"):
+            with self.subTest(text):
+                self.assertTrue(learn_capture.on_prompt(text, self.repo_a))
+        for text in ("Agrega un menú", "¿Está bien así?", "El botón de guardar", "<pasted_content>se ve feo</pasted_content>"):
+            with self.subTest(text):
+                self.assertFalse(learn_capture.on_prompt(text, self.repo_a))
+        for _ in range(9):
+            learnings.record("error-pattern", "Tool failure", "x", "opentutor")
+        self.assertIn("owner-feedback", learnings.standards_startup_digest().splitlines()[1])
+        self.assertIn("owner-feedback", learnings.repo_warnings(self.repo_a.name))
+        self.assertNotIn("owner-feedback", learnings.repo_warnings("opentutor"))
+        plan = self.root / "plan.md"
+        learnings.promote(plan, min_count=1)
+        self.assertNotIn("owner-feedback", plan.read_text(encoding="utf-8"))  # the plan is public
+        done = subprocess.run([sys.executable, str(ROOT / "hooks" / "route_prompt.py")], text=True, encoding="utf-8", capture_output=True,
+                              input=json.dumps({"prompt": "El pie de página quedó horrible", "cwd": str(self.repo_b), "session_id": "p"}))
+        self.assertEqual(done.returncode, 0)
+        self.assertIn("quedó horrible", learnings.list_learnings(repo="opentutor", category="owner-feedback")[0]["title"])
+
+    def test_resolved_learnings_close_and_open_again_when_they_return(self):
+        fixed = learnings.record("error-pattern", "Fixed error", "x", "a")
+        old = learnings.record("error-pattern", "Old error", "x", "a")
+        said = learnings.record("owner-feedback", "a: se ve feo", "x", "a")
+        git = ["git", "-C", str(self.standards_repo), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+        subprocess.run([*git, "checkout", "-q", "-B", "main"], check=True)
+        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", f"fix: x\n\nCloses-learning: #{fixed['id']}"], check=True)
+        self.assertEqual(learnings.close_resolved(self.standards_repo), {"applied": [fixed["id"]], "expired": []})
+        later = learnings.dt.datetime.now(learnings.dt.timezone.utc) + learnings.dt.timedelta(days=31)
+        self.assertEqual(learnings.close_resolved(None, now=later)["expired"], [old["id"]])
+        self.assertEqual([r["id"] for r in learnings.list_learnings()], [said["id"]])
+        for title in ("Fixed error", "Old error"):
+            self.assertEqual(learnings.record("error-pattern", title, "x", "a")["status"], "open")
+
     def test_a_failed_claude_command_is_captured(self):
         groups = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PostToolUseFailure"]
         self.assertIn("learn_capture.py", groups[0]["hooks"][0]["command"])
