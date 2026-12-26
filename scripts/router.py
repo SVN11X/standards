@@ -393,12 +393,15 @@ def pick_recipe(intent: str, signals: set[str], prompt: str, recipes: list[dict]
             continue
         if recipe.get("id") == "external-web-audit-stealth" and is_private_or_local_url(prompt):
             continue
+        asked = re.search(recipe["request"], prompt, re.IGNORECASE) if recipe.get("request") else None
+        if recipe.get("request") and not asked:
+            continue
         hits = [s for s in recipe.get("signals_any") or [] if s in signals]
         if recipe.get("signals_any") and not hits:
             continue
         words = words_in(prompt, recipe.get("words") or [])
         verbs = words_in(prompt, recipe.get("verbs") or [])
-        named = words_in(prompt, recipe.get("wins_on") or [])
+        named = [asked.group(0)] if asked else words_in(prompt, recipe.get("wins_on") or [])
         explicit_hit = bool(words or named) or (recipe.get("id") == "perf-hotpath-rust" and perf_hotpath_explicit(prompt))
         if recipe.get("require_explicit") and not explicit_hit:
             continue
@@ -522,8 +525,8 @@ def scope_signals(fp: dict, folder: str) -> tuple[list[dict], dict, str]:
 
 
 LEARNING = {"learning-site", "learning-app", "content-clarity", "docs-academic"}
-WEB = {"web-experience", "web-fix", "learning-site"}
-DESKTOP = {"windows-app", "learning-app"}
+WEB = {"web-create", "web-experience", "web-fix", "learning-site"}
+DESKTOP = {"desktop-create", "windows-app", "learning-app"}
 
 
 def fitting_agents(decision: dict) -> list[str]:

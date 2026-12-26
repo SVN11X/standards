@@ -211,6 +211,18 @@ class SelectionTests(Base):
                 self.assertTrue(all(s["evidence"] for s in decision["signals"]))
                 self.assertTrue(decision["verification"]["proof"])
 
+    def test_a_request_to_create_a_site_or_app_needs_no_files_yet(self):
+        empty, code = repo(self.root / "empty", {"README.md": "# x\n"}), repo(self.root / "code", GO)
+        for prompt, recipe in (("crea una web para mi portafolio", "web-create"), ("hazme una pagina bonita para una cafeteria", "web-create"),
+                               ("Build me a landing page", "web-create"), ("Crea una página web nueva", "web-create"),
+                               ("haz una aplicacion de escritorio para notas", "desktop-create")):
+            for folder in (empty, code):
+                with self.subTest(prompt, folder=folder.name):
+                    self.assertEqual(self.decide(prompt, folder, session=prompt)["recipe"], recipe)
+        for prompt in ("Crea un scraper web", "Create a web scraper", "Corrige el error del sitio web", "Crea una función que sume"):
+            with self.subTest(prompt):
+                self.assertNotIn(self.decide(prompt, code, session=prompt)["recipe"], {"web-create", "desktop-create"})
+
     def test_the_owners_profile_and_experience_win_over_the_recipe(self):
         decision = self.decide("Mejora el diseño de esta página")
         self.assertEqual((decision["profile"], decision["profile_why"]), ("web", "declared in .standard.yml"))

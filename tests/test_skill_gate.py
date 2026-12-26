@@ -37,7 +37,8 @@ class SkillGate(unittest.TestCase):
 
     def test_the_skill_comes_from_the_recipe_or_from_narrow_words(self):
         for text, decision, skill in (
-                ("Mejora el diseño", WEB, "web-improve"), ("Corrige la ventana", {"intent": "work", "recipe": "windows-app"}, "desktop-improve"),
+                ("Mejora el diseño", WEB, "web-improve"), ("Crea una web", {"intent": "work", "recipe": "web-create"}, "web-improve"),
+                ("Haz una app", {"intent": "work", "recipe": "desktop-create"}, "desktop-improve"), ("Corrige la ventana", {"intent": "work", "recipe": "windows-app"}, "desktop-improve"),
                 ("Corrige el cálculo", {"intent": "work", "recipe": "windows-app"}, None), ("Corrige el bug", {"intent": "work", "recipe": "general-code"}, None),
                 ("Mejora este repo", {"intent": "work", "recipe": "general-code"}, "repo-improve"), ("modo profesor, qué es BigQuery", None, "gcp-tutor"),
                 ("¿Qué cambiarías?", None, None)):

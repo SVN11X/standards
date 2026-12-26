@@ -1775,6 +1775,20 @@ recipes:
     profile: null
     capabilities: [code-review, github, unit-test]
     proof: every finding names a line of the diff and the tests of the repository ran
+  - id: web-create
+    intents: [work]
+    # Matches with no signal, because a new site has no files yet. A gap word such as "scraper" does not match.
+    request: '\b(?:crea\w*|haz|hazme|hacer|dise[nñ]a\w*|construye\w*|genera\w*|arma\w*|desarrolla\w*|quiero|necesito|make|build|create|design|need|want)\s+(?:me\s+)?(?:(?:un|una|mi|el|la|a|an|my|the|new|nuev[oa]|simple|modern[oa]?|bonit[oa]|personal|static|est[aá]tic[oa]|responsive)\s+)+(?:sitio(?:\s+web)?|p[aá]gina(?:\s+web)?|landing(?:\s+page)?|portafolio|tienda\s+online|aplicaci[oó]n\s+web|app\s+web|website|web\s+(?:site|page|app)|web(?!\s+(?:scraper|api|server|service|socket|worker|hook|crawler)))\b'
+    profile: web
+    experience: true
+    capabilities: [visual-design, browser-test, accessibility]
+    proof: the owner chose between two first screens with different layouts, and the main action works on a phone and a desktop with the keyboard
+  - id: desktop-create
+    intents: [work]
+    request: '\b(?:crea\w*|haz|hazme|hacer|dise[nñ]a\w*|construye\w*|genera\w*|desarrolla\w*|quiero|necesito|make|build|create|design|need|want)\s+(?:\w+\s+){0,2}(?:(?:aplicaci[oó]n|app|programa)\s+(?:de\s+escritorio|para\s+windows)|(?:desktop|windows)\s+app(?:lication)?)\b'
+    profile: software
+    capabilities: [unit-test, native-ui-test, desktop-ux, usability-test]
+    proof: a person can do the main task in the running executable, on Windows
   - id: web-experience
     intents: [work, review]
     signals_any: [web, static-web, react, vue, svelte, astro, next, pwa]
