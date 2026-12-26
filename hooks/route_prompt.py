@@ -178,6 +178,12 @@ def main() -> int:
         data["prompt"] = own_words(str(data.get("prompt") or ""))
     except Exception:  # noqa: BLE001 (fail open, the request must go through)
         pass
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import learn_capture
+        learn_capture.on_prompt(str(data.get("prompt") or ""), Path(data.get("cwd") or os.getcwd()))
+    except Exception:  # noqa: BLE001 (keeping feedback never blocks a request)
+        pass
     assigned_text = None
     continue_assigned = False
     try:

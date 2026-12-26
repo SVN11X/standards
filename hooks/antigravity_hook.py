@@ -354,6 +354,11 @@ def handle_pre_invocation(data: dict) -> dict:
             cleaned = route_prompt.own_words(last_input)
         except Exception:  # noqa: BLE001
             cleaned = last_input.strip()
+        try:
+            import learn_capture
+            learn_capture.on_prompt(cleaned, Path(cwd), client="antigravity")
+        except Exception:  # noqa: BLE001 (keeping feedback never blocks a request)
+            pass
         prompt_data = {"prompt": cleaned, "cwd": str(cwd), "session_id": raw_session}
         continue_assigned = False
         try:

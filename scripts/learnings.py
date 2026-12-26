@@ -14,6 +14,7 @@ Commands:
   list     show recorded learnings filtered by status, category, or repository
   digest   rank open learnings by multi-repo spread and recurrence
   promote  append recurring open learnings to docs/improvement-plan.md
+  close    close what a commit on main names or what nobody saw again in 30 days
   apply    mark a learning as resolved in standards
   dismiss  mark a learning as dismissed so it leaves the digest
 """
@@ -27,6 +28,7 @@ import json
 import os
 import re
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -46,8 +48,9 @@ except ImportError:  # pragma: no cover
     def scan_secrets(text: str) -> list[str]:
         return []
 
-CATEGORIES = ("model-routing", "error-pattern", "mcp", "workflow", "library", "rule")
+CATEGORIES = ("owner-feedback", "model-routing", "error-pattern", "mcp", "workflow", "library", "rule")
 STATUSES = ("open", "applied", "dismissed")
+EXPIRED = "not seen again in 30 days"
 CLIENTS = ("claude", "antigravity", "opencode", "unknown")
 
 SCHEMA = """
@@ -177,7 +180,7 @@ def record(
             if clean_repo not in repos:
                 repos.append(clean_repo)
             status = existing["status"]
-            if status == "applied":
+            if status == "applied" or (status == "dismissed" and existing["applied_in"] == EXPIRED):
                 status = "open"
             new_detail = clean_detail if len(clean_detail) > len(existing["detail"]) else existing["detail"]
             new_evidence = clean_evidence or existing["evidence"]
@@ -256,6 +259,42 @@ def dismiss_learning(learning_id: int, reason: str | None = None, db_file: Path 
         )
         db.commit()
         return cur.rowcount > 0
+
+
+CLOSES = re.compile(r"^Closes-learning:\s*(.+)$", re.IGNORECASE | re.MULTILINE)
+STALE_DAYS = 30
+
+
+def close_resolved(standards_repo: Path | None = None, db_file: Path | None = None, now: dt.datetime | None = None) -> dict:
+    """Close what is resolved. A commit on the main branch of standards with a line "Closes-learning: #12, #15"
+    applies those. A captured error nobody saw again in 30 days is dismissed. What the owner said never expires.
+    An item closed either way opens again when it comes back."""
+    closed = {"applied": [], "expired": []}
+    open_ids = {r["id"]: r for r in list_learnings(status="open", limit=10_000, db_file=db_file)}
+    if standards_repo is not None:
+        for ref in ("origin/main", "main"):
+            ran = subprocess.run(["git", "-C", str(standards_repo), "log", ref, "--grep=^Closes-learning:", "-i", "-n", "200",
+                                  "--format=%H%x1f%cI%x1f%B%x1e"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10)
+            if ran.returncode == 0:
+                break
+        for entry in (ran.stdout if ran.returncode == 0 else "").split("\x1e"):
+            parts = entry.strip().split("\x1f")
+            if len(parts) != 3:
+                continue
+            at = dt.datetime.fromisoformat(parts[1])
+            for ids in CLOSES.findall(parts[2]):
+                for number in map(int, re.findall(r"#(\d+)", ids)):
+                    row = open_ids.get(number)
+                    # Seen again after the commit means the fix did not hold, so it stays open.
+                    if row and dt.datetime.fromisoformat(row["updated"]) <= at and apply_learning(number, parts[0][:12], db_file):
+                        closed["applied"].append(number)
+                        del open_ids[number]
+    limit = (now or dt.datetime.now(dt.timezone.utc)) - dt.timedelta(days=STALE_DAYS)
+    for number, row in open_ids.items():
+        if row["category"] in ("error-pattern", "model-routing", "rule") and dt.datetime.fromisoformat(row["updated"]) < limit:
+            if dismiss_learning(number, EXPIRED, db_file):
+                closed["expired"].append(number)
+    return closed
 
 
 def _get_cursor(db: sqlite3.Connection, source: str) -> str:
@@ -369,6 +408,9 @@ def standards_startup_digest(limit: int = 5, script_path: Path | None = None, db
         return None
     if not rows:
         return None
+    # One complaint from the owner matters more than a tool error seen many times.
+    said = list_learnings(status="open", category="owner-feedback", limit=3, db_file=db_file)
+    rows = (said + [r for r in rows if r["category"] != "owner-feedback"])[:limit]
     recurring = sum(1 for r in rows if r["occurrences"] >= 2 or len(r["repos"]) >= 2)
     cmd = f'python "{script_path}"' if script_path else "python scripts/learnings.py"
     lines = [f"Cross-repo learnings waiting for standards ({len(rows)} shown, {recurring} recurring):"]
@@ -379,7 +421,7 @@ def standards_startup_digest(limit: int = 5, script_path: Path | None = None, db
         lines.append(f"- [#{row['id']} {row['category']}, {row['occurrences']}x in {repos}{extra}{target}] {row['title']}")
     lines.append(
         f"Inspect with `{cmd} digest`, promote recurring items with `{cmd} promote`, "
-        f"and close fixed ones with `{cmd} apply <id> --commit <sha>`."
+        "and close a fixed one with a line `Closes-learning: #<id>` in the commit. It closes when the commit reaches main."
     )
     return "\n".join(lines)
 
@@ -390,11 +432,12 @@ def repo_warnings(repo_name: str, limit: int = 3, db_file: Path | None = None) -
         rows = list_learnings(status="open", min_count=2, limit=25, db_file=db_file)
     except (OSError, sqlite3.Error):
         return None
-    relevant = [
+    said = [r for r in list_learnings(status="open", category="owner-feedback", limit=200, db_file=db_file) if repo_name in r["repos"]][:2]
+    relevant = said + [
         r for r in rows
         if r["category"] in ("error-pattern", "workflow", "rule")
         and (repo_name in r["repos"] or len(r["repos"]) >= 2)
-    ][:limit]
+    ][:max(0, limit - len(said))]
     if not relevant:
         return None
     lines = ["Recurring cross-repo lessons to avoid repeating here:"]
@@ -405,7 +448,8 @@ def repo_warnings(repo_name: str, limit: int = 3, db_file: Path | None = None) -
 
 def promote(plan_path: Path, min_count: int = 2, db_file: Path | None = None) -> list[dict]:
     """Append recurring open learnings into docs/improvement-plan.md without duplicating existing items."""
-    rows = list_learnings(status="open", min_count=min_count, limit=20, db_file=db_file)
+    # The plan is a public file, and the owner's own words stay on this machine.
+    rows = [r for r in list_learnings(status="open", min_count=min_count, limit=20, db_file=db_file) if r["category"] != "owner-feedback"]
     if not rows:
         return []
     existing = plan_path.read_text(encoding="utf-8", errors="ignore") if plan_path.is_file() else "# Improvement plan\n\n"
@@ -455,6 +499,8 @@ def main(argv: list[str] | None = None) -> int:
     rec.add_argument("--target", default=None)
     rec.add_argument("--evidence", default=None)
 
+    close = sub.add_parser("close", help="close learnings a commit on main names, and errors not seen again in 30 days")
+    close.add_argument("--repo", type=Path, default=HERE.parent, help="the standards repository")
     harv = sub.add_parser("harvest", help="harvest new failed runs and cache misses")
     harv.add_argument("--repo", type=Path, default=Path.cwd())
     harv.add_argument("--client", choices=CLIENTS, default="unknown")
@@ -499,6 +545,10 @@ def main(argv: list[str] | None = None) -> int:
             print(err, file=sys.stderr)
             return 1
         print(f"recorded learning #{row['id']} ({row['occurrences']}x): {row['title']}")
+        return 0
+    if args.command == "close":
+        res = close_resolved(args.repo.resolve())
+        print(f"applied {res['applied'] or 'none'}, expired {res['expired'] or 'none'}")
         return 0
     if args.command == "harvest":
         res = harvest(args.repo.resolve(), client=args.client)
