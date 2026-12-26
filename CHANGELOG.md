@@ -9,6 +9,9 @@ All notable changes to this standard are documented here. The format follows [Ke
 - `skills/web-improve/references/layouts.md` and `gallery/layouts.html`: bento grid, split screen, masonry, full-bleed hero and asymmetric editorial, with when to use each one, when not, and working CSS.
 - Recipes `web-create` and `desktop-create`. A request such as "crea una web para mi portafolio" went to `general-code`, or to no recipe in an empty folder, so no design skill loaded.
 
+- `references/named-effects.md` and `gallery/effects.html`: scroll carousel, text letter by letter, odometer, magnetic button, pointer preview and fly to the bag, plus loading shapes, detailed confirmations, thousands separators and filter chips. `tests/web/effects.test.mjs` checks them in a browser.
+- Radar entries: Graphify, CLI-Anything, OhMyGame and Bruma Motion Lab at assess, llm.asm at hold.
+
 ### Fixed
 
 - `learn_capture.py` also runs on `PostToolUseFailure`. Claude Code sends a failed command there and not to `PostToolUse`, so most failures never reached the learning store.

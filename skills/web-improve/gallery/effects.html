@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Named effects in one shop</title>
+<meta name="description" content="Six named motion effects and four interface details of the web-improve skill, working together.">
+<style>
+:root {
+  --space-1: 0.5rem; --space-2: 1rem; --space-3: 1.5rem; --space-4: 3rem;
+  --text-m: 1rem; --text-l: 1.375rem; --text-xl: clamp(2.25rem, 1.4rem + 4vw, 4.5rem);
+  --radius: 0.75rem; --radius-full: 999px;
+  --duration-fast: 150ms; --duration-base: 300ms; --duration-slow: 600ms; --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --paper: #f3f1ea; --surface: #ffffff; --ink: #20211d; --muted: #595a52; --line: #c9c7bb; --accent: #a33a1d; --on-accent: #ffffff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: var(--text-m)/1.5 system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wide { max-width: 70rem; margin: 0 auto; padding: 0 var(--space-2); }
+.top { position: sticky; top: 0; z-index: 3; background: var(--paper); border-bottom: 1px solid var(--line); }
+.top .wide { display: flex; justify-content: space-between; align-items: center; min-height: 3.5rem; }
+h1 { font-size: var(--text-m); }
+h2 { font-size: var(--text-l); margin-bottom: var(--space-2); }
+.bag { padding: var(--space-1) var(--space-2); border: 1px solid var(--ink); border-radius: var(--radius-full); }
+
+/* A drawn notebook stands in for a photo. */
+.item { background: var(--cover, #35544a); border-radius: 4% 8% 8% 4%; box-shadow: inset 0.6em 0 0 rgb(0 0 0 / 0.25), 0 1.2em 2em -1em rgb(0 0 0 / 0.5); }
+
+/* 1. Carousel tied to the scroll. The scene is tall only when motion is allowed. */
+.scene .pin { position: relative; min-height: 34rem; overflow: hidden; display: grid; align-items: center; }
+.motion .scene { height: 320vh; }
+.motion .scene .pin { position: sticky; top: 3.5rem; height: calc(100vh - 3.5rem); }
+.scene .wide { width: 100%; display: grid; gap: var(--space-3); }
+.info { position: relative; z-index: 1; display: grid; gap: var(--space-2); justify-items: start; align-content: center; }
+.wheel { position: relative; height: 15rem; }
+.wheel .item { position: absolute; left: 50%; top: 50%; width: 8.5rem; height: 12rem; margin: -6rem 0 0 -4.25rem; will-change: transform; }
+.dots { display: flex; gap: var(--space-1); }
+.dots button { width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: var(--radius-full); background: var(--surface); }
+.dots [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+@media (min-width: 48rem) {
+  .scene .wide { grid-template-columns: 1fr 1fr; }
+  .wheel { height: 28rem; order: 2; }
+  .wheel .item { width: 15rem; height: 21rem; margin: -10.5rem 0 0 -7.5rem; }
+}
+
+/* 2. Text letter by letter. Screen readers get the hidden copy, once and whole. */
+.name { font-size: var(--text-xl); line-height: 1.05; min-height: 2.1em; }
+.name .word { display: inline-block; white-space: nowrap; }
+.name .letter { display: inline-block; }
+.motion .name .letter { animation: rise var(--duration-slow) var(--ease-out) both; animation-delay: calc(var(--i) * 22ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(0.5em); } }
+
+/* 3. Odometer. */
+.price { font-size: var(--text-l); font-variant-numeric: tabular-nums; display: inline-flex; line-height: 1.4; }
+.price .digit { height: 1.4em; overflow: hidden; }
+.price .strip { display: block; transform: translateY(calc(var(--d) * -1.4em)); }
+.motion .price .strip { transition: transform var(--duration-slow) var(--ease-out); }
+.price .strip::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; white-space: pre; display: block; }
+
+/* 4. Magnetic button: the face moves, the button that reacts does not. */
+.magnet { border: 0; background: none; padding: 0; border-radius: var(--radius-full); }
+.magnet .face { display: block; padding: 0.8rem 1.75rem; border-radius: inherit; background: var(--accent); color: var(--on-accent); transform: translate(var(--mx, 0), var(--my, 0)); }
+.motion .magnet .face { transition: transform var(--duration-fast) var(--ease-out); }
+.confirm { min-height: 3em; color: var(--muted); }
+
+/* 5. Preview that follows the pointer. On touch the picture sits in the row. */
+.list { margin: var(--space-4) auto; }
+.rows a { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; min-height: 4.5rem; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+.rows .item { width: 2.25rem; height: 3.1rem; font-size: 0.4rem; }
+.follow { position: fixed; left: 0; top: 0; width: 9rem; height: 12.5rem; z-index: 2; pointer-events: none; opacity: 0; clip-path: circle(0); }
+.motion .follow { transition: clip-path var(--duration-base) var(--ease-out), opacity var(--duration-fast); }
+.follow[data-on="true"] { opacity: 1; clip-path: circle(100%); }
+
+/* 6. Fly to the bag. */
+.flyer { position: fixed; z-index: 4; pointer-events: none; }
+
+/* Details: active filters, thousands separators, loading shape. */
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); min-height: 2.75rem; }
+.filters button { min-height: 2.75rem; padding: 0 var(--space-2); border: 1px solid var(--accent); border-radius: var(--radius-full); background: var(--surface); }
+.results { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); min-height: 6.5rem; margin-top: var(--space-1); }
+.results li { display: grid; grid-template-columns: 3.4rem 1fr; gap: var(--space-2); align-items: center; padding: var(--space-2); background: var(--surface); border-radius: var(--radius); min-height: 6.5rem; }
+.results .item { height: 4.5rem; font-size: 0.5rem; }
+.bone { background: var(--line); border-radius: 0.25rem; }
+.results .bone.cover { height: 4.5rem; }
+.results .bone.line { height: 0.9rem; margin: 0.35rem 0; }
+.results .bone.short { width: 55%; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wide"><h1>Sample stationery shop</h1><p class="bag" id="bag">Bag: <span id="count">0</span></p></div></header>
+<main>
+<section class="scene" id="scene" aria-label="Featured notebooks">
+  <div class="pin"><div class="wide">
+    <div class="wheel" id="wheel" aria-hidden="true"></div>
+    <div class="info">
+      <h2 class="name" id="name">Field notebook</h2>
+      <p class="price" id="price">$12,500</p>
+      <button type="button" class="magnet" id="add"><span class="face">Add to bag</span></button>
+      <p class="confirm" id="confirm" role="status"></p>
+      <div class="dots" id="dots" role="group" aria-label="Choose a notebook"></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="wide list" aria-labelledby="goes">
+  <h2 id="goes">Goes well with it</h2>
+  <ul class="rows" id="rows">
+    <li><a href="#results" style="--cover: #7a3b2e"><span class="item"></span>Pocket sketchbook<span>$8,900</span></a></li>
+    <li><a href="#results" style="--cover: #2f4a73"><span class="item"></span>Dotted planner<span>$15,200</span></a></li>
+    <li><a href="#results" style="--cover: #8a6a1f"><span class="item"></span>Music manuscript<span>$10,400</span></a></li>
+  </ul>
+</section>
+
+<section class="wide list" aria-labelledby="all">
+  <h2 id="all">All notebooks</h2>
+  <div class="filters" id="filters" role="group" aria-label="Active filters"></div>
+  <p id="total" role="status"></p>
+  <ul class="results" id="results"></ul>
+</section>
+</main>
+<div class="follow item" id="follow" aria-hidden="true"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const items = [
+  { name: "Field notebook", price: 12500, cover: "#35544a", size: "A5", paper: "Ruled" },
+  { name: "Studio notebook", price: 18900, cover: "#a33a1d", size: "A4", paper: "Plain" },
+  { name: "Travel notebook", price: 9700, cover: "#2f4a73", size: "A5", paper: "Plain" },
+  { name: "Archive notebook", price: 1250000, cover: "#5b4a6b", size: "A4", paper: "Ruled" },
+];
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+let current = -1;
+let bag = 0;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/* 1. Carousel */
+const covers = items.map((item) => { const c = el("div", "item"); c.style.setProperty("--cover", item.cover); $("wheel").append(c); return c; });
+const dots = items.map((item, i) => {
+  const b = el("button", "", String(i + 1));
+  b.type = "button"; b.setAttribute("aria-label", item.name);
+  b.addEventListener("click", () => goTo(i)); $("dots").append(b); return b;
+});
+function place(position) {
+  covers.forEach((cover, i) => {
+    const d = i - position;
+    cover.style.transform = `translate(${d * 85}%, ${d * d * 14}%) rotate(${d * 16}deg) scale(${1 - Math.min(0.5, Math.abs(d) * 0.22)})`;
+    cover.style.zIndex = String(10 - Math.round(Math.abs(d)));
+  });
+  show(clamp(Math.round(position), 0, items.length - 1));
+}
+const room = () => $("scene").offsetHeight - innerHeight;
+function goTo(i) {
+  if (reduced.matches) return place(i);
+  scrollTo({ top: $("scene").offsetTop + (room() * i) / (items.length - 1), behavior: "smooth" });
+}
+let queued = false;
+function onScroll() {
+  if (queued || reduced.matches) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; place(clamp((scrollY - $("scene").offsetTop) / room(), 0, 1) * (items.length - 1)); });
+}
+
+/* 2 and 3. Name and price of the item in front */
+function show(i) {
+  if (i === current) return;
+  current = i;
+  dots.forEach((dot, k) => dot.setAttribute("aria-pressed", String(k === i)));
+  const letters = el("span"); letters.setAttribute("aria-hidden", "true");
+  let n = 0;
+  items[i].name.split(" ").forEach((word, w) => {
+    if (w) letters.append(" ");
+    const box = el("span", "word");
+    for (const char of word) { const s = el("span", "letter", char); s.style.setProperty("--i", n++); box.append(s); }
+    letters.append(box);
+  });
+  $("name").replaceChildren(el("span", "visually-hidden", items[i].name), letters);
+  odometer(money.format(items[i].price));
+}
+function odometer(text) {
+  const price = $("price");
+  const old = [...price.querySelectorAll(".strip")].map((s) => s.style.getPropertyValue("--d")).reverse();
+  const strips = [];
+  const digits = el("span"); digits.setAttribute("aria-hidden", "true"); digits.style.display = "inline-flex";
+  for (const char of text) {
+    if (!/\d/.test(char)) { digits.append(el("span", "", char)); continue; }
+    const strip = el("span", "strip");
+    const digit = el("span", "digit"); digit.append(strip); digits.append(digit); strips.push([strip, char]);
+  }
+  strips.reverse().forEach(([strip], k) => strip.style.setProperty("--d", old[k] ?? 0));
+  price.replaceChildren(el("span", "visually-hidden", text), digits);
+  price.offsetHeight; // the strips start from the old digits
+  strips.forEach(([strip, char]) => strip.style.setProperty("--d", char));
+}
+
+/* 4. Magnetic button */
+const add = $("add");
+const pull = (x, y) => { add.style.setProperty("--mx", `${x}px`); add.style.setProperty("--my", `${y}px`); };
+add.addEventListener("pointermove", (event) => {
+  if (reduced.matches || event.pointerType !== "mouse") return;
+  const box = add.getBoundingClientRect();
+  pull(clamp((event.clientX - box.left - box.width / 2) * 0.2, -10, 10), clamp((event.clientY - box.top - box.height / 2) * 0.3, -8, 8));
+});
+add.addEventListener("pointerleave", () => pull(0, 0));
+
+/* 6. Fly to the bag. The bag and the message change at once, and the flight only illustrates it. */
+add.addEventListener("click", () => {
+  const item = items[current];
+  bag += 1;
+  $("count").textContent = bag;
+  $("confirm").textContent = `${item.name}, ${money.format(item.price)}, is in your bag. You have ${bag} ${bag === 1 ? "item" : "items"}.`;
+  if (reduced.matches) return;
+  const from = covers[current].getBoundingClientRect();
+  const to = $("bag").getBoundingClientRect();
+  const flyer = el("div", "item flyer");
+  flyer.style.cssText = `--cover: ${item.cover}; left: ${from.left}px; top: ${from.top}px; width: ${from.width}px; height: ${from.height}px`;
+  document.body.append(flyer);
+  const x = to.left + to.width / 2 - from.left - from.width / 2;
+  const y = to.top + to.height / 2 - from.top - from.height / 2;
+  flyer.animate([
+    { transform: "none", opacity: 1 },
+    { transform: `translate(${x * 0.5}px, ${y * 0.5 - 60}px) rotate(12deg) scale(0.5)`, opacity: 1, offset: 0.55 },
+    { transform: `translate(${x}px, ${y}px) rotate(24deg) scale(0.08)`, opacity: 0.4 },
+  ], { duration: 600, easing: "cubic-bezier(0.4, 0, 0.6, 1)" }).finished.finally(() => flyer.remove());
+});
+
+/* 5. Preview that follows the pointer */
+const follow = $("follow");
+$("rows").addEventListener("pointermove", (event) => {
+  const row = event.target.closest("a");
+  if (!row || reduced.matches || !finePointer.matches) return;
+  follow.style.setProperty("--cover", row.style.getPropertyValue("--cover"));
+  follow.style.transform = `translate(${Math.min(event.clientX + 24, innerWidth - 160)}px, ${clamp(event.clientY - 100, 0, innerHeight - 200)}px)`;
+  follow.dataset.on = "true";
+});
+$("rows").addEventListener("pointerleave", () => { follow.dataset.on = "false"; });
+
+/* Details: every active filter is visible and one press removes it. The wait shows the shape of the result. */
+let filters = [["size", "A5"], ["paper", "Plain"]];
+let request = 0;
+function drawFilters() {
+  $("filters").replaceChildren(...filters.map(([key, value]) => {
+    const chip = el("button", "", `${value} ×`);
+    chip.type = "button"; chip.setAttribute("aria-label", `Remove filter ${value}`);
+    chip.addEventListener("click", () => {
+      filters = filters.filter(([k]) => k !== key);
+      drawFilters(); load();
+      ($("filters").querySelector("button") ?? $("all")).focus();
+    });
+    return chip;
+  }));
+}
+$("all").tabIndex = -1;
+function load() {
+  const mine = ++request;
+  const found = items.filter((item) => filters.every(([key, value]) => item[key] === value));
+  $("results").setAttribute("aria-busy", "true");
+  $("total").textContent = "Loading notebooks";
+  $("results").replaceChildren(...[0, 1].map(() => {
+    const li = el("li"); li.setAttribute("aria-hidden", "true");
+    const lines = el("div"); lines.append(el("div", "bone line"), el("div", "bone line short"));
+    li.append(el("div", "bone cover"), lines); return li;
+  }));
+  setTimeout(() => { // simulated wait
+    if (mine !== request) return;
+    $("results").setAttribute("aria-busy", "false");
+    $("total").textContent = `${found.length} ${found.length === 1 ? "result" : "results"}`;
+    $("results").replaceChildren(...found.map((item) => {
+      const li = el("li"); const cover = el("div", "item"); cover.style.setProperty("--cover", item.cover);
+      const text = el("div"); text.append(el("h3", "", item.name), el("p", "", money.format(item.price)));
+      li.append(cover, text); return li;
+    }));
+  }, 700);
+}
+
+function setMotion() {
+  document.documentElement.classList.toggle("motion", !reduced.matches);
+  pull(0, 0); follow.dataset.on = "false";
+  if (reduced.matches) place(Math.max(0, current)); else onScroll();
+}
+place(0); setMotion(); drawFilters(); load();
+reduced.addEventListener("change", setMotion);
+addEventListener("scroll", onScroll, { passive: true });
+addEventListener("resize", onScroll);
+</script>
+</body>
+</html>

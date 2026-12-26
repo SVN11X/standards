@@ -110,7 +110,7 @@ Eleven small patterns for buttons, forms, links, values and sections. Patterns 1
 - Events: the heading enters the view.
 - States: waiting below the view, shown.
 - Behavior: the page is readable as it is: the script hides a heading only when motion is allowed, `IntersectionObserver` exists and the heading is still below the view. It moves once, as a whole line, with opacity and a short translate. A heading already in view when the page loads is shown at once.
-- Never split a heading into one element per letter or word: a screen reader then reads it in pieces.
+- Do not split a heading into letters or words: a screen reader then reads it in pieces. The one exception is a short name that changes, with the hidden copy described in `named-effects.md`.
 - Reduced motion: it is never hidden.
 - Use it on a few section headings of a long page. Never on body text, forms or anything the reader needs to act.
 
