@@ -422,12 +422,12 @@ entries:
     status: assess
     profiles: [software, data-ai, web]
     kind: tool
-    license: not verified
-    cost: not verified
-    privacy: not verified
+    license: MIT
+    cost: free, each provider needs its own free key
+    privacy: every request goes to a free provider, whose terms may allow training on it. Keys are kept encrypted on the machine
     expression: []
-    notes: "Optional gateway that routes requests among free providers. First candidate to evaluate as a backend. Listening on localhost does not make it local: the requests go to remote providers, so orchestrate.py counts any gateway as remote. Before trial: prove with a fake server that it can be limited to an allowed list of provider and model before anything is sent, that its internal fallback stays inside that list, which provider answered, and that no charge is possible. Keep fusion and caching of private data off. The adapter and these four checks pass against a fake gateway (tests/test_gateway.py), the real service is still unproven."
-    evaluated: 2026-11-10
+    notes: "Optional gateway that routes requests among free providers. First candidate to evaluate as a backend. Listening on localhost does not make it local: the requests go to remote providers, so orchestrate.py counts any gateway as remote. Before trial: prove with a fake server that it can be limited to an allowed list of provider and model before anything is sent, that its internal fallback stays inside that list, which provider answered, and that no charge is possible. Keep fusion and caching of private data off. The adapter and these four checks pass against a fake gateway (tests/test_gateway.py), the real service is still unproven. README read on 2026-12-26: it answers in the format of Claude Code, but the models are not Claude, there are no frontier models, answers get worse late in the day as limits run out, and its author says it is for personal experiments and not for production."
+    evaluated: 2026-12-26
   - name: Paperclip
     url: https://github.com/paperclipai/paperclip
     status: assess
@@ -2163,6 +2163,28 @@ entries:
     privacy: the topic goes to each social network or search service it asks
     expression: []
     notes: Researches recent posts about a topic in Reddit, X, YouTube and others. Overlaps Agent-Reach. Posts are opinions and not evidence. Move to trial after audit-before-install, only with sources that need no account.
+    evaluated: 2026-12-26
+  - name: Open Code Review
+    url: https://github.com/alibaba/open-code-review
+    status: assess
+    profiles: [software, data-ai, web]
+    kind: tool
+    license: Apache-2.0
+    cost: free, native mode needs a model key, delegation mode uses the agent the owner already has
+    privacy: the diff goes to the chosen model. Telemetry through OpenTelemetry was not checked
+    expression: []
+    notes: Alibaba's review tool. A program picks the files and the lines and the model only reasons. The figures of the video, almost 5 times the precision and 9 times fewer tokens, are its own benchmark, and it finds fewer defects in total. That idea is now in `review.py --check` and the code-review skill, without installing it. Move to trial in delegation mode after audit-before-install, on three merged pull requests with known defects.
+    evaluated: 2026-12-26
+  - name: Superpowers
+    url: https://github.com/obra/superpowers
+    status: assess
+    profiles: [software, data-ai, web, hardware]
+    kind: skill
+    license: MIT
+    cost: free
+    privacy: text files for the agent
+    expression: []
+    notes: Set of skills with systematic-debugging, the name shown in a video from useskillpedia.com. The video gives no repository, so it was matched by name. Its core, reproduce, name the cause, change one thing, stop after three failed fixes, is one line of the generated AGENTS.md. The whole set overlaps the skills of this standard, so do not install both.
     evaluated: 2026-12-26
   - name: Bruma Motion Lab
     url: https://github.com/VKevinxz/bruma-motion-lab

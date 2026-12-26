@@ -7,6 +7,9 @@ All notable changes to this standard are documented here. The format follows [Ke
 ### Added
 
 - `scripts/sync_repos.py`: after a release, one pull request in each repository that is behind, with an exact pin and a regenerated `AGENTS.md`. The release runs it, so no major tag has to be moved and no `AGENTS.md` is left old.
+- `review.py DIFF --check REPORT.json`: without a model, says which changed files a review did not cover and drops findings whose quote is not on the cited line. The code-review skill uses it for large changes.
+- Generated `AGENTS.md` asks for the cause of a bug before any edit, one change at a time, and a stop after three failed fixes.
+- Radar entries: Open Code Review and Superpowers at assess. FreeLLMAPI has its license, cost and limits.
 
 ### Fixed
 
