@@ -23,7 +23,7 @@ Its `experience` option names the web sub-profile that leads the site. Read `ref
 
 ## A new site or page
 
-Before any markup, write down what the page is for, who visits it, its real content and its one main action. Name the layout of each section with `references/layouts.md`, then build two versions of the first screen that differ in layout, not only in color, and show both to the owner. Steps 4 to 7 apply as for an existing site.
+Before any markup, write down what the page is for, who visits it, its real content and its one main action. Turn a vague request into named parts with `references/interface-names.md`. Name the layout of each section with `references/layouts.md`, then build two versions of the first screen that differ in layout, not only in color, and show both to the owner. Steps 4 to 7 apply as for an existing site.
 
 ## 1. Inventory without changing anything
 
@@ -66,6 +66,7 @@ When the site teaches something, such as a diagram, a model, a simulation or tec
 - Use motion only to show continuity, state or cause. Always respect `prefers-reduced-motion`, in CSS and in the JavaScript that animates. `references/motion-and-foundations.md` lists what motion must survive, the foundations (tokens, native CSS first, fonts, empty states, first visit) and when a library is justified.
 - For buttons, microinteractions, changing values and section headings, copy a pattern from `references/interaction-patterns.md`. Patterns 1 to 6 and 9 to 11 run in `gallery/index.html`, which opens straight from the file on a computer or a phone. Patterns 7 and 8 (form and link preview) are written out without a demo.
 - Name the layout of every section you add or restructure with `references/layouts.md`. Its CSS runs in `gallery/layouts.html`.
+- When the owner describes a part without its name ("la barra que se queda fija", "el avisito que sale"), find it in `references/interface-names.md`.
 - For a loading list, a confirmation, prices, filters or an expressive effect asked for by name (scroll carousel, odometer, magnetic button, fly to the bag), read `references/named-effects.md`. All of them run in `gallery/effects.html`.
 - A structural redesign shows two short versions with real content. Record the owner's choice and its reason in `DESIGN.md` under Examples.
 - Choose technology with the matrix in `references/stack-and-hosting.md`: the simplest option that meets the goal. Prefer tools marked adopt or trial in the radar of the standard, and only those whose expression levels include the one in `DESIGN.md`. A tool outside the radar is evaluated with tool-radar first.

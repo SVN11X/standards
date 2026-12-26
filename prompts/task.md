@@ -12,6 +12,7 @@ Task:
 - Why:
 - Where:
 - Do not touch:
+- Method (what an experienced person checks first, with which tools and in what order. If I leave it empty, propose it before you start):
 - Done when:
 - If unsure: ask before acting, or pick the most reversible option and record it.
 

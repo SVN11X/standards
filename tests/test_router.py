@@ -89,6 +89,11 @@ class ClassifyTests(unittest.TestCase):
         ("Find a free photo of a data center", "work"), ("La ventana tarda en cargar, mejora el rendimiento", "work"),
         ("El botón falla, arréglalo", "work"), ("Los cambios no se guardan, ¿por qué?", "query"),
         ("Esto está lento y no sé por qué", "other"),
+        ("Quiero una web para mi portafolio", "work"), ("quiero un acordeón para las preguntas", "work"),
+        ("que la barra de arriba se quede fija al bajar", "work"), ("Quiero que la barra quede fija", "work"),
+        ("I need a sticky header", "work"), ("Quiero un resumen del repositorio", "other"), ("que es un marquee", "query"),
+        ("Quiero que me expliques esto", "other"), ("¿Que la barra quede fija es buena idea?", "query"),
+        ("que la barra quede fija es buena idea?", "query"), ("Necesito una revisión del PR", "review"),
     ]
 
     def test_orders_questions_reviews_setups_and_publications(self):

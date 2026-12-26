@@ -110,6 +110,15 @@ SPEECH_VERB = re.compile(r"^(avisa|avísale|avisale|dile|díselo|escríbele|escr
 SEND_VERB = re.compile(r"^(manda|mándale|mandale|mandar|envía|envia|envíale|enviale|enviar|send|message)\b")
 MESSAGE_NOUN = re.compile(r"\b(mensaje|mensajes|message|messages|aviso|nota|note)\b")
 SESSION_OBJECT = re.compile(r"\b(sesión|sesion|sesiones|session|sessions|peer|peers|peerbox|opencode|agente|agentes|agent|agents)\b")
+# A wish names the thing and not the action: "quiero una web", "que la barra de arriba se quede fija". Wishing for an
+# explanation is still a question.
+WISH = re.compile(r"^(quiero|quisiera|necesito|me gustaría|i want|i need|i would like|i'd like)\s+"
+                  r"(un|una|unos|unas|el|la|los|las|otro|otra|más|mas|an?|the|some|another|more)\s+(\w+)")
+WISH_ANSWER = re.compile(r"^(resumen|explicaci[oó]n|respuesta|opini[oó]n|ejemplos?|consejos?|ayuda|ideas?|informaci[oó]n|recomendaci[oó]n|"
+                         r"lista|comparaci[oó]n|an[aá]lisis|summary|explanation|answer|opinion|examples?|advice|help|information|"
+                         r"recommendation|list|comparison|analysis)$")
+WISH_STATE = re.compile(r"^que\s+(el|la|los|las|mi|mis|cada)\s+\w+.*\b(quede|queden|sea|sean|esté|estén|aparezca|aparezcan|salga|salgan|"
+                        r"abra|abran|cierre|cierren|mueva|muevan|vea|vean|tenga|tengan|cargue|carguen|funcione|funcionen)\b")
 CONTINUE = re.compile(r"^(también|tambien|además|ademas|y |pero |mejor |en vez|no,|sí,|si,|also|and |but |instead|actually|wait)\b")
 THIRD_PARTY = ("remote",)
 # A request that names who should do the work, such as "con Colibri". The router then says which model that executor
@@ -176,6 +185,8 @@ def classify(prompt: str) -> tuple[str, str]:
         return "message", "asks to send a message to another session"
     if READY.search(text) and CHANGE_OBJECT.search(text):
         return "review", "asks whether a change is ready to merge"
+    if WISH_STATE.match(re.sub(r"^(quiero|necesito)\s+", "", first_sentence(prompt))) and not text.endswith("?"):
+        return "work", "says how something must end up"
     if not polite and QUESTION.match(text):
         return "query", f"starts with the question word '{QUESTION.match(text).group(1)}'"
     if ASK.match(text):
@@ -195,6 +206,11 @@ def classify(prompt: str) -> tuple[str, str]:
     found = sorted((m.start(), name, m.group(0)) for name, m in (("publish", PUBLISH.search(lead)), ("review", REVIEW.search(lead))) if m)
     if found:
         return found[0][1], f"asks to '{found[0][2]}'"
+    wish = WISH.match(text)
+    if wish and re.match(r"(revisi[oó]n|auditor[ií]a|review|audit)$", wish.group(3)):
+        return "review", f"asks for a review: '{wish.group(0)}'"
+    if wish and not WISH_ANSWER.match(wish.group(3)) and not text.endswith("?"):
+        return "work", f"asks for a result: '{wish.group(0)}'"
     if text.endswith("?"):
         return "query", "ends with a question mark"
     return "other", "no order, question or review was recognized"
