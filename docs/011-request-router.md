@@ -52,6 +52,8 @@ The first recipes:
 
 | Recipe | Fits | Capabilities | Done means |
 | --- | --- | --- | --- |
+| `web-create` | A request to create a site or page, also in an empty folder | visual-design, browser-test, accessibility | The owner chose between two layouts and the main action works on a phone and a desktop |
+| `desktop-create` | A request to create a desktop app, also in an empty folder | unit-test, native-ui-test, desktop-ux, usability-test | A person does the main task in the running executable |
 | `web-experience` | A web folder and words about design, the page or attention | visual-design, browser-test, accessibility, unit-test | The main activity works on a phone and a desktop, with the keyboard |
 | `web-fix` | A web folder and a fix verb | code-navigation, browser-test, unit-test | A test that fails without the change passes with it |
 | `windows-app` | Windows or desktop code | code-navigation, unit-test, native-ui-test | The failure is fixed in the window of the executable, on Windows |

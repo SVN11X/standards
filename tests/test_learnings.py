@@ -190,6 +190,14 @@ class LearningsTests(unittest.TestCase):
         added_second = learnings.promote(plan, min_count=2)
         self.assertEqual(len(added_second), 0)
 
+    def test_a_failed_claude_command_is_captured(self):
+        groups = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PostToolUseFailure"]
+        self.assertIn("learn_capture.py", groups[0]["hooks"][0]["command"])
+        event = {"hook_event_name": "PostToolUseFailure", "tool_name": "Bash", "cwd": str(self.repo_a), "session_id": "s",
+                 "tool_input": {"command": "python app.py"}, "error": "Exit code 1\nModuleNotFoundError: No module named 'pydantic'"}
+        subprocess.run([sys.executable, str(ROOT / "hooks" / "learn_capture.py"), "bash"], input=json.dumps(event), text=True, check=True)
+        self.assertEqual([r["title"] for r in learnings.list_learnings()], ["Missing Python module: pydantic"])
+
     def test_antigravity_plugin_bundles_model_gate_and_learnings_hooks(self):
         out = self.root / "ag-plugin"
         standard.cmd_antigravity_plugin(out)

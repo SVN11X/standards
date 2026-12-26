@@ -25,6 +25,7 @@ import model_gate  # noqa: E402
 
 RECIPE_SKILLS = {
     "repo-onboarding": "repo-setup", "pr-review": "code-review", "web-experience": "web-improve",
+    "web-create": "web-improve", "desktop-create": "desktop-improve",
     "learning-site": "web-improve", "docs-academic": "docs-review", "web-motion-upgrade": "motion-create",
     "video-explainer": "motion-create", "repo-launch-video": "motion-create", "technical-explainer": "motion-create",
     "scene-3d-web": "motion-create", "scene-3d-blender": "motion-create", "media-asset-prep": "motion-create",

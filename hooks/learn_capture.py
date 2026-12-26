@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Automatic cross-repo learning capture hook for Claude Code and Antigravity.
 
-Runs on PostToolUse (Bash / PowerShell / run_command) and Stop:
+Runs on PostToolUse, PostToolUseFailure (Bash / PowerShell / run_command) and Stop:
 - Marks delegation activity in model_gate when orchestrate.py delegate / execute.py /
   plan_autopilot.py runs so direct edits after delegation are not nudged again.
 - Captures high-signal failing command patterns (standard.py check errors, missing modules,
@@ -81,7 +81,8 @@ def _extract_command_and_result(data: dict) -> tuple[str, str, int | None]:
     command = str(tool_input.get("command") or tool_input.get("CommandLine") or "")
     resp = data.get("tool_response")
     if resp is None:
-        resp = data.get("toolResult") or data.get("result") or ""
+        # A failed command reaches PostToolUseFailure, with its text in "error" and "Exit code N" on the first line.
+        resp = data.get("toolResult") or data.get("result") or data.get("error") or ""
     exit_code: int | None = None
     output = ""
     if isinstance(resp, dict):
@@ -94,9 +95,9 @@ def _extract_command_and_result(data: dict) -> tuple[str, str, int | None]:
         output = "\n".join(p for p in parts if p)
     elif isinstance(resp, str):
         output = resp
-        match = re.search(r"Command exited with code (\d+)", output)
+        match = re.search(r"Command exited with code (\d+)|\AExit code (\d+)", output)
         if match:
-            exit_code = int(match.group(1))
+            exit_code = int(match.group(1) or match.group(2))
     return command, output, exit_code
 
 
