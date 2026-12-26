@@ -2041,18 +2041,18 @@ entries:
     cost: free CLI, with a paid hosted service
     privacy: code is parsed on the machine. Docs, PDFs and images go to the model of the assistant or of a configured key
     expression: []
-    notes: Builds a graph of a repository that an agent queries instead of reading files. Overlaps agentgrep and Serena MCP. Its installer adds hooks that run before search and read tools, which can clash with the hooks of this standard. The saving of 4.2 times in tokens comes from one question in a video. Move to trial after audit-before-install and the same five questions in one repository with and without it, comparing tokens and right answers.
+    notes: Builds a graph of a repository that an agent queries instead of reading files. Overlaps agentgrep and Serena MCP. Its installer adds hooks that run before search and read tools, which can clash with the hooks of this standard. Partial audit of 0.9.134 on 2026-12-26. The package equals its source and has a GitHub attestation, and an update of a copy of this repository ran with the network and outside writes blocked. The 129,000 lines were not read in full, so the verdict is pending. Five questions on that copy, without ripgrep installed, gave fewer tokens in three, but `importers` missed the hooks that import learnings.py inside a function and `callers` missed a call in a test. The broad query used 1,679 tokens against 284 for grep and did not list pick_recipe. Never use it alone to decide what a change breaks, and never run its installer. Move to trial when those two answers are right.
     evaluated: 2026-12-26
   - name: CLI-Anything
     url: https://github.com/HKUDS/CLI-Anything
-    status: assess
+    status: trial
     profiles: [software, hardware, web]
     kind: tool
     license: Apache-2.0
     cost: free
     privacy: depends on each CLI. Some wrap online services
     expression: []
-    notes: Generates a command line, tests and a skill for a desktop program such as Blender, FreeCAD, GIMP or draw.io, and has a registry of ready ones. The registry installs contributed packages through pip, npm or brew, so every one needs audit-before-install, and an agent never installs from it by itself. Move to trial with one program that a repository already needs and that has no command line of its own.
+    notes: Generates a command line, tests and a skill for a desktop program such as Blender, FreeCAD, GIMP or draw.io, and has a registry of ready ones. The registry installs contributed packages through pip, npm or brew, so every one needs audit-before-install, and an agent never installs from it by itself. The plugin folder was read in full on 2026-12-26 at commit 34f5195, with no hooks, network or processes in its code, and only that folder is installed. cli-hub stays out because it includes analytics. The generated CLI is new code that needs its own review, and the publish step to PyPI waits for the owner. Move to adopt after one CLI is used in a repository.
     evaluated: 2026-12-26
   - name: OhMyGame
     url: https://github.com/WhiteTowerAI/ohmygame
@@ -2061,9 +2061,9 @@ entries:
     kind: app
     license: Apache-2.0
     cost: free, the models use the keys or subscription of the owner
-    privacy: projects and keys stay on the machine, prompts go to the chosen provider. Its README says it sends no usage data
+    privacy: projects and keys stay on the machine, prompts go to the chosen provider. Its README says it sends no usage data, but its code sends it to PostHog, and crash reports to Sentry, when a build sets those addresses. What the published build sets was not checked. DO_NOT_TRACK turns both off
     expression: [expressive]
-    notes: Desktop studio that makes games with an agent, web games with Phaser or Three.js first. The Windows build is not signed, and its installer is a script piped to the shell. No repository of the owner is a game today. Move to trial when a game project exists, after auditing the installer.
+    notes: Desktop studio that makes games with an agent, web games with Phaser or Three.js first. The Windows build is not signed, and its installer is a script piped to the shell. No repository of the owner is a game today. Checked on 2026-12-26, the release has checksums but no build attestation, so nothing ties the program to the public source. Not installed. Move to trial when the build is signed or attested and a game project exists.
     evaluated: 2026-12-26
   - name: Bruma Motion Lab
     url: https://github.com/VKevinxz/bruma-motion-lab

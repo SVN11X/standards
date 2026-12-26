@@ -10,7 +10,7 @@ All notable changes to this standard are documented here. The format follows [Ke
 - Recipes `web-create` and `desktop-create`. A request such as "crea una web para mi portafolio" went to `general-code`, or to no recipe in an empty folder, so no design skill loaded.
 
 - `references/named-effects.md` and `gallery/effects.html`: scroll carousel, text letter by letter, odometer, magnetic button, pointer preview and fly to the bag, plus loading shapes, detailed confirmations, thousands separators and filter chips. `tests/web/effects.test.mjs` checks them in a browser.
-- Radar entries: Graphify, CLI-Anything, OhMyGame and Bruma Motion Lab at assess, llm.asm at hold.
+- Radar entries: CLI-Anything at trial after a full read of its plugin, Graphify at assess after a partial audit and five measured questions, OhMyGame and Bruma Motion Lab at assess, llm.asm at hold.
 
 - What the owner says about a bad result ("se ve feo", "no me gusta", "parecen creadas por novatos") is kept on this machine as `owner-feedback`, shown first at the start of a standards session and before work in that repository.
 - `learnings.py close`, which also runs when a session stops: a commit on main with `Closes-learning: #12` closes that learning, and a captured error not seen for 30 days expires. Both open again if they come back.
