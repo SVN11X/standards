@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five named layouts</title>
+<meta name="description" content="Working examples of the named layouts of the web-improve skill.">
+<style>
+:root {
+  color-scheme: light dark;
+  --space-1: 0.5rem; --space-2: 1rem; --space-3: 1.5rem; --space-4: 3rem;
+  --text-m: 1rem; --text-l: 1.375rem; --text-xl: clamp(2rem, 1.2rem + 4vw, 4rem);
+  --radius: 1rem;
+  --paper: #f6f5f1; --ink: #1c1b22; --muted: #55535f; --block: #dedbd2; --block-ink: #1c1b22; --strong: #23408f; --on-strong: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #15141a; --ink: #f1f0f5; --muted: #b5b3c0; --block: #2c2a35; --block-ink: #f1f0f5; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: var(--text-m)/1.5 system-ui, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: var(--text-l); line-height: 1.2; }
+.intro { padding: var(--space-3) var(--space-2) 0; max-width: 70rem; margin: 0 auto; }
+.intro p { max-width: 62ch; color: var(--muted); }
+section { margin-top: var(--space-4); }
+.wide { max-width: 70rem; margin: var(--space-2) auto 0; padding: 0 var(--space-2); }
+.block { background: var(--block); color: var(--block-ink); padding: var(--space-2); }
+.strong { background: var(--strong); color: var(--on-strong); }
+.headline { font-size: var(--text-xl); line-height: 1.05; font-weight: 700; text-wrap: balance; }
+
+/* 1. Bento grid: one large cell leads, the others support it. */
+.bento { display: grid; gap: var(--space-2); }
+.bento > * { border-radius: var(--radius); min-height: 9rem; }
+@media (min-width: 48rem) {
+  .bento { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 11rem; }
+  .bento > :nth-child(1) { grid-area: span 2 / span 2; }
+  .bento > :nth-child(2), .bento > :nth-child(5) { grid-column: span 2; }
+}
+
+/* 2. Split screen: text comes first in the HTML, so it comes first on a phone. */
+.split { display: grid; }
+.split > * { padding: var(--space-4) var(--space-3); display: grid; align-content: center; gap: var(--space-2); min-height: 16rem; }
+@media (min-width: 48rem) { .split { grid-template-columns: 1fr 1fr; min-height: 28rem; } .split > :first-child { padding-left: max(var(--space-2), calc((100vw - 70rem) / 2 + var(--space-2))); } }
+
+/* 3. Masonry: CSS columns fill top to bottom, so use it when order does not matter. */
+.masonry { columns: 14rem; column-gap: var(--space-2); }
+.masonry > * { break-inside: avoid; margin-bottom: var(--space-2); }
+.masonry > :nth-child(3n + 1) { min-height: 15rem; }
+.masonry > :nth-child(3n + 2) { min-height: 9rem; }
+.masonry > :nth-child(3n) { min-height: 12rem; }
+
+/* 4. Full-bleed hero: the scrim keeps the headline readable over any photo. */
+.hero { position: relative; display: grid; align-items: end; min-height: min(80svh, 40rem); background: linear-gradient(135deg, #3b6b58, #c98a4b); }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.45) 60%, rgb(0 0 0 / 0.1)); }
+.hero > div { position: relative; z-index: 1; padding: var(--space-3) var(--space-2); color: #ffffff; width: min(70rem, 100%); margin: 0 auto; }
+
+/* 5. Asymmetric editorial: uneven columns and offsets, all on the same twelve-column grid. */
+.editorial { display: grid; gap: var(--space-2); }
+.editorial .picture { min-height: 14rem; }
+@media (min-width: 48rem) {
+  .editorial { grid-template-columns: repeat(12, 1fr); }
+  .editorial .headline { grid-area: 1 / 1 / 2 / 9; }
+  .editorial .lead { grid-area: 2 / 2 / 3 / 6; align-self: end; }
+  .editorial .picture { grid-area: 2 / 7 / 4 / 13; min-height: 26rem; }
+  .editorial .aside { grid-area: 3 / 4 / 4 / 7; align-self: end; }
+}
+</style>
+</head>
+<body>
+<main>
+<div class="intro">
+  <h1>Five named layouts</h1>
+  <p>Sample blocks, not real content. Resize the window to see how each layout stacks. When to use each one is in references/layouts.md.</p>
+</div>
+
+<section aria-labelledby="bento">
+  <div class="intro"><h2 id="bento">1. Bento grid</h2></div>
+  <div class="wide bento">
+    <div class="block strong"><h3>Lead item</h3><p>The one thing to remember.</p></div>
+    <div class="block"><h3>Second item</h3></div><div class="block"><h3>Detail</h3></div><div class="block"><h3>Detail</h3></div>
+    <div class="block"><h3>Wide detail</h3></div><div class="block"><h3>Detail</h3></div><div class="block"><h3>Detail</h3></div>
+  </div>
+</section>
+
+<section aria-labelledby="split">
+  <div class="intro"><h2 id="split">2. Split screen</h2></div>
+  <div class="split">
+    <div><p class="headline">One message</p><p>Text and its action on one side.</p></div>
+    <div class="block strong"><p>Image that proves the message</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="masonry">
+  <div class="intro"><h2 id="masonry">3. Masonry</h2></div>
+  <div class="wide masonry">
+    <div class="block">Image A</div><div class="block">Image B</div><div class="block">Image C</div><div class="block">Image D</div>
+    <div class="block">Image E</div><div class="block">Image F</div><div class="block">Image G</div><div class="block">Image H</div>
+  </div>
+</section>
+
+<section aria-labelledby="hero">
+  <div class="intro"><h2 id="hero">4. Full-bleed hero</h2></div>
+  <div class="hero"><div><p class="headline">The headline sits on the image</p><p>Replace the gradient with a real photo.</p></div></div>
+</section>
+
+<section aria-labelledby="editorial">
+  <div class="intro"><h2 id="editorial">5. Asymmetric editorial</h2></div>
+  <div class="wide editorial">
+    <p class="headline">The grid breaks on purpose</p>
+    <p class="lead">Lead text starts one column in and ends below the headline.</p>
+    <div class="picture block strong">Large image</div>
+    <p class="aside">A caption sits beside the image it explains.</p>
+  </div>
+</section>
+</main>
+</body>
+</html>

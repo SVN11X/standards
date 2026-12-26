@@ -4,6 +4,15 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- `skills/web-improve/references/layouts.md` and `gallery/layouts.html`: bento grid, split screen, masonry, full-bleed hero and asymmetric editorial, with when to use each one, when not, and working CSS.
+- Recipes `web-create` and `desktop-create`. A request such as "crea una web para mi portafolio" went to `general-code`, or to no recipe in an empty folder, so no design skill loaded.
+
+### Fixed
+
+- `learn_capture.py` also runs on `PostToolUseFailure`. Claude Code sends a failed command there and not to `PostToolUse`, so most failures never reached the learning store.
+
 ## [1.29.1] - 2026-12-25
 
 ### Fixed

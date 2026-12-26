@@ -1,11 +1,11 @@
 ---
 name: web-improve
-description: Audit and improve an existing website or web app, especially static sites on GitHub Pages. Covers UX and visual quality, interactive explanations and simulations that teach, content clarity, accessibility, performance, SEO and safe static deployment, then delivers verified changes as a pull request or as a full ZIP plus a patch for git am. Use this whenever the user wants to improve, modernize, fix or polish a web page, landing page, portfolio, documentation site or interactive demo, make a diagram or simulation easier to understand, prepare a site for GitHub Pages, or review a site's UX, even if they never say "audit".
+description: Create, audit and improve a website or web app, especially static sites on GitHub Pages. Covers UX and visual quality, interactive explanations and simulations that teach, content clarity, accessibility, performance, SEO and safe static deployment, then delivers verified changes as a pull request or as a full ZIP plus a patch for git am. Use this whenever the user wants to create, improve, modernize, fix or polish a web page, landing page, portfolio, documentation site or interactive demo, make a diagram or simulation easier to understand, prepare a site for GitHub Pages, or review a site's UX, even if they never say "audit".
 ---
 
 # web-improve
 
-Improve a real site so visitors understand it, can use it, and it stays fast, accessible and easy to maintain. Quality comes from execution, not from the number of libraries.
+Create or improve a real site so visitors understand it, can use it, and it stays fast, accessible and easy to maintain. Quality comes from execution, not from the number of libraries.
 
 ## Ground rules
 
@@ -20,6 +20,10 @@ Improve a real site so visitors understand it, can use it, and it stays fast, ac
 If the repository has an `AGENTS.md`, follow it. Its options (motion, 3D, flows, theme), fixed rules and recorded decisions win over this skill. `DESIGN.md` is the visual direction. If it is missing or has `TODO(owner)` items, interview the owner before any visual change (identity, audience, personality, palette, typography, motion, references), transcribe the answers and show them for confirmation. If the antislop skills are installed, use antislop-ui, antislop-human, antislop-layoutmobile and antislop-copywriting for their topics.
 
 Its `experience` option names the web sub-profile that leads the site. Read `references/subprofiles.md` for the full guide of each one and for how to choose when the owner named none. `python <standard>/scripts/standard.py subprofile "<the request>" --repo .` gives the choice and a short summary to load.
+
+## A new site or page
+
+Before any markup, write down what the page is for, who visits it, its real content and its one main action. Name the layout of each section with `references/layouts.md`, then build two versions of the first screen that differ in layout, not only in color, and show both to the owner. Steps 4 to 7 apply as for an existing site.
 
 ## 1. Inventory without changing anything
 
@@ -61,6 +65,7 @@ When the site teaches something, such as a diagram, a model, a simulation or tec
 - An interactive demo must work, start in a meaningful state, show current values with units, offer a reset, and have a static fallback.
 - Use motion only to show continuity, state or cause. Always respect `prefers-reduced-motion`, in CSS and in the JavaScript that animates. `references/motion-and-foundations.md` lists what motion must survive, the foundations (tokens, native CSS first, fonts, empty states, first visit) and when a library is justified.
 - For buttons, microinteractions, changing values and section headings, copy a pattern from `references/interaction-patterns.md`. Patterns 1 to 6 and 9 to 11 run in `gallery/index.html`, which opens straight from the file on a computer or a phone. Patterns 7 and 8 (form and link preview) are written out without a demo.
+- Name the layout of every section you add or restructure with `references/layouts.md`. Its CSS runs in `gallery/layouts.html`.
 - A structural redesign shows two short versions with real content. Record the owner's choice and its reason in `DESIGN.md` under Examples.
 - Choose technology with the matrix in `references/stack-and-hosting.md`: the simplest option that meets the goal. Prefer tools marked adopt or trial in the radar of the standard, and only those whose expression levels include the one in `DESIGN.md`. A tool outside the radar is evaluated with tool-radar first.
 - Keep the output static when the host is GitHub Pages. Never put secrets in frontend code.
