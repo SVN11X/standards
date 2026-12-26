@@ -4,6 +4,14 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/sync_repos.py`: after a release, one pull request in each repository that is behind, with an exact pin and a regenerated `AGENTS.md`. The release runs it, so no major tag has to be moved and no `AGENTS.md` is left old.
+
+### Fixed
+
+- The secret scan missed a key inside a longer name, such as `tmdbApiKey: "..."`, and a quoted name, such as `"api_key": "..."`. A TMDB key was published that way.
+
 ## [1.30.0] - 2026-12-26
 
 ### Added

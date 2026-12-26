@@ -130,9 +130,9 @@ python scripts/analyze.py report
 1. Edit the YAML files, templates or skills here.
 2. Add an entry to `CHANGELOG.md` and raise `version` in `base/base.yml`.
 3. Run `scripts/release.ps1` in Windows PowerShell or `scripts/release.sh` in bash. It runs the selftest, commits, tags the version, moves the major tag, pushes, and publishes the skills and the templates. `release.ps1 -KeepMajor` leaves the major tag where it is and needs no force push, so an agent the owner authorized can run it. Then it updates the local standards plugin in Claude Code and, when `agy` is installed, in Antigravity.
-4. In each repository, run `agents` to refresh `AGENTS.md`. Until then the check only warns.
+4. The release ends with `python scripts/sync_repos.py run --merge`. Each repository pins an exact version, and each one that is behind gets a pull request with the new pin and its regenerated `AGENTS.md`. `merge_when_green.py` merges it when its checks pass and the owner allowed merges. A repository that fails the new check gets a draft. `sync_repos.py plan` lists who is behind and changes nothing.
 
-A breaking change gets a new major tag (`v2`). Each repository moves to it when the owner decides.
+The tag `v1` stays where it is and no repository should pin it. Moving it needs a force push. A breaking change gets a new major version, and the sync leaves out a repository that is ahead.
 
 ## Layout
 

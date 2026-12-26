@@ -62,4 +62,5 @@ fi
 if command -v agy >/dev/null 2>&1; then
   scripts/install-antigravity.sh || echo "warning: the Antigravity plugin was not updated. Run: scripts/install-antigravity.sh" >&2
 fi
+python scripts/sync_repos.py run --merge || echo "warning: some repositories were not updated. Run: python scripts/sync_repos.py run" >&2
 echo "released $tag ($major now points to $head)"

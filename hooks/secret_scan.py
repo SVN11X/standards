@@ -18,7 +18,7 @@ PATTERNS = [
     (r"https?://[^/\s:@'\"]+:[^/\s@'\"]+@[^\s'\"]+", "a proxy or URL with embedded credentials"),
     (r"xox[abprs]-[A-Za-z0-9-]{10,}", "a Slack token"),
     (r"-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----", "a private key"),
-    (r"(?i)\b(api[_-]?key|secret|token|password|passwd)\b\s*[:=]\s*['\"][A-Za-z0-9/+_\-]{16,}['\"]", "a hard-coded secret"),
+    (r"(?i)(?:\b|_|[a-z0-9])(api[_-]?key|secret|token|password|passwd)\b['\"]?\s*[:=]\s*['\"][A-Za-z0-9/+_\-]{16,}['\"]", "a hard-coded secret"),
 ]
 SKIP_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".zip", ".woff", ".woff2", ".ico", ".lock"}
 
