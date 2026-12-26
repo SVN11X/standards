@@ -10,6 +10,9 @@ All notable changes to this standard are documented here. The format follows [Ke
 - Recipes `web-create` and `desktop-create`. A request such as "crea una web para mi portafolio" went to `general-code`, or to no recipe in an empty folder, so no design skill loaded.
 
 - `references/named-effects.md` and `gallery/effects.html`: scroll carousel, text letter by letter, odometer, magnetic button, pointer preview and fly to the bag, plus loading shapes, detailed confirmations, thousands separators and filter chips. `tests/web/effects.test.mjs` checks them in a browser.
+- `skills/web-improve/references/interface-names.md`: 18 parts of a page with the words the owner uses, the name, the native element to start from and what must hold.
+- Generated `AGENTS.md` and `prompts/task.md` ask for the method of an experienced person before work with a craft of its own, instead of a prompt that says "you are an expert".
+- Radar entries: Context Mode, Magnitude, LangBot, World Monitor, Marketing Skills, Diagram Design and Last 30 Days at assess, NotebookLM MCP and Freefall at hold.
 - Radar entries: CLI-Anything at trial after a full read of its plugin, Graphify at assess after a partial audit and five measured questions, OhMyGame and Bruma Motion Lab at assess, llm.asm at hold.
 
 - What the owner says about a bad result ("se ve feo", "no me gusta", "parecen creadas por novatos") is kept on this machine as `owner-feedback`, shown first at the start of a standards session and before work in that repository.
@@ -17,6 +20,7 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ### Fixed
 
+- The router took a wish for a question. "quiero una web para mi portafolio" and "que la barra de arriba se quede fija" now count as work and reach their recipe.
 - `learn_capture.py` also runs on `PostToolUseFailure`. Claude Code sends a failed command there and not to `PostToolUse`, so most failures never reached the learning store.
 
 ## [1.29.1] - 2026-12-25

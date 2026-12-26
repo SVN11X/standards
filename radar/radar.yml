@@ -2065,6 +2065,105 @@ entries:
     expression: [expressive]
     notes: Desktop studio that makes games with an agent, web games with Phaser or Three.js first. The Windows build is not signed, and its installer is a script piped to the shell. No repository of the owner is a game today. Checked on 2026-12-26, the release has checksums but no build attestation, so nothing ties the program to the public source. Not installed. Move to trial when the build is signed or attested and a game project exists.
     evaluated: 2026-12-26
+  - name: Context Mode
+    url: https://github.com/mksglu/context-mode
+    status: assess
+    profiles: [software, data-ai, web, docs]
+    kind: tool
+    license: Elastic License 2.0, source available and not open source
+    cost: free plugin, with a paid gateway
+    privacy: local SQLite index of tool output, prompts and commands in ~/.context-mode. Its doctor asks the npm registry for the latest version
+    expression: []
+    notes: MCP server and hooks that keep long tool output out of the context and return the part asked for. The 99% in two videos is its own benchmark of bytes in long outputs with short answers, not the saving of a whole session. Its hooks deny big reads and web fetches, which can clash with the hooks of this standard, and its sandbox runs code with the files and network of the user. The published server file has a GitHub attestation. The source, about 29,500 lines, was not read in full, so its verdict is pending. Move to trial after a full audit and the same five tasks with and without it, comparing total tokens and right answers.
+    evaluated: 2026-12-26
+  - name: NotebookLM MCP (PleasePrompto)
+    url: https://github.com/PleasePrompto/notebooklm-mcp
+    status: hold
+    profiles: [docs, data-ai]
+    kind: tool
+    license: MIT
+    cost: free
+    privacy: questions and documents go to Google, and the cookies of the account stay in a Chrome profile on the machine
+    expression: []
+    notes: Unofficial server, not made by Google as a video says. It drives Chrome with stealth settings that imitate a person, so the Google account is at risk. The 70% saving in the video has no measurement. For a long PDF, extract its text once and search it, or use NotebookLM by hand. Look again if Google publishes an official server.
+    evaluated: 2026-12-26
+  - name: Magnitude
+    url: https://github.com/magnitudedev/magnitude
+    status: assess
+    profiles: [software, data-ai]
+    kind: tool
+    license: Apache-2.0
+    cost: free
+    privacy: models run on the machine. What the desktop app sends was not checked
+    expression: []
+    notes: Inference engine that spreads a model across GPU, RAM and disk, the same job as Colibri. Its published speeds come from machines with 24 GB of video memory or more, or unified memory, and not from a 6 GB card. The Windows installer of version 0.3.55 has no GitHub attestation. Move to trial when the bench of this standard shows a task that Ollama fails on the owner's card and this engine solves in useful time.
+    evaluated: 2026-12-26
+  - name: Freefall
+    url: https://github.com/walidboulanouar/freefall
+    status: hold
+    profiles: [software]
+    kind: app
+    license: MIT
+    cost: free, the model uses the owner's key
+    privacy: streams the screen and the voice to the chosen model
+    expression: []
+    notes: Voice agent that clicks for the user. Created on 2026-12-15, with a Windows preview that its README calls unsigned, and look-alike sites and repositories that the author warns about. It sees everything on the screen. Look again when the Windows build is signed and stable.
+    evaluated: 2026-12-26
+  - name: LangBot
+    url: https://github.com/langbot-app/LangBot
+    status: assess
+    profiles: [software]
+    kind: app
+    license: Apache-2.0
+    cost: free to self-host, with a paid cloud
+    privacy: messages of the clients go to the chosen model
+    expression: []
+    notes: Platform for assistants in Telegram, Slack or Discord that answer with the owner's documents. No repository of the owner needs one today. Move to trial when a project has a chat to attend, with a test account first.
+    evaluated: 2026-12-26
+  - name: World Monitor
+    url: https://github.com/koala73/worldmonitor
+    status: assess
+    profiles: [data-ai, web]
+    kind: app
+    license: AGPL-3.0
+    cost: free
+    privacy: the site sees the visits. The local version was not checked
+    expression: []
+    notes: World map with news, conflicts, flights and markets. Useful as a reference of a dense map. Its license asks anyone who serves a changed version to publish the source, so copy no code into other repositories. Nothing to install.
+    evaluated: 2026-12-26
+  - name: Marketing Skills
+    url: https://github.com/coreyhaines31/marketingskills
+    status: assess
+    profiles: [web]
+    kind: skill
+    license: MIT
+    cost: free
+    privacy: text files for the agent. Some skills point to outside services
+    expression: []
+    notes: Set of more than 45 skills. The names of most marketing, research and funnel cards of a carousel match it, such as copywriting, cro, emails, lead-magnets and prospecting. The repository was matched by name, because the carousel gives no links. Move to trial with one skill, copywriting or cro, when a site of the owner sells something, after audit-before-install.
+    evaluated: 2026-12-26
+  - name: Diagram Design
+    url: https://github.com/cathrynlavery/diagram-design
+    status: assess
+    profiles: [docs, web]
+    kind: skill
+    license: MIT
+    cost: free
+    privacy: writes HTML and SVG files on the machine
+    expression: []
+    notes: Draws 54 types of diagram as HTML and SVG. The standard keeps Mermaid as the diagram source. Move to trial for one figure of a thesis or a site that Mermaid cannot draw clearly, after audit-before-install.
+    evaluated: 2026-12-26
+  - name: Last 30 Days
+    url: https://github.com/mvanhorn/last30days-skill
+    status: assess
+    profiles: [docs, data-ai]
+    kind: skill
+    license: MIT
+    cost: free, some sources ask for a key
+    privacy: the topic goes to each social network or search service it asks
+    expression: []
+    notes: Researches recent posts about a topic in Reddit, X, YouTube and others. Overlaps Agent-Reach. Posts are opinions and not evidence. Move to trial after audit-before-install, only with sources that need no account.
+    evaluated: 2026-12-26
   - name: Bruma Motion Lab
     url: https://github.com/VKevinxz/bruma-motion-lab
     status: assess
