@@ -4,6 +4,10 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+### Fixed
+
+- `sync_repos.py` also updates the README template of a repository that generates its README. The pull request of `featured-in` failed because only the generated file changed.
+
 ## [1.31.0] - 2026-12-26
 
 ### Added

@@ -45,8 +45,12 @@ class PinTests(unittest.TestCase):
             (folder / ".standard.yml").write_bytes(f"# é\r\nstandard: {SOURCE}@v1\r\nname: x\r\n".encode())
             (flows / "standard.yml").write_text(f"    uses: {SOURCE}/.github/workflows/check.yml@v1\n    uses: actions/checkout@v5\n", encoding="utf-8")
             (folder / "README.md").write_text(f"git clone --depth 1 --branch v1 https://github.com/{SOURCE} .standards\nAPI v1\n", encoding="utf-8")
+            template = folder / "templates" / "README.md.j2"
+            template.parent.mkdir()
+            template.write_bytes((folder / "README.md").read_bytes())
             changed = sync_repos.write_pin(folder, SOURCE, "v1.30.0")
-            self.assertEqual(len(changed), 3)
+            self.assertEqual(len(changed), 4)
+            self.assertEqual(template.read_bytes(), (folder / "README.md").read_bytes())
             self.assertEqual((folder / ".standard.yml").read_bytes(), f"# é\r\nstandard: {SOURCE}@v1.30.0\r\nname: x\r\n".encode())
             flow = (flows / "standard.yml").read_text(encoding="utf-8")
             self.assertIn("check.yml@v1.30.0", flow)
