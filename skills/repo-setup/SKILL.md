@@ -11,8 +11,8 @@ Set up or reorganize a repository so it follows SVN11X/standards.
 
 The rules live in the SVN11X/standards repository. Read the version the repository pins, so you work with exactly what its check enforces:
 
-1. Read the `standard:` line in `.standard.yml`, for example `SVN11X/standards@v1`. For a new repository use `SVN11X/standards@v1`.
-2. Clone that version into a temporary folder outside the repository. `<ref>` is the part after `@`, for example `v1`:
+1. Read the `standard:` line in `.standard.yml`, for example `SVN11X/standards@v1`. For a new repository use the latest release, for example `SVN11X/standards@v1.30.0`: `gh release view --repo SVN11X/standards --json tagName -q .tagName`.
+2. Clone that version into a temporary folder outside the repository. `<ref>` is the part after `@`, for example `v1.30.0`:
    ```bash
    git clone --depth 1 --branch <ref> https://github.com/SVN11X/standards <tmp>/standards
    ```

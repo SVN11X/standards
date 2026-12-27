@@ -165,6 +165,38 @@ class PartTests(unittest.TestCase):
         self.assertEqual(review.limits(None), {"part_chars": review.PART_CHARS, "max_chars": review.MAX_DIFF_CHARS})
 
 
+class CheckReportTests(unittest.TestCase):
+    DIFF = ("diff --git a/a.py b/a.py\n--- a/a.py\n+++ b/a.py\n@@ -1,2 +1,3 @@\n one\n+two = 2\n three\n"
+            "diff --git a/logo.png b/logo.png\nindex 1..2 100644\nBinary files a/logo.png and b/logo.png differ\n"
+            "diff --git a/old.py b/old.py\n--- a/old.py\n+++ /dev/null\n@@ -1 +0,0 @@\n-gone\n")
+    ALL = {"a.py": "logic", "logo.png": "opened it", "old.py": "no caller left"}
+
+    def finding(self, line=2, quote="two = 2"):
+        return {"file": "a.py", "line_start": line, "severity": "high", "message": "wrong", "quote": quote}
+
+    def test_a_complete_review_passes(self):
+        result = review.check_report(self.DIFF, {"reviewed": self.ALL, "findings": [self.finding()]})
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(len(result["findings"]), 1)
+
+    def test_a_file_nobody_read_is_named_also_a_binary_or_a_deleted_one(self):
+        result = review.check_report(self.DIFF, {"reviewed": {"a.py": "logic", "logo.png": " "}, "findings": []})
+        self.assertEqual(result["missing"], ["logo.png", "old.py"])
+        self.assertFalse(result["ok"])
+
+    def test_a_finding_on_the_wrong_line_is_dropped_with_the_right_one(self):
+        result = review.check_report(self.DIFF, {"reviewed": self.ALL, "findings": [self.finding(line=3)]})
+        self.assertEqual(result["dropped"][0]["reason"], "the quote is on line 2")
+
+    def test_a_finding_without_its_quote_is_dropped(self):
+        for quote in ("", "never written"):
+            result = review.check_report(self.DIFF, {"reviewed": self.ALL, "findings": [self.finding(quote=quote)]})
+            self.assertFalse(result["ok"], quote)
+
+    def test_a_malformed_report_covers_nothing(self):
+        self.assertEqual(len(review.check_report(self.DIFF, [])["missing"]), 3)
+
+
 class AnalyzeDocsTests(unittest.TestCase):
     def test_analyze_docs_blocks_critical_and_high_and_passes_clean_specs(self):
         import tempfile

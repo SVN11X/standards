@@ -35,6 +35,16 @@ When the owner asks for a deep, strict or "thermo" review, or before a release, 
 
 Report each pass separately with the severity format below. Delegate this mode to the `deep-reviewer` subagent (mapped to the active provider's `deep-reasoning` role) when it is available. This mode is inspired by the thermo-nuclear reviews published in cursor/plugins under the MIT license.
 
+## Check the review itself
+
+A model tends to skip files in a large change and to cite the wrong line. For more than five files, or in a deep review, let a program settle both before you deliver:
+
+1. `git diff --output=<scratch>/change.diff <base>...HEAD`
+2. Write `<scratch>/report.json`: `{"reviewed": {"path": "what you checked in it"}, "findings": [{"file", "line_start", "severity": "high|medium|low", "message", "quote"}]}`. The quote is a piece of the cited line. Name every changed file, and for one you did not read say why.
+3. `python <standard>/scripts/review.py <scratch>/change.diff --check <scratch>/report.json`. Read each missing file and correct or remove each dropped finding, then run it again.
+
+It proves coverage and position, not that a finding is right. A finding about a deleted line or about code outside the diff goes in the answer without this check.
+
 ## Output
 
 Findings only, ordered by severity:

@@ -1927,7 +1927,7 @@ recipes:
     signals_any: [node, python, go, rust, typescript, dotnet, powershell]
     profile: software
     capabilities: [code-navigation, unit-test]
-    proof: a test that fails without the change passes with it
+    proof: a test that fails without the change passes with it, and for a bug the cause is named before the fix
   - id: web-motion-upgrade
     intents: [work]
     signals_any: [web, static-web, react, vue, svelte, astro, next, pwa, penpot, storybook]

@@ -30,6 +30,18 @@ class SecretScanHook(unittest.TestCase):
         target.write_text("value = 1\n", encoding="utf-8")
         self.assertEqual(self.run_hook(target), "")
 
+    def test_a_key_inside_a_longer_name_is_found(self):
+        folder = Path(tempfile.mkdtemp(prefix="std-scan-"))
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        value = "0123456789abcdef" * 2
+        for body in (f'tmdbApiKey: "{value}"', f'"api_key": "{value}"', f"TMDB_API_KEY = '{value}'"):
+            target = folder / "config.js"
+            target.write_text(body + "\n", encoding="utf-8")
+            self.assertIn('"block"', self.run_hook(target), body)
+        for body in ('tmdbApiKey: ""', "const apiKey = config.tmdbApiKey", 'tokenizer: "a-long-model-name-here"'):
+            target.write_text(body + "\n", encoding="utf-8")
+            self.assertEqual(self.run_hook(target), "", body)
+
     def test_media_stealth_and_replay_secrets_and_paths_are_blocked(self):
         folder = Path(tempfile.mkdtemp(prefix="std-scan-m4-"))
         self.addCleanup(shutil.rmtree, folder, ignore_errors=True)

@@ -104,6 +104,11 @@ try {
             Write-Warning "The Antigravity plugin was not updated ($($_.Exception.Message)). Run: .\scripts\install-antigravity.ps1"
         }
     }
+    # Every repository pins an exact version, so each one gets its pull request now. merge_when_green.py still asks for
+    # the owner's setting and for green checks. A failure only warns, because the release itself is done.
+    & $python scripts\sync_repos.py run --merge
+    if ($LASTEXITCODE -ne 0) { Write-Warning "Some repositories were not updated. Run: python scripts\sync_repos.py run" }
+    $global:LASTEXITCODE = 0
     Write-Host "released $tag"
 } finally {
     Pop-Location
