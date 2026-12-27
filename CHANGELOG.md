@@ -4,6 +4,8 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.31.0] - 2026-12-26
+
 ### Added
 
 - `scripts/sync_repos.py`: after a release, one pull request in each repository that is behind, with an exact pin and a regenerated `AGENTS.md`. The release runs it, so no major tag has to be moved and no `AGENTS.md` is left old.
