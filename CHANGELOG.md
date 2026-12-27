@@ -7,6 +7,7 @@ All notable changes to this standard are documented here. The format follows [Ke
 ### Fixed
 
 - `sync_repos.py` also updates the README template of a repository that generates its README. The pull request of `featured-in` failed because only the generated file changed.
+- `sync_repos.py` includes forks that follow the standard. `OpenTutor` is a fork and stayed at 1.15.0 without anyone noticing.
 
 ## [1.31.0] - 2026-12-26
 

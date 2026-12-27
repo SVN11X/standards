@@ -180,7 +180,8 @@ def main(argv=None) -> int:
     if args.repo:
         names = args.repo
     else:
-        listed = json.loads(run(["gh", "repo", "list", args.owner, "--no-archived", "--source", "--limit", "500", "--json", "name"]))
+        # Forks count too: one that has no .standard.yml of this standard is left out by state().
+        listed = json.loads(run(["gh", "repo", "list", args.owner, "--no-archived", "--limit", "500", "--json", "name"]))
         names = [r["name"] for r in listed if r["name"] not in ("standards", "skills") and not r["name"].startswith("template-")]
     with ThreadPoolExecutor(6) as pool:
         states = [s for s in pool.map(lambda n: state(f"{args.owner}/{n}", target, source), names) if s]
