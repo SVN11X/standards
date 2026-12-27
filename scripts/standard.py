@@ -126,6 +126,16 @@ def parse_standard(value) -> tuple[str, str]:
     return match["repo"], match["ref"]
 
 
+def refuse_older(repo: Path) -> None:
+    """A session with an old copy of the standard must not take AGENTS.md back to its version."""
+    path = repo / "AGENTS.md"
+    found = GENERATED_VERSION.search(path.read_text(encoding="utf-8")) if path.is_file() else None
+    own = str(base_config()["version"])
+    if found and [int(n) for n in found["version"].split(".")] > [int(n) for n in own.split(".")]:
+        raise StandardError(f"AGENTS.md comes from {found['version']} and this copy of the standard is {own}. "
+                            "Use the version that .standard.yml pins.")
+
+
 def read_config(repo: Path) -> dict:
     path = repo / ".standard.yml"
     if not path.exists():
@@ -2477,6 +2487,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if choice["subprofile"] else 3
         if args.command == "agents":
             repo = Path(args.path).resolve()
+            refuse_older(repo)
             written = write_instruction_files(repo, read_config(repo))
             print("\n".join(f"updated {rel}" for rel in written) or "Already up to date.")
             return 0

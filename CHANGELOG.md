@@ -8,6 +8,8 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 - `sync_repos.py` also updates the README template of a repository that generates its README. The pull request of `featured-in` failed because only the generated file changed.
 - `sync_repos.py` includes forks that follow the standard. `OpenTutor` is a fork and stayed at 1.15.0 without anyone noticing.
+- `standard.py agents` refuses to replace an `AGENTS.md` of a newer version. A session with an old plugin took two repositories back to 1.29.1.
+- `sync_repos.py` can update a repository again when the branch of a merged update is still there.
 
 ## [1.31.0] - 2026-12-26
 

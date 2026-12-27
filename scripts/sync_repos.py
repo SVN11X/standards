@@ -133,13 +133,15 @@ def sync(item: dict, source: str, target: str) -> dict:
     repo, branch = item["repo"], BRANCH + target
     try:
         before = open_requests(repo)
-        same = next((p for p in before if p["headRefName"] == branch), None)
+        same = next((p for p in before if p["headRefName"] == branch or p["headRefName"].startswith(branch + "-")), None)
         if same:
             return {**item, "result": "exists", "url": same["url"], "draft": same["isDraft"]}
         base = Path(tempfile.mkdtemp(prefix="standards-sync-"))
         try:
             folder = base / repo.split("/")[1]
             run(["gh", "repo", "clone", repo, str(folder), "--", "-q", "--depth", "1"])
+            # A merged pull request can leave its branch behind, so the name also carries the commit it starts from.
+            branch += "-" + run(["git", "rev-parse", "--short", "HEAD"], folder).strip()
             run(["git", "switch", "-q", "-c", branch], folder)
             write_pin(folder, source, target)
             tool = [sys.executable, str(ROOT / "scripts" / "standard.py")]
