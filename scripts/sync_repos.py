@@ -133,13 +133,15 @@ def sync(item: dict, source: str, target: str) -> dict:
     repo, branch = item["repo"], BRANCH + target
     try:
         before = open_requests(repo)
-        same = next((p for p in before if p["headRefName"] == branch), None)
+        same = next((p for p in before if p["headRefName"] == branch or p["headRefName"].startswith(branch + "-")), None)
         if same:
             return {**item, "result": "exists", "url": same["url"], "draft": same["isDraft"]}
         base = Path(tempfile.mkdtemp(prefix="standards-sync-"))
         try:
             folder = base / repo.split("/")[1]
             run(["gh", "repo", "clone", repo, str(folder), "--", "-q", "--depth", "1"])
+            # A merged pull request can leave its branch behind, so the name also carries the commit it starts from.
+            branch += "-" + run(["git", "rev-parse", "--short", "HEAD"], folder).strip()
             run(["git", "switch", "-q", "-c", branch], folder)
             write_pin(folder, source, target)
             tool = [sys.executable, str(ROOT / "scripts" / "standard.py")]
@@ -180,7 +182,8 @@ def main(argv=None) -> int:
     if args.repo:
         names = args.repo
     else:
-        listed = json.loads(run(["gh", "repo", "list", args.owner, "--no-archived", "--source", "--limit", "500", "--json", "name"]))
+        # Forks count too: one that has no .standard.yml of this standard is left out by state().
+        listed = json.loads(run(["gh", "repo", "list", args.owner, "--no-archived", "--limit", "500", "--json", "name"]))
         names = [r["name"] for r in listed if r["name"] not in ("standards", "skills") and not r["name"].startswith("template-")]
     with ThreadPoolExecutor(6) as pool:
         states = [s for s in pool.map(lambda n: state(f"{args.owner}/{n}", target, source), names) if s]
