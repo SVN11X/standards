@@ -1,3 +1,5 @@
+[Lee esta página en español](002-intent.es.md)
+
 # 002. Intent and alignment
 
 Every repository keeps its intent in `docs/`: goals (vision, users, objectives, non-goals, success criteria, priorities, constraints), glossary, assumptions, decisions and specs. The owner writes the goals. Agents may interview, transcribe and format, never invent.

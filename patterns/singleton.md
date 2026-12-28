@@ -1,3 +1,5 @@
+[Lee esta página en español](singleton.es.md)
+
 # Singleton
 
 - Status: avoid unless justified

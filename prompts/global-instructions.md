@@ -1,3 +1,5 @@
+[Lee esta página en español](global-instructions.es.md)
+
 # Global instructions
 
 Paste the text below the line into the global instructions of each tool, so every agent knows the standard even outside a repository:

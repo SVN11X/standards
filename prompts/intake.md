@@ -1,3 +1,5 @@
+[Lee esta página en español](intake.es.md)
+
 # Prompt: setup interview
 
 Use it to create a repository or to adopt the standard in an existing one. Copy everything below the line into the chat and attach `profiles/<profile>/profile.yml` from the standard. If you do not know the profile yet, attach all six.

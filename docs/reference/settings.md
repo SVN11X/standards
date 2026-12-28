@@ -1,3 +1,5 @@
+[Lee esta página en español](settings.es.md)
+
 # Settings reference
 
 The full detail of the `settings/` folder. For an introduction, read [settings/README.en.md](../../settings/README.en.md).

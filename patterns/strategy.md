@@ -1,3 +1,5 @@
+[Lee esta página en español](strategy.es.md)
+
 # Strategy
 
 - Status: use

@@ -1,3 +1,5 @@
+[Lee esta página en español](facade.es.md)
+
 # Facade
 
 - Status: use

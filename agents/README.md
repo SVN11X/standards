@@ -38,6 +38,6 @@ Un agente nuevo necesita una función que ningún otro tenga y una razón. La pr
 
 | Si quieres | Lee |
 | --- | --- |
-| Ver cómo se reparte el trabajo | [Varios agentes](../docs/010-multiagent-autopilot.md) |
+| Ver cómo se reparte el trabajo | [Varios agentes](../docs/010-multiagent-autopilot.es.md) |
 
-Las guías enlazadas están en inglés. [Volver al inicio](../README.md)
+[Volver al inicio](../README.md)

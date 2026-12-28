@@ -1,3 +1,5 @@
+[Lee esta página en español](SETUP.es.md)
+
 # SETUP
 
 Instructions for any AI agent that sets up SVN11X/standards in a repository together with its owner. Read this file to the end before acting.

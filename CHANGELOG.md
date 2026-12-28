@@ -9,6 +9,7 @@ All notable changes to this standard are documented here. The format follows [Ke
 - `README.md` is in Spanish and `README.en.md` is its English version, by decision of the owner. Both templates start for a reader who knows nothing about the topic and add detail section by section.
 - The check warns when `README.en.md` is missing, when a README does not link the other, is in another language, has no picture or uses Mermaid, and when `github.description` is in English. The missing file becomes an error in 2.0.0.
 - The descriptions the release publishes on GitHub, for this repository, the templates and the skills, are in Spanish.
+- Every page a README of this repository links has a Spanish version next to it (`*.es.md`), and a test keeps both with the same commands and names. AI tools keep reading the English page.
 - `docs/016-readme.md`: how to write a README, with its sources and what they do not prove.
 
 ### Changed

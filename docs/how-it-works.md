@@ -1,3 +1,5 @@
+[Lee esta página en español](how-it-works.es.md)
+
 # How it works
 
 This repository is the standard itself: rules as data, the program that applies them, and the tools around them. This file follows the rule it sets for every repository.

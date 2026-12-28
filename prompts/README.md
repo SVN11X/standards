@@ -10,18 +10,18 @@ Textos listos para copiar y pegar en cualquier chat de inteligencia artificial (
 
 Usas un chat de IA que no conoce este repositorio. Le pides que revise tu código y responde con consejos generales.
 
-Si pegas primero el texto de [review.md](review.md), sabe qué mirar y cómo entregarte el resultado. Un texto así se llama prompt: la instrucción que le das a una IA.
+Si pegas primero el texto de [review.md](review.es.md), sabe qué mirar y cómo entregarte el resultado. Un texto así se llama prompt: la instrucción que le das a una IA.
 
 ## Qué texto usar
 
 | Si quieres | Copia |
 | --- | --- |
-| 🏗️ Preparar un proyecto nuevo u ordenar uno que ya existe | [intake.md](intake.md) |
-| 📝 Pedir una tarea con todos los datos necesarios | [task.md](task.md) |
-| 🔍 Revisar un cambio | [review.md](review.md) |
-| ⚙️ Dejar las instrucciones guardadas en tu herramienta | [global-instructions.md](global-instructions.md) |
+| 🏗️ Preparar un proyecto nuevo u ordenar uno que ya existe | [intake.md](intake.es.md) |
+| 📝 Pedir una tarea con todos los datos necesarios | [task.md](task.es.md) |
+| 🔍 Revisar un cambio | [review.md](review.es.md) |
+| ⚙️ Dejar las instrucciones guardadas en tu herramienta | [global-instructions.md](global-instructions.es.md) |
 
-Los textos están en inglés, pero piden a la IA que te responda en tu idioma. Si usas Claude con el complemento `standards`, no los necesitas: las [skills](../skills/README.md) hacen ese trabajo.
+Los enlaces te muestran cada texto en español, para que sepas qué pide. Para copiarlo usa su versión en inglés, enlazada en la primera línea. Si la IA contesta en inglés, pídele que responda en español. Si usas Claude con el complemento `standards`, no los necesitas: las [skills](../skills/README.md) hacen ese trabajo.
 
 ## Un paso más: pegarlos con una tecla
 
@@ -37,6 +37,6 @@ Después impórtalo en Promptline, en Settings, Backup and import.
 
 | Si quieres | Lee |
 | --- | --- |
-| Configurar tu herramienta paso a paso | [SETUP.md](../SETUP.md) |
+| Configurar tu herramienta paso a paso | [SETUP.md](../SETUP.es.md) |
 
-Las guías enlazadas están en inglés. [Volver al inicio](../README.md)
+[Volver al inicio](../README.md)

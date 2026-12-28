@@ -10,7 +10,7 @@ Fichas con soluciones conocidas a problemas que se repiten al programar.
 
 Tu programa lee la temperatura de dos servicios. Uno la entrega en grados Celsius y el otro en Fahrenheit. Si cada parte del programa hace la conversión, el mismo error puede aparecer en muchos lugares.
 
-La ficha [Adapter](adapter.md) propone convertir los datos una sola vez, al entrar. Eso es un patrón de diseño: una solución con nombre que otras personas ya probaron.
+La ficha [Adapter](adapter.es.md) propone convertir los datos una sola vez, al entrar. Eso es un patrón de diseño: una solución con nombre que otras personas ya probaron.
 
 ## Qué dice cada ficha
 
@@ -23,7 +23,7 @@ La ficha [Adapter](adapter.md) propone convertir los datos una sola vez, al entr
 
 ## Cómo se usan
 
-1. Busca el patrón en el [índice](index.md).
+1. Busca el patrón en el [índice](index.es.md).
 2. Lee cuándo no usarlo.
 3. Si aún lo necesitas, escribe la razón en `docs/decisions/` de tu proyecto.
 
@@ -33,6 +33,6 @@ Para añadir una ficha, copia `_template.md`.
 
 | Si quieres | Lee |
 | --- | --- |
-| Ver todos los patrones y su estado | [Índice](index.md) |
+| Ver todos los patrones y su estado | [Índice](index.es.md) |
 
-Las guías enlazadas están en inglés. [Volver al inicio](../README.md)
+[Volver al inicio](../README.md)

@@ -34,6 +34,6 @@ Entrar en la lista exige pruebas, no fama: que el proyecto exista, que su licenc
 
 | Si quieres | Lee |
 | --- | --- |
-| Ver todos los campos y criterios | [Referencia del radar](../docs/reference/radar.md) |
+| Ver todos los campos y criterios | [Referencia del radar](../docs/reference/radar.es.md) |
 
-Las guías enlazadas están en inglés. [Volver al inicio](../README.md)
+[Volver al inicio](../README.md)

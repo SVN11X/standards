@@ -40,6 +40,6 @@ Algunas protecciones solo funcionan en proyectos públicos o con un plan de pago
 
 | Si quieres | Lee |
 | --- | --- |
-| Ver cada archivo con su detalle | [Referencia de ajustes](../docs/reference/settings.md) |
+| Ver cada archivo con su detalle | [Referencia de ajustes](../docs/reference/settings.es.md) |
 
-Las guías enlazadas están en inglés. [Volver al inicio](../README.md)
+[Volver al inicio](../README.md)

@@ -1,3 +1,5 @@
+[Lee esta página en español](observer.es.md)
+
 # Observer
 
 - Status: use

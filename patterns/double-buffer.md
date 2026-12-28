@@ -1,3 +1,5 @@
+[Lee esta página en español](double-buffer.es.md)
+
 # Double buffer
 
 - Status: use

@@ -29,6 +29,6 @@ Un archivo que termina en `.tmpl` es una plantilla: tiene huecos, como `{{name}}
 
 | Si quieres | Lee |
 | --- | --- |
-| Ver el recorrido completo | [Cómo funciona](../docs/how-it-works.md) |
+| Ver el recorrido completo | [Cómo funciona](../docs/how-it-works.es.md) |
 
-Las guías enlazadas están en inglés. [Volver al inicio](../README.md)
+[Volver al inicio](../README.md)

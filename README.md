@@ -78,19 +78,19 @@ En palabras: las reglas se convierten en instrucciones, alguien hace un cambio y
 
 | Si quieres | Lee |
 | --- | --- |
-| Configurarlo con tu herramienta de IA | [SETUP.md](SETUP.md) |
-| Entender las ideas detrás de las reglas | [Filosofía](docs/000-philosophy.md) |
-| Ver todos los comandos y ordenar un proyecto que ya existe | [Uso del estándar](docs/017-using-the-standard.md) |
-| Conocer cada parte del código | [Cómo funciona](docs/how-it-works.md) |
-| Escribir un README como este | [Guía de README](docs/016-readme.md) |
+| Configurarlo con tu herramienta de IA | [Configuración](SETUP.es.md) |
+| Entender las ideas detrás de las reglas | [Filosofía](docs/000-philosophy.es.md) |
+| Ver todos los comandos y ordenar un proyecto que ya existe | [Uso del estándar](docs/017-using-the-standard.es.md) |
+| Conocer cada parte del código | [Cómo funciona](docs/how-it-works.es.md) |
+| Escribir un README como este | [Guía de README](docs/016-readme.es.md) |
 
-Estas guías están en inglés. Los documentos numerados de [docs](docs/) se leen en orden y cada uno se apoya en los anteriores.
+Estas guías están en español. Los documentos numerados de [docs](docs/) se leen en orden y cada uno se apoya en los anteriores.
 
 Cada carpeta tiene su propia introducción: [agents](agents/README.md), [base](base/README.md), [hooks](hooks/README.md), [patterns](patterns/README.md), [profiles](profiles/README.md), [prompts](prompts/README.md), [radar](radar/README.md), [scripts](scripts/README.md), [settings](settings/README.md) y [skills](skills/README.md).
 
 ## Contribuir
 
-Abre un [issue](https://github.com/SVN11X/standards/issues), un aviso público, para contar un problema o una idea. Antes de proponer un cambio lee [AGENTS.md](AGENTS.md).
+Abre un [issue](https://github.com/SVN11X/standards/issues), un aviso público, para contar un problema o una idea. Antes de proponer un cambio lee las [reglas para agentes](AGENTS.es.md).
 
 ## Licencia
 

@@ -1,3 +1,5 @@
+[Lee esta página en español](017-using-the-standard.es.md)
+
 # 017. Using the standard
 
 The commands and the detail behind the short `README.md`: what a repository carries, how to adopt the standard, how to verify, how to hand work to other models and how to release a change. `SETUP.md` sets it up with any AI tool.

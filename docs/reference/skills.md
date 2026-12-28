@@ -1,3 +1,5 @@
+[Lee esta página en español](skills.es.md)
+
 # Skills reference
 
 The full detail of the `skills/` folder. For an introduction, read [skills/README.en.md](../../skills/README.en.md).

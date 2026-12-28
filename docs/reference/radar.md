@@ -1,3 +1,5 @@
+[Lee esta página en español](radar.es.md)
+
 # Radar reference
 
 The full detail of the `radar/` folder. For an introduction, read [radar/README.en.md](../../radar/README.en.md).

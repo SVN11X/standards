@@ -46,6 +46,6 @@ Después pide lo que necesitas con tus palabras. No hace falta recordar el nombr
 
 | Si quieres | Lee |
 | --- | --- |
-| Saber cómo se prueban y se publican | [Referencia de skills](../docs/reference/skills.md) |
+| Saber cómo se prueban y se publican | [Referencia de skills](../docs/reference/skills.es.md) |
 
-Las guías enlazadas están en inglés. [Volver al inicio](../README.md)
+[Volver al inicio](../README.md)

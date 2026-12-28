@@ -29,6 +29,7 @@ The first entries were transcribed from rules the owner has already stated. Revi
 - `README.md` is in Spanish and `README.en.md` is its English version. Someone with no knowledge of the topic understands it: short, with images and icons, and more complex as the reading advances.
   - Good: explain the idea with a situation of the project itself, such as looking for the tests in two projects.
   - Bad: explain it with a comparison from another world, such as a chain of kitchens.
+- A page the AI reads in English also has a Spanish version for people who do not know English, when a README leads to it.
 - A README has no native diagrams (Mermaid). It shows images made for it.
 - The description in the right side panel of GitHub is in Spanish.
 - [core] Run parallel agents and local AI through the standards orchestrator automatically from start to finish in both Claude Code and Antigravity, immediately and without asking permission.

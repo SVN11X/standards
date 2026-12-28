@@ -1,3 +1,5 @@
+[Lee esta página en español](hooks.es.md)
+
 # Hooks reference
 
 The full detail of the `hooks/` folder. For an introduction, read [hooks/README.en.md](../../hooks/README.en.md).

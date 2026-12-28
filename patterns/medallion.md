@@ -1,3 +1,5 @@
+[Lee esta página en español](medallion.es.md)
+
 # Medallion layers
 
 - Status: use

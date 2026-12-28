@@ -1,3 +1,5 @@
+[Lee esta página en español](000-philosophy.es.md)
+
 # 000. Philosophy
 
 Read these documents in order. Each one only builds on the ones before it.

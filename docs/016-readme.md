@@ -1,6 +1,10 @@
+[Lee esta página en español](016-readme.es.md)
+
 # 016. The README
 
 The owner decided on 2026-12-28 that every repository has `README.md` in Spanish and `README.en.md` with the same content in English. Both must work for someone who knows nothing about the topic. The rest of the repository stays in English.
+
+In this repository, every page a README links also has a Spanish version next to it, with a name that ends in `.es.md`. AI tools read the English one.
 
 ## Order of the page
 

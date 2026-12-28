@@ -9,6 +9,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import standard  # noqa: E402
+import text_check  # noqa: E402
 
 SPANISH = ("[Read this page in English](README.en.md)\n\n# demo\n\n![Una caja con tres partes.](docs/a.svg)\n\n"
            + "Este proyecto guarda las recetas de la casa para que cualquiera las encuentre sin preguntar. " * 5)
@@ -92,6 +93,30 @@ class ReadmeLanguages(unittest.TestCase):
                     for link in re.findall(r"\]\(([^)#]+)\)", (folder / name).read_text(encoding="utf-8")):
                         if not link.startswith("http"):
                             self.assertTrue((folder / link).exists(), f"{folder.name}/{name}: {link}")
+
+    def test_a_spanish_readme_never_leads_to_a_page_only_in_english(self):
+        for readme in [ROOT / "README.md", *sorted(ROOT.glob("*/README.md"))]:
+            for link in re.findall(r"\]\(([^)#:]+\.md)\)", readme.read_text(encoding="utf-8")):
+                if Path(link).name not in ("README.md", "README.en.md"):
+                    self.assertTrue(link.endswith(".es.md"), f"{readme.relative_to(ROOT)}: {link}")
+
+    def test_spanish_pages_keep_the_names_and_commands_of_the_english_ones(self):
+        def spans(text):
+            return set(re.findall(r"`([^`\n]+)`", re.sub(r"```.*?```", "", text, flags=re.S)))
+
+        pages = [page for folder in (".", "docs", "docs/reference", "patterns", "prompts") for page in sorted((ROOT / folder).glob("*.es.md"))]
+        self.assertGreater(len(pages), 1)
+        for page in pages:
+            english = page.with_name(page.name.replace(".es.md", ".md"))
+            with self.subTest(page=page.relative_to(ROOT).as_posix()):
+                spanish, original = page.read_text(encoding="utf-8"), english.read_text(encoding="utf-8")
+                self.assertEqual(text_check.language(spanish), "es")
+                self.assertTrue(spanish.startswith(f"[Read this page in English]({english.name})"))
+                if english.name != "AGENTS.md":
+                    self.assertTrue(original.startswith(f"[Lee esta página en español]({page.name})"))
+                self.assertEqual(sorted(spans(original) - spans(spanish)), [], "missing in Spanish")
+                for link in re.findall(r"\]\(([^)#:]+)\)", re.sub(r"```.*?```", "", spanish, flags=re.S)):
+                    self.assertTrue((page.parent / link).exists(), link)
 
     def test_the_skills_readme_lists_every_skill(self):
         for name in ("README.md", "README.en.md"):

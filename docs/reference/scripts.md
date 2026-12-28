@@ -1,3 +1,5 @@
+[Lee esta página en español](scripts.es.md)
+
 # Scripts reference
 
 The full detail of the `scripts/` folder. For an introduction, read [scripts/README.en.md](../../scripts/README.en.md).

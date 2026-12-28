@@ -31,7 +31,7 @@ Tienen límites. Por ejemplo, el control de instalaciones lee las órdenes, así
 
 | Si quieres | Lee |
 | --- | --- |
-| Ver todos los hooks, cómo apagarlos y sus límites | [Referencia de hooks](../docs/reference/hooks.md) |
-| Entender el trabajo sin supervisión | [Autopiloto y hooks](../docs/003-autopilot-and-hooks.md) |
+| Ver todos los hooks, cómo apagarlos y sus límites | [Referencia de hooks](../docs/reference/hooks.es.md) |
+| Entender el trabajo sin supervisión | [Autopiloto y hooks](../docs/003-autopilot-and-hooks.es.md) |
 
-Las guías enlazadas están en inglés. [Volver al inicio](../README.md)
+[Volver al inicio](../README.md)

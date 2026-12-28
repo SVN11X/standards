@@ -42,7 +42,7 @@ Los archivos `.ps1` son para Windows PowerShell y los `.sh` para bash, la termin
 
 | Si quieres | Lee |
 | --- | --- |
-| Ver todos los programas | [Referencia de scripts](../docs/reference/scripts.md) |
-| Ver los comandos en contexto | [Uso del estándar](../docs/017-using-the-standard.md) |
+| Ver todos los programas | [Referencia de scripts](../docs/reference/scripts.es.md) |
+| Ver los comandos en contexto | [Uso del estándar](../docs/017-using-the-standard.es.md) |
 
-Las guías enlazadas están en inglés. [Volver al inicio](../README.md)
+[Volver al inicio](../README.md)

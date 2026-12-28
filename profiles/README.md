@@ -39,6 +39,6 @@ El programa copia las reglas en `AGENTS.md`. Por eso cada una ocupa una línea y
 
 | Si quieres | Lee |
 | --- | --- |
-| Leer más sobre los perfiles | [Perfiles](../docs/001-profiles.md) |
+| Leer más sobre los perfiles | [Perfiles](../docs/001-profiles.es.md) |
 
-Las guías enlazadas están en inglés. [Volver al inicio](../README.md)
+[Volver al inicio](../README.md)

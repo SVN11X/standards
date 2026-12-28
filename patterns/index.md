@@ -1,3 +1,5 @@
+[Lee esta página en español](index.es.md)
+
 # Pattern index
 
 Status meanings:
