@@ -25,7 +25,8 @@ The first entries were transcribed from rules the owner has already stated. Revi
 
 ## Working with the owner
 
-- [core] Reply in the language the owner writes in. Write every repository artifact in English.
+- [core] Reply in the language the owner writes in. Write every repository artifact in English, except the root `README.md`.
+- [core] `README.md` is in Spanish and `README.en.md` is its English version. Someone with no knowledge of the topic understands it: short, with images and icons, and more complex as the reading advances.
 - [core] Run parallel agents and local AI through the standards orchestrator automatically from start to finish in both Claude Code and Antigravity, immediately and without asking permission.
   - Good: launch `repo-scout`, `delegate-runner` and `item-worker` in parallel and run `orchestrate.py` / `plan_autopilot.py` / `execute.py` / `review.py` right away.
   - Bad: ask the owner whether to run parallel agents or delegate eligible work to local AI.

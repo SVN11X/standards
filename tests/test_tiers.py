@@ -117,6 +117,7 @@ class TierTests(unittest.TestCase):
             "## Contributing\n\nSee CONTRIBUTING.md.\n\n## License\n\nMIT.\n",
             encoding="utf-8",
         )
+        (repo / "README.en.md").write_bytes((repo / "README.md").read_bytes())
         self.assertEqual(standard.run_check(repo).errors, [])
 
     def test_discoverability_and_github_labels(self):
@@ -133,6 +134,7 @@ class TierTests(unittest.TestCase):
             "## Contributing\n\nSee CONTRIBUTING.md.\n\n## License\n\nMIT.\n",
             encoding="utf-8",
         )
+        (repo / "README.en.md").write_bytes((repo / "README.md").read_bytes())
         git_add_all(repo)
         errors = [msg for _, msg in standard.run_check(repo).errors]
         self.assertTrue(any("at least 3 github.topics" in msg for msg in errors), errors)

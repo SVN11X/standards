@@ -14,7 +14,8 @@ Check the dimensions that apply to the repository's profile. Record evidence for
 - `README.md` says what the project is, for whom, how to use it, its layout and its license, with no leftover `TODO(owner)` markers.
 - `docs/goals.md`, `docs/glossary.md` and the decision records exist and are filled (skip for `lab` tier).
 - `docs/how-it-works.md` exists, is confirmed by the owner, matches the code and names only paths that exist.
-- Repository documentation is in English. Content for end users stays in their language.
+- `README.md` is in Spanish and `README.en.md` says the same in English. Judge and rewrite them with `docs/016-readme.md` of the standard.
+- The rest of the repository documentation is in English. Content for end users stays in their language.
 
 ## 3. Build and reproducibility
 

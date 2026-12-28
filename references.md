@@ -147,3 +147,11 @@ Sources behind the rules. Prefer the original source. The check verifies these l
 - Claude API, pricing: https://platform.claude.com/docs/en/about-claude/pricing
 - Anthropic, effective context engineering for AI agents: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
 - Liu et al., Lost in the Middle: How Language Models Use Long Contexts: https://arxiv.org/abs/2307.03172
+
+## READMEs
+
+- Venigalla and Chimalakonda, correlation between README content and project popularity: https://arxiv.org/abs/2206.10772
+- GitHub, about READMEs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
+- GitHub, creating diagrams: https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams
+- Nielsen Norman Group, progressive disclosure: https://www.nngroup.com/articles/progressive-disclosure/
+- W3C, complex images and their text alternatives: https://www.w3.org/WAI/tutorials/images/complex/

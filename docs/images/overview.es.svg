@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" role="img" aria-labelledby="t">
+<title id="t">Las reglas viven en un lugar, cada proyecto las recibe y una revisión automática avisa</title>
+<rect width="840" height="300" rx="16" fill="#f8fafc"/>
+<rect x="20" y="24" width="240" height="252" rx="14" fill="#dbeafe"/>
+<g transform="translate(140 104)" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-46 -34 Q-22 -46 0 -32 Q22 -46 46 -34 V32 Q22 20 0 34 Q-22 20 -46 32 Z"/><path d="M0 -32 V34 M-32 -16 L-14 -18 M-32 0 L-14 -2 M14 -18 L32 -16 M14 -2 L32 0"/></g>
+<text x="140" y="204" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#0f172a">1. Reglas</text>
+<text x="140" y="242" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#334155">en un solo lugar</text>
+<path d="M268 150 H290 M282 141 L291 150 L282 159" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="300" y="24" width="240" height="252" rx="14" fill="#ffedd5"/>
+<g transform="translate(420 104)" fill="none" stroke="#7c2d12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-30 -40 H-8 L0 -30 H46 V14 H-30 Z"/><path d="M-46 -18 H-24 L-16 -8 H30 V36 H-46 Z" fill="#ffffff"/></g>
+<text x="420" y="204" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#0f172a">2. Proyectos</text>
+<text x="420" y="242" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#334155">que las reciben</text>
+<path d="M548 150 H570 M562 141 L571 150 L562 159" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="580" y="24" width="240" height="252" rx="14" fill="#dcfce7"/>
+<g transform="translate(700 104)" fill="none" stroke="#166534" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -44 L38 -30 V0 Q36 28 0 44 Q-36 28 -38 0 V-30 Z"/><path d="M-17 0 L-4 14 L19 -14" stroke-width="7"/></g>
+<text x="700" y="204" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#0f172a">3. Revisión</text>
+<text x="700" y="242" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#334155">que avisa sola</text>
+</svg>

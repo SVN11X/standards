@@ -9,7 +9,7 @@ description: Improve an existing repository as a whole. Find out what "better" m
 
 ## Ground rules
 
-- Talk to the owner in their language. Write repository artifacts in English.
+- Talk to the owner in their language. Write repository artifacts in English, except the root `README.md`, which is in Spanish with its English version in `README.en.md`.
 - The owner's goals decide what "better" means. Without confirmed goals there is no list: step 1 is mandatory.
 - One improvement per pull request. Moving or deleting files, changing public URLs and rewriting history are yellow changes: propose them and wait.
 - Never invent measurements, results or a passing check.

@@ -74,7 +74,8 @@ def write_pin(folder: Path, source: str, target: str) -> list[str]:
     changed = []
     config = folder / ".standard.yml"
     # A README can be generated, so the template that holds the same clone line changes with it.
-    paths = [config, folder / "README.md", *sorted((folder / ".github" / "workflows").glob("*.y*ml")),
+    paths = [config, folder / "README.md", folder / "README.en.md",
+             *sorted((folder / ".github" / "workflows").glob("*.y*ml")),
              *sorted((folder / "templates").rglob("README*"))]
     for path in paths:
         if not path.is_file():

@@ -4,6 +4,17 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- `README.md` is in Spanish and `README.en.md` is its English version, by decision of the owner. Both templates start for a reader who knows nothing about the topic and add detail section by section.
+- The check warns when `README.en.md` is missing, when a README does not link the other, is in another language or has no picture. The missing file becomes an error in 2.0.0.
+- `docs/016-readme.md`: how to write a README, with its sources and what they do not prove.
+
+### Changed
+
+- The README of this repository is short and has an illustration. Its commands and detail moved to `docs/017-using-the-standard.md`.
+- The `flagship` tier accepts the Spanish headings `Inicio rápido`, `Contribuir` and `Licencia`, and reads both READMEs.
+
 ### Fixed
 
 - `sync_repos.py` also updates the README template of a repository that generates its README. The pull request of `featured-in` failed because only the generated file changed.

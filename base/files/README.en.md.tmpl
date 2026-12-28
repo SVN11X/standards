@@ -1,0 +1,54 @@
+[Lee esta página en español](README.md)
+
+# {{name}}
+
+TODO(owner): What this project does, in one sentence that someone new to the topic understands.
+
+TODO(owner): One picture that shows the result or the idea, with alt text.
+
+## The idea in one minute
+
+TODO(owner): What problem it solves, for whom, and how it does it in three or four steps.
+
+## Words you will find
+
+TODO(owner): Each technical term of this page, explained in one line.
+
+## Quick start
+
+TODO(owner): What to install first, the commands to copy and what appears when it works.
+
+```bash
+# TODO(owner): real command
+```
+
+## One step further: what happens inside
+
+TODO(owner): The main parts and how they connect, with a diagram and a sentence that says the same.
+
+## Go deeper
+
+- `docs/how-it-works.md` explains the main flow from start to finish, each part with its path and how to check that it works.
+- `AGENTS.md` describes the folders and the rules for people and AI tools.
+
+## Contributing
+
+Report a problem or an idea with the GitHub issue forms. Changes follow `AGENTS.md` and `.github/pull_request_template.md`.
+
+## License
+
+{{license_line}}
+
+<details>
+<summary>Repository standard ({{standard}}, profile: {{profile}})</summary>
+
+`AGENTS.md` is generated, so do not edit it by hand. To regenerate it or run the check locally:
+
+```bash
+pip install pyyaml
+git clone --depth 1 --branch {{ref}} https://github.com/{{standard_repo}} .standards
+python .standards/scripts/standard.py agents .
+python .standards/scripts/standard.py check .
+```
+
+</details>

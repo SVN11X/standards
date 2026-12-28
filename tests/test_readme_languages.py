@@ -1,0 +1,72 @@
+"""The README in Spanish with its English version: templates, warnings and the flagship headings."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import standard  # noqa: E402
+
+SPANISH = ("[Read this page in English](README.en.md)\n\n# demo\n\n![Una caja con tres partes.](docs/a.svg)\n\n"
+           + "Este proyecto guarda las recetas de la casa para que cualquiera las encuentre sin preguntar. " * 5)
+ENGLISH = ("[Lee esta página en español](README.md)\n\n# demo\n\n![A box with three parts.](docs/a.svg)\n\n"
+           + "This project keeps the recipes of the house so that anyone can find them without asking. " * 5)
+
+
+class ReadmeLanguages(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.repo = Path(temp.name)
+
+    def write(self, spanish=None, english=None):
+        for name, text in (("README.md", spanish), ("README.en.md", english)):
+            if text is not None:
+                (self.repo / name).write_text(text, encoding="utf-8")
+
+    def report(self):
+        report = standard.Report()
+        standard.check_readme_languages(self.repo, report)
+        return report
+
+    def test_a_complete_pair_is_clean(self):
+        self.write(SPANISH, ENGLISH)
+        report = self.report()
+        self.assertEqual((report.errors, report.warnings), ([], []))
+
+    def test_missing_english_version_warns_now_and_fails_later(self):
+        self.write(SPANISH)
+        report = self.report()
+        self.assertEqual(report.errors, [])
+        self.assertEqual([where for where, _ in report.warnings], ["README.en.md"])
+        with mock.patch.object(standard, "base_config", return_value={**standard.base_config(), "version": "2.0.0"}):
+            self.assertEqual([where for where, _ in self.report().errors], ["README.en.md"])
+
+    def test_wrong_language_missing_link_and_missing_picture(self):
+        self.write(ENGLISH, "# demo\n\nShort text.\n")
+        messages = [f"{where}: {message}" for where, message in self.report().warnings]
+        self.assertTrue(any(m.startswith("README.md: Is not in Spanish") for m in messages), messages)
+        self.assertTrue(any(m.startswith("README.en.md: Does not link README.md") for m in messages), messages)
+        self.assertTrue(any(m.startswith("README.en.md: Has no picture") for m in messages), messages)
+
+    def test_init_writes_both_pages_and_they_link_each_other(self):
+        repo = self.repo / "demo"
+        standard.init_repo(repo, {"profile": "software", "name": "demo", "setup_done": True, "description": "Demo."})
+        spanish, english = ((repo / n).read_text(encoding="utf-8") for n in ("README.md", "README.en.md"))
+        self.assertIn("(README.en.md)", spanish)
+        self.assertIn("## Inicio rápido", spanish)
+        self.assertIn("(README.md)", english)
+        self.assertNotIn("{{", spanish + english)
+
+    def test_flagship_accepts_spanish_headings(self):
+        config = {"tier": "flagship"}
+        self.write("# demo\n\n## Inicio rápido\n\n```bash\nls\n```\n\n## Contribuir\n\nx\n\n## Licencia\n\nMIT\n")
+        report = standard.Report()
+        standard.check_readme_contract(self.repo, config, report)
+        self.assertEqual(report.errors, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

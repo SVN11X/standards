@@ -14,7 +14,7 @@ Interview me to set up this repository under SVN11X/standards. Ask one short rou
 
 Rules for you:
 
-- Reply to me in the language I write in. Write every file in English.
+- Reply to me in the language I write in. Write every file in English, except the root README.md, which is in Spanish with its English version in README.en.md.
 - Write my answers into docs/goals.md keeping my meaning. Do not invent anything I did not say. Mark gaps as TODO(owner).
 - If a choice of mine conflicts with another answer, ask before writing anything.
 
