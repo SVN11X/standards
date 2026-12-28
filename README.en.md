@@ -86,6 +86,8 @@ In words: the rules become instructions, someone makes a change, and the check d
 
 The numbered documents in [docs](docs/) are read in order, and each one builds on the ones before it.
 
+Each folder has its own introduction: [agents](agents/README.en.md), [base](base/README.en.md), [hooks](hooks/README.en.md), [patterns](patterns/README.en.md), [profiles](profiles/README.en.md), [prompts](prompts/README.en.md), [radar](radar/README.en.md), [scripts](scripts/README.en.md), [settings](settings/README.en.md) and [skills](skills/README.en.md).
+
 ## Contributing
 
 Open an [issue](https://github.com/SVN11X/standards/issues), a public notice, to report a problem or an idea. Before you propose a change, read [AGENTS.md](AGENTS.md).

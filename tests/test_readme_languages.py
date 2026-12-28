@@ -1,4 +1,5 @@
 """The README in Spanish with its English version: templates, warnings and the flagship headings."""
+import re
 import sys
 import tempfile
 import unittest
@@ -78,6 +79,24 @@ class ReadmeLanguages(unittest.TestCase):
         report = standard.Report()
         standard.check_readme_contract(self.repo, config, report)
         self.assertEqual(report.errors, [])
+
+    def test_every_readme_of_this_repository_follows_the_format(self):
+        folders = [ROOT] + sorted(path.parent for path in ROOT.glob("*/README.md"))
+        self.assertGreater(len(folders), 1)
+        for folder in folders:
+            with self.subTest(folder=folder.name):
+                report = standard.Report()
+                standard.check_readme_languages(folder, report)
+                self.assertEqual((report.errors, report.warnings), ([], []))
+                for name in ("README.md", "README.en.md"):
+                    for link in re.findall(r"\]\(([^)#]+)\)", (folder / name).read_text(encoding="utf-8")):
+                        if not link.startswith("http"):
+                            self.assertTrue((folder / link).exists(), f"{folder.name}/{name}: {link}")
+
+    def test_the_skills_readme_lists_every_skill(self):
+        for name in ("README.md", "README.en.md"):
+            text = (ROOT / "skills" / name).read_text(encoding="utf-8")
+            self.assertEqual([skill for skill in standard.skill_names() if f"| `{skill}` |" not in text], [], name)
 
 
 if __name__ == "__main__":

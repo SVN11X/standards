@@ -13,6 +13,7 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ### Changed
 
+- The README of each folder of this repository is a short introduction in Spanish, with its English version and an image. The detail of `hooks`, `scripts`, `settings`, `radar` and `skills` moved to `docs/reference/`.
 - The README of this repository is short and has an illustration. Its commands and detail moved to `docs/017-using-the-standard.md`.
 - The `flagship` tier accepts the Spanish headings `Inicio rápido`, `Contribuir` and `Licencia`, and reads both READMEs.
 

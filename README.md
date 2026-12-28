@@ -86,6 +86,8 @@ En palabras: las reglas se convierten en instrucciones, alguien hace un cambio y
 
 Estas guías están en inglés. Los documentos numerados de [docs](docs/) se leen en orden y cada uno se apoya en los anteriores.
 
+Cada carpeta tiene su propia introducción: [agents](agents/README.md), [base](base/README.md), [hooks](hooks/README.md), [patterns](patterns/README.md), [profiles](profiles/README.md), [prompts](prompts/README.md), [radar](radar/README.md), [scripts](scripts/README.md), [settings](settings/README.md) y [skills](skills/README.md).
+
 ## Contribuir
 
 Abre un [issue](https://github.com/SVN11X/standards/issues), un aviso público, para contar un problema o una idea. Antes de proponer un cambio lee [AGENTS.md](AGENTS.md).

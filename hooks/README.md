@@ -1,25 +1,37 @@
+[Read this page in English](README.en.md)
+
 # hooks
 
-Claude Code hooks published with the skills plugin. Hooks are scripts that Claude Code runs at fixed moments, so these rules hold even when the agent forgets them.
+Pequeños programas que se activan solos mientras trabaja la inteligencia artificial (IA), para evitar errores graves.
 
-- `guard.py` (before every `Bash` or `PowerShell` command): asks the owner before destructive or external actions (merging when `when-green` is off, deploying, force pushing, rewriting history, mass deletions outside temp folders, publishing packages, changing secrets, deleting or pushing local models, or changing privacy/OpenCode consent). When the owner allowed merges with `orchestrate.py consent --merge when-green`, sends direct `gh pr merge` to `scripts/merge_when_green.py`. Routine local installs and `ollama pull` run without pausing. Deleting a `delegate/<run id>` branch with a run record in `~/.standards/runs` does not ask. Blocks `git commit` while the standard check of the repository fails.
-- `model_gate.py` (before `Agent`/`Task`/`invoke_subagent` and direct file writes in both Claude Code and Antigravity): gives a generic Claude Code subagent without a model Haiku or Sonnet, blocks the ones that ask for the main flagship model (Opus or Neon) and names the cheaper agent (`repo-scout`, `delegate-runner`, `standard-runner`, `item-worker`) or explicit model tier. When `docs-small` or `edit-small` routes to OpenCode, Colibri or Ollama, nudges delegation once per session window with the exact `orchestrate.py delegate` command, then lets retries proceed so failed delegations or yellow/red edits never deadlock. Set `STANDARDS_MODEL_GATE=0` to disable.
-- `skill_gate.py` (on every prompt through `route_prompt.py`, before and after file writes, after `Skill` and `Agent`, and on `Stop`): makes the fitting skill and tester agent run without the owner naming them. It names the skill of the request, stops the first direct edit until that skill is loaded, and asks once for `web-tester` or `desktop-tester` when a page or a window changed. A retry always goes through, because a hook cannot start a skill or judge whether it fits. Set `STANDARDS_SKILL_GATE=0` to disable. Source: https://code.claude.com/docs/en/hooks.
-- `learn_capture.py` (after `Bash`/`PowerShell`/`run_command` and on `Stop`, plus router capability gaps): records active delegation for `model_gate.py`, captures recurring command errors and missing MCP or recipe providers into `~/.standards/learnings.sqlite`, and harvests failed runs and large cache misses incrementally on stop. Set `STANDARDS_AUTO_LEARN=0` to disable.
-- `secret_scan.py` (after every file write): stops the agent when the file now contains a credential, so it moves it to an environment variable.
-- `session_probe.py` (when a session starts in a repository with `.standard.yml` or in the standard's own repository): says which executors this machine has and how to route and delegate. It only looks, in about a second. It also starts `scripts/free_models.py renew --if-due` in the background, which renews the free model checks from the official OpenCode page. `STANDARDS_NO_RENEW=1` turns that off.
-- `route_prompt.py` (on every prompt): adds the router's decision to a work, review, setup or publish request inside a git repository: the folder, the recipe, the provider of each capability, the verification and the permission it needs. A question gets nothing and a prompt is never blocked. "Continúa", "sigue" or "retoma" also starts one pass of `scripts/supervisor.py` in the background, which resumes only plans already started. `STANDARDS_NO_SUPERVISOR=1` turns that off. See `docs/011-request-router.md`.
-- `reinject.py` (after a compaction): puts the key rules of `AGENTS.md` and the plan status back in context.
-- `context_log.py` (used by the two above): logs what each hook adds, in characters, to `~/.standards/context.jsonl`. A routing the session already holds becomes one short line and a recalled note it has seen is left out, until a compaction or six hours. `python scripts/usage.py context` sums the log. See `docs/014-token-use.md`.
-- `shift_notice.py` (after every file read or write): remembers which files each session read in `~/.standards/shift.db`, and tells a session when another one changed such a file afterwards, in the same working tree or in another worktree of the repository. `STANDARDS_SHIFT_NOTICE=0` turns it off. After the swarm of jcode.
-- `cache_notice.py` (before a prompt and when the agent stops): from the usage the provider reports in the local transcript, says when a prompt starts on a cold cache and names the likely reason of a cache miss. The cache lifetime comes from the transcript, one hour when recent answers wrote one hour entries, else 5 minutes, unless `STANDARDS_CACHE_TTL_MIN` sets it. Claude Code's own `<synthetic>` messages, such as a usage limit notice, are not counted as requests. After the KV cache monitor of jcode.
-- `install_gate.py` (before every `Bash` or `PowerShell` command): denies installing a third-party skill from a remote source or from a folder without a saved audit, asks the owner when the audited folder is installed or when a plugin or MCP server is added, and lets the owner's own repositories pass. It covers `npx skills`, `claude plugin`, `claude mcp`, `gemini extensions`, `git clone`, copies, links and downloads into agent folders. It reads commands, so a script that installs by itself, or a file written with the editing tools, is not seen.
-- `notify.py` (when Claude Code needs the owner): plays a short sound.
-- `autopilot.py` (when the agent is about to stop): while `standard-autopilot` exists in the git folder (`git rev-parse --git-path standard-autopilot`, also in linked worktrees), keeps the session working through `docs/improvement-plan.md`. Delete the file to turn autopilot off.
+![Tres momentos: antes de una orden riesgosa pregunta, al guardar un archivo busca contraseñas y cuando te necesita suena un aviso.](../docs/images/hooks.es.svg)
 
-## Known limits
+## La idea en un minuto
 
-- In Claude Desktop with Claude Code 2.1.326, a session that another session opens (the app's `start_session`) loads the plugin's skills but runs none of its hooks. There is no startup context and no router context, neither on its first message nor on messages from other sessions. Seen on 2026-11-18. That session left no task record in `~/.standards/router/tasks`, while `claude -p` in the same folder ran `session_probe.py` and `route_prompt.py`.
-- Whether the tool hooks (`guard.py`, `secret_scan.py`, `shift_notice.py`) run there was not checked.
-- A session the owner opens and types in runs the hooks.
-- So a session that opens another one puts what the hooks would add into the brief: the router decision from `python scripts/router.py route "REQUEST" --cwd DIR`, and the rules of `AGENTS.md` that matter for the task.
+Pides a la IA que ordene un proyecto y ella decide borrar muchos archivos. Una regla escrita puede olvidarse. Un hook, en cambio, se ejecuta siempre: detiene la orden y te pregunta.
+
+Un hook es un programa que Claude Code ejecuta en un momento fijo, por ejemplo antes de cada orden.
+
+## Qué hacen los principales
+
+| Momento | Archivo | Qué hace |
+| --- | --- | --- |
+| 🟢 Al empezar | `session_probe.py` | Dice qué modelos de IA hay en el equipo |
+| 💬 Con cada petición | `route_prompt.py` | Elige las herramientas que convienen |
+| ✋ Antes de una orden | `guard.py` | Pide permiso para borrar, publicar o desplegar |
+| 📦 Antes de instalar | `install_gate.py` | Frena extensiones de terceros sin revisar |
+| 🔑 Al guardar un archivo | `secret_scan.py` | Detiene a la IA si escribió una contraseña |
+| 🔔 Cuando te necesita | `notify.py` | Reproduce un sonido corto |
+
+Los hooks llegan con el complemento `standards` de Claude Code. No hay que activarlos uno por uno.
+
+Tienen límites. Por ejemplo, el control de instalaciones lee las órdenes, así que no ve lo que instala un programa por su cuenta.
+
+## Para profundizar
+
+| Si quieres | Lee |
+| --- | --- |
+| Ver todos los hooks, cómo apagarlos y sus límites | [Referencia de hooks](../docs/reference/hooks.md) |
+| Entender el trabajo sin supervisión | [Autopiloto y hooks](../docs/003-autopilot-and-hooks.md) |
+
+Las guías enlazadas están en inglés. [Volver al inicio](../README.md)

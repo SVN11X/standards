@@ -1658,7 +1658,7 @@ def cmd_skills_repo(out_dir: Path) -> None:
     for folder in ("agents", "hooks"):
         if (STANDARD_ROOT / folder).exists():
             shutil.copytree(STANDARD_ROOT / folder, repo / folder,
-                            ignore=shutil.ignore_patterns("README.md", "__pycache__", "antigravity_hook.py"))
+                            ignore=shutil.ignore_patterns("README.md", "README.en.md", "__pycache__", "antigravity_hook.py"))
     readme = (STANDARD_ROOT / "skills" / "published-readme.md.tmpl").read_text(encoding="utf-8")
     write_text(repo / "README.md", render(readme, {"version": version}))
     shutil.copy2(STANDARD_ROOT / "LICENSE", repo / "LICENSE")
@@ -1940,7 +1940,7 @@ def cmd_antigravity_plugin(out_dir: Path) -> None:
     write_text(out_dir / "skills" / "assigned-tasks" / "SKILL.md", antigravity_assigned_tasks_skill())
     (out_dir / "agents").mkdir()
     for card in sorted((STANDARD_ROOT / "agents").glob("*.md")):
-        if card.name == "README.md":
+        if card.name in ("README.md", "README.en.md"):
             continue
         write_text(out_dir / "agents" / card.name, translate_antigravity_agent(card))
     (out_dir / "hooks").mkdir()
@@ -2312,7 +2312,7 @@ def cmd_selftest() -> int:
         known_tools = {"Bash", "Read", "Edit", "Write", "Glob", "Grep", "WebFetch", "WebSearch"}
         broken = []
         for card in sorted((STANDARD_ROOT / "agents").glob("*.md")):
-            if card.name == "README.md":
+            if card.name in ("README.md", "README.en.md"):
                 continue
             head = card.read_text(encoding="utf-8").split("---")
             meta = (yaml.safe_load(head[1]) or {}) if len(head) > 2 else {}
@@ -2322,7 +2322,7 @@ def cmd_selftest() -> int:
                     or set(meta) - {"name", "description", "model", "tools", "isolation", "effort", "maxTurns"}):
                 broken.append(card.name)
         listed = (STANDARD_ROOT / "agents" / "README.md").read_text(encoding="utf-8")
-        missing = [c.stem for c in (STANDARD_ROOT / "agents").glob("*.md") if c.name != "README.md" and f"| {c.stem} |" not in listed]
+        missing = [c.stem for c in (STANDARD_ROOT / "agents").glob("*.md") if c.name not in ("README.md", "README.en.md") and f"| {c.stem} |" not in listed]
         if broken or missing:
             failures.append(f"agents with a bad header {broken} or missing from agents/README.md {missing}")
         else:
