@@ -893,8 +893,10 @@ def check_readme_languages(repo: Path, report: Report) -> None:
         prose = text_check.strip_markdown(text)
         if len(text_check.words_of(prose)) >= 40 and text_check.language(prose) != code:
             report.warn(name, f"Is not in {LANGUAGES[code]}.")
-        if not re.search(r"!\[[^\]]*\]\(|<img\b|```mermaid", text):
-            report.warn(name, "Has no picture. Add a screenshot, an illustration or a Mermaid diagram near the top.")
+        if not re.search(r"!\[[^\]]*\]\(|<img\b", text):
+            report.warn(name, "Has no picture. Add a screenshot or an illustration near the top.")
+        if re.search(r"(?m)^\s*(```|~~~)\s*mermaid", text):
+            report.warn(name, "Uses a Mermaid diagram. Replace it with an image of its own in docs/images/.")
 
 
 def check_generated(repo: Path, config: dict, report: Report) -> None:
@@ -1529,6 +1531,11 @@ def check_github(config: dict, report: Report) -> None:
             report.error(".standard.yml", message)
         else:
             report.warn(".standard.yml", message)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import text_check
+    english = {word.lower() for word in text_check.words_of(description)} & (text_check.STOP["en"] - text_check.STOP["es"])
+    if english and text_check.language(description) == "en":
+        report.warn(".standard.yml", "github.description is in English. The About panel is in Spanish.")
     min_topics = int(gh_contract.get("min_topics") or discoverability.get("min_topics") or 0)
     topics = [t for t in (about.get("topics") or []) if str(t).strip()]
     if min_topics and len(topics) < min_topics:
@@ -2444,7 +2451,7 @@ def main(argv: list[str] | None = None) -> int:
     init.add_argument("--license", help="MIT, Apache-2.0, GPL-3.0, CERN-OHL-P-2.0, CC-BY-4.0 or none")
     init.add_argument("--standard", help="for example SVN11X/standards@v1")
     init.add_argument("--content-language", help="language code of user-facing content, for example es")
-    init.add_argument("--description", help="one sentence for the GitHub About panel")
+    init.add_argument("--description", help="one sentence in Spanish for the GitHub About panel")
     init.add_argument("--option", action="append", metavar="KEY=VALUE")
     init.add_argument("--part", action="append", metavar="FOLDER=PROFILE")
     init.add_argument("--part-option", action="append", metavar="FOLDER.KEY=VALUE")

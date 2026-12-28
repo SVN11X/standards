@@ -8,13 +8,15 @@ Un conjunto de reglas para que todos mis proyectos de software estén ordenados 
 
 ## La idea en un minuto
 
-Imagina una cadena de cocinas. Si cada una guarda los cuchillos en un cajón distinto, quien llega nuevo pierde tiempo buscando. Si todas siguen el mismo plano, cualquiera cocina desde el primer día.
+Tienes dos proyectos del mismo tipo y vuelves a ellos después de unos meses. En uno, las pruebas que confirman que el programa funciona están en la carpeta `pruebas`. En el otro están en `revisar`. Pierdes tiempo buscando, y un asistente de inteligencia artificial (IA) también puede guardar un archivo donde no va.
 
-Aquí las cocinas son proyectos y quienes llegan son personas o asistentes de inteligencia artificial (IA). Este repositorio es el plano.
+![Antes, el proyecto A guarda las pruebas en la carpeta pruebas y el proyecto B en revisar. Después, los dos las guardan en tests.](docs/images/situation.es.svg)
 
-1. **📖 Reglas.** Se escriben una sola vez, aquí.
-2. **📁 Proyectos.** Cada uno recibe las carpetas y las instrucciones que le tocan.
-3. **✅ Revisión.** Un programa mira cada cambio y avisa si algo no cumple.
+Con este repositorio, los dos proyectos tienen las mismas carpetas:
+
+1. **📖 Reglas.** Escribes una sola vez cómo se ordena un proyecto.
+2. **📁 Proyectos.** Un programa crea las carpetas y deja las instrucciones para personas y asistentes de IA.
+3. **✅ Revisión.** Si un cambio deja un archivo fuera de lugar, el programa avisa.
 
 ## Palabras que vas a encontrar
 
@@ -45,11 +47,20 @@ Necesitas [Python](https://www.python.org/downloads/) 3.11 y [Git](https://git-s
 git clone https://github.com/SVN11X/standards
 cd standards
 pip install pyyaml
-python scripts/standard.py init ../my-site --profile web --name my-site --interactive
+python scripts/standard.py init ../my-site --profile web --name my-site
 python scripts/standard.py check ../my-site
 ```
 
-La cuarta línea crea el proyecto `my-site` y te hace algunas preguntas. La última lo revisa y muestra lo que falta completar. Un proyecto nuevo todavía tiene avisos, porque hay textos que solo tú puedes escribir.
+La cuarta línea crea el proyecto `my-site`. La última lo revisa y termina con un resultado como este:
+
+```text
+WARNING README.md: 7 TODO(owner) items for the owner to write.
+WARNING docs/goals.md: 7 TODO(owner) items for the owner to write.
+...
+0 errors, 7 warnings
+```
+
+`errors` son problemas que hay que corregir. `warnings` son avisos: aquí señalan los textos que solo tú puedes escribir, marcados con `TODO(owner)`.
 
 ## Un paso más: qué pasa por dentro
 
@@ -59,14 +70,7 @@ Cada proyecto guarda tres archivos que lo conectan con las reglas:
 - `AGENTS.md` contiene las instrucciones para los agentes de IA. Lo escribe el programa.
 - `.github/workflows/standard.yml` pide a GitHub que haga la revisión en cada cambio.
 
-```mermaid
-flowchart TD
-  A[Reglas de este repositorio] --> B[El programa crea AGENTS.md]
-  B --> C[Una persona o un agente cambia algo]
-  C --> D{¿Pasa la revisión?}
-  D -->|Sí| E[El cambio se puede aceptar]
-  D -->|No| C
-```
+![Las reglas se convierten en instrucciones, una persona o una IA hace un cambio y la revisión lo acepta o lo devuelve para corregirlo.](docs/images/check-flow.es.svg)
 
 En palabras: las reglas se convierten en instrucciones, alguien hace un cambio y la revisión decide si está listo o si vuelve a corregirse.
 

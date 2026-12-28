@@ -51,6 +51,18 @@ class ReadmeLanguages(unittest.TestCase):
         self.assertTrue(any(m.startswith("README.en.md: Does not link README.md") for m in messages), messages)
         self.assertTrue(any(m.startswith("README.en.md: Has no picture") for m in messages), messages)
 
+    def test_mermaid_warns_and_does_not_count_as_a_picture(self):
+        self.write(SPANISH.replace("![Una caja con tres partes.](docs/a.svg)", "```mermaid\nflowchart TD\n  A --> B\n```"), ENGLISH)
+        messages = [message for where, message in self.report().warnings if where == "README.md"]
+        self.assertEqual(len(messages), 2, messages)
+        self.assertTrue(any("Mermaid" in m for m in messages) and any("no picture" in m for m in messages), messages)
+
+    def test_an_english_description_warns_and_a_spanish_one_does_not(self):
+        for text, expected in (("Tools for the study of maps.", 1), ("Reglas para ordenar proyectos.", 0), ("Radar de empleo.", 0)):
+            report = standard.Report()
+            standard.check_github({"tier": "standard", "github": {"description": text}}, report)
+            self.assertEqual(sum("in English" in m for _, m in report.warnings), expected, text)
+
     def test_init_writes_both_pages_and_they_link_each_other(self):
         repo = self.repo / "demo"
         standard.init_repo(repo, {"profile": "software", "name": "demo", "setup_done": True, "description": "Demo."})

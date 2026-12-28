@@ -20,12 +20,12 @@ version="$(tr -d '[:space:]' < "$out/VERSION")"
     git remote add origin "https://github.com/$owner/skills.git"
     git push -q --force origin main
   else
-    gh repo create "$owner/skills" --public --source=. --push --description "Agent skills for $owner/standards"
+    gh repo create "$owner/skills" --public --source=. --push --description "Skills para agentes de IA de $owner/standards"
   fi
 )
 
 gh repo edit "$owner/skills" \
-  --description "Agent skills for $owner/standards: repo-improve, repo-setup, code-review, web-improve, motion-create, docs-review and tool-radar. Multi-client marketplace (Claude Code, Antigravity, Gemini CLI, Cursor, OpenCode)." \
+  --description "Skills para agentes de IA de $owner/standards: repo-improve, repo-setup, code-review, web-improve, motion-create, docs-review y tool-radar. Funcionan en Claude Code, Antigravity, Gemini CLI, Cursor y OpenCode." \
   --enable-wiki=false --enable-projects=false --add-topic agent-skills --add-topic claude-skills --add-topic claude-plugin --add-topic antigravity-skills --add-topic gemini-cli --add-topic cursor-skills --add-topic opencode
 
 if gh release view "v$version" --repo "$owner/skills" >/dev/null 2>&1; then

@@ -48,14 +48,14 @@ try {
         git push -q origin main
         Assert-Ok "git push"
     } else {
-        gh repo create "$Owner/skills" --public --source=. --push --description "Agent skills for $Owner/standards"
+        gh repo create "$Owner/skills" --public --source=. --push --description "Skills para agentes de IA de $Owner/standards"
         Assert-Ok "gh repo create"
     }
 } finally {
     Pop-Location
 }
 
-gh repo edit "$Owner/skills" --description "Agent skills for $Owner/standards: repo-improve, repo-setup, code-review, web-improve, motion-create, docs-review and tool-radar. Multi-client marketplace (Claude Code, Antigravity, Gemini CLI, Cursor, OpenCode)." --enable-wiki=false --enable-projects=false --add-topic agent-skills --add-topic claude-skills --add-topic claude-plugin --add-topic antigravity-skills --add-topic gemini-cli --add-topic cursor-skills --add-topic opencode
+gh repo edit "$Owner/skills" --description "Skills para agentes de IA de $Owner/standards: repo-improve, repo-setup, code-review, web-improve, motion-create, docs-review y tool-radar. Funcionan en Claude Code, Antigravity, Gemini CLI, Cursor y OpenCode." --enable-wiki=false --enable-projects=false --add-topic agent-skills --add-topic claude-skills --add-topic claude-plugin --add-topic antigravity-skills --add-topic gemini-cli --add-topic cursor-skills --add-topic opencode
 Assert-Ok "gh repo edit"
 
 $zips = @(Get-ChildItem (Join-Path $out "release") -Filter "*.zip" | ForEach-Object { $_.FullName })

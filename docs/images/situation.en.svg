@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 620" role="img" aria-labelledby="t">
+<title id="t">Before, each project keeps its tests in a different folder. After, all of them keep the tests in the tests folder.</title>
+<rect width="840" height="620" rx="16" fill="#f8fafc"/>
+<text x="420" y="50" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#0f172a" text-anchor="middle">Where are the tests?</text>
+<rect x="20" y="76" width="800" height="250" rx="14" fill="#ffe4e6"/>
+<g transform="translate(110 171)" fill="none" stroke="#9f1239" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M-20 -20 L20 20 M20 -20 L-20 20"/></g>
+<text x="110" y="241" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#9f1239" text-anchor="middle">Before</text>
+<rect x="208" y="94" width="288" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<text x="228" y="132" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a" text-anchor="start">Project A</text>
+<path d="M232 157 h10 l5 5 h15 v19 h-30 z" fill="#94a3b8"/>
+<text x="276" y="178" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="400" fill="#0f172a" text-anchor="start">stuff</text>
+<rect x="220" y="198" width="264" height="42" rx="8" fill="#fde68a"/>
+<path d="M232 207 h10 l5 5 h15 v19 h-30 z" fill="#b45309"/>
+<text x="276" y="228" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="700" fill="#0f172a" text-anchor="start">my_tests</text>
+<path d="M232 257 h10 l5 5 h15 v19 h-30 z" fill="#94a3b8"/>
+<text x="276" y="278" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="400" fill="#0f172a" text-anchor="start">final_v2</text>
+<rect x="512" y="94" width="288" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<text x="532" y="132" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a" text-anchor="start">Project B</text>
+<path d="M536 157 h10 l5 5 h15 v19 h-30 z" fill="#94a3b8"/>
+<text x="580" y="178" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="400" fill="#0f172a" text-anchor="start">code</text>
+<path d="M536 207 h10 l5 5 h15 v19 h-30 z" fill="#94a3b8"/>
+<text x="580" y="228" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="400" fill="#0f172a" text-anchor="start">notes</text>
+<rect x="524" y="248" width="264" height="42" rx="8" fill="#fde68a"/>
+<path d="M536 257 h10 l5 5 h15 v19 h-30 z" fill="#b45309"/>
+<text x="580" y="278" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="700" fill="#0f172a" text-anchor="start">to_check</text>
+<rect x="20" y="344" width="800" height="250" rx="14" fill="#dcfce7"/>
+<g transform="translate(110 439)" fill="none" stroke="#166534" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M-24 0 L-7 18 L26 -20"/></g>
+<text x="110" y="509" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#166534" text-anchor="middle">After</text>
+<rect x="208" y="362" width="288" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<text x="228" y="400" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a" text-anchor="start">Project A</text>
+<path d="M232 425 h10 l5 5 h15 v19 h-30 z" fill="#94a3b8"/>
+<text x="276" y="446" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="400" fill="#0f172a" text-anchor="start">docs</text>
+<path d="M232 475 h10 l5 5 h15 v19 h-30 z" fill="#94a3b8"/>
+<text x="276" y="496" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="400" fill="#0f172a" text-anchor="start">src</text>
+<rect x="220" y="516" width="264" height="42" rx="8" fill="#fde68a"/>
+<path d="M232 525 h10 l5 5 h15 v19 h-30 z" fill="#b45309"/>
+<text x="276" y="546" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="700" fill="#0f172a" text-anchor="start">tests</text>
+<rect x="512" y="362" width="288" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<text x="532" y="400" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a" text-anchor="start">Project B</text>
+<path d="M536 425 h10 l5 5 h15 v19 h-30 z" fill="#94a3b8"/>
+<text x="580" y="446" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="400" fill="#0f172a" text-anchor="start">docs</text>
+<path d="M536 475 h10 l5 5 h15 v19 h-30 z" fill="#94a3b8"/>
+<text x="580" y="496" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="400" fill="#0f172a" text-anchor="start">src</text>
+<rect x="524" y="516" width="264" height="42" rx="8" fill="#fde68a"/>
+<path d="M536 525 h10 l5 5 h15 v19 h-30 z" fill="#b45309"/>
+<text x="580" y="546" font-family="Consolas, Menlo, monospace" font-size="26" font-weight="700" fill="#0f172a" text-anchor="start">tests</text>
+</svg>

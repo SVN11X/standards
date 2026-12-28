@@ -44,7 +44,7 @@ git tag -f "$major" >/dev/null
 git push -q -f origin "$tag" "$major"
 
 slug="$(git remote get-url origin | sed -E 's#^.*github\.com[:/]##; s#\.git$##')"
-gh repo edit "$slug" --description "How SVN11X repositories are organized, documented and reviewed, by people and by any AI tool." \
+gh repo edit "$slug" --description "Reglas para que todos mis proyectos tengan el mismo orden, y un programa que revisa si se cumplen." \
   --enable-wiki=false --enable-projects=false --add-topic repository-standard --add-topic agents-md --add-topic github-templates --add-topic ai-agents
 notes="$(mktemp)"
 python scripts/standard.py notes . "$version" --output "$notes"

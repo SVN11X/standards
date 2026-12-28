@@ -153,5 +153,8 @@ Sources behind the rules. Prefer the original source. The check verifies these l
 - Venigalla and Chimalakonda, correlation between README content and project popularity: https://arxiv.org/abs/2206.10772
 - GitHub, about READMEs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
 - GitHub, creating diagrams: https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams
+- Digital.gov, plain language, examples: https://digital.gov/guides/plain-language/writing/style
+- Make a README: https://www.makeareadme.com/
+- Mayer's principles of multimedia learning, summary: https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf
 - Nielsen Norman Group, progressive disclosure: https://www.nngroup.com/articles/progressive-disclosure/
 - W3C, complex images and their text alternatives: https://www.w3.org/WAI/tutorials/images/complex/

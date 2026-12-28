@@ -111,8 +111,9 @@ fixed:
   - Never commit secrets, tokens, personal data, executables, or files over 5 MB outside Git LFS.
   - Leave the repository passing the standard check.
   - Credit every third-party asset, model, dataset, font or icon set with its source, author and license, in LICENSES/ or docs/credits.md.
-  - Write diagrams as text in Mermaid syntax, so GitHub and sites render the same source. Use an image only when that is not possible.
+  - Write the diagrams of docs/ and sites as text in Mermaid syntax. A README never uses Mermaid. It shows its own image, kept in docs/images/.
   - README.md is in Spanish and README.en.md holds the same content in English. Change both in the same commit.
+  - The GitHub description (github.description) is in Spanish, in one sentence without technical words.
   - A README starts for a reader who knows nothing about the topic, with one picture near the top, and leaves commands and internals for later sections or docs/.
   - Keep docs/how-it-works.md true. A change to the main flow updates it in the same change, and every path it names exists.
   - Read and write text with an explicit UTF-8 encoding and LF line endings. Windows defaults to cp1252 and CRLF.

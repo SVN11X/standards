@@ -8,13 +8,15 @@ A set of rules that keeps all my software projects organized the same way, and a
 
 ## The idea in one minute
 
-Imagine a chain of kitchens. If each one keeps the knives in a different drawer, a newcomer loses time looking for them. If they all follow the same plan, anyone can cook from the first day.
+You have two projects of the same type and come back to them after a few months. In one, the tests that confirm the program works are in the folder `my_tests`. In the other they are in `to_check`. You lose time searching, and an artificial intelligence (AI) assistant can also save a file where it does not belong.
 
-Here the kitchens are projects, and the newcomers are people or artificial intelligence (AI) assistants. This repository is the plan.
+![Before, project A keeps its tests in the folder my_tests and project B in to_check. After, both keep them in tests.](docs/images/situation.en.svg)
 
-1. **📖 Rules.** They are written once, here.
-2. **📁 Projects.** Each one receives the folders and instructions it needs.
-3. **✅ Check.** A program looks at every change and warns when something does not comply.
+With this repository, both projects have the same folders:
+
+1. **📖 Rules.** You write once how a project is organized.
+2. **📁 Projects.** A program creates the folders and leaves instructions for people and AI assistants.
+3. **✅ Check.** If a change leaves a file out of place, the program warns.
 
 ## Words you will find
 
@@ -45,11 +47,20 @@ You need [Python](https://www.python.org/downloads/) 3.11 and [Git](https://git-
 git clone https://github.com/SVN11X/standards
 cd standards
 pip install pyyaml
-python scripts/standard.py init ../my-site --profile web --name my-site --interactive
+python scripts/standard.py init ../my-site --profile web --name my-site
 python scripts/standard.py check ../my-site
 ```
 
-The fourth line creates the project `my-site` and asks you some questions. The last one checks it and shows what is left to complete. A new project still has warnings, because some texts can only be written by you.
+The fourth line creates the project `my-site`. The last one checks it and ends with a result like this:
+
+```text
+WARNING README.md: 7 TODO(owner) items for the owner to write.
+WARNING docs/goals.md: 7 TODO(owner) items for the owner to write.
+...
+0 errors, 7 warnings
+```
+
+`errors` are problems to fix. `warnings` are notices: here they point to the texts only you can write, marked with `TODO(owner)`.
 
 ## One step further: what happens inside
 
@@ -59,14 +70,7 @@ Each project keeps three files that connect it to the rules:
 - `AGENTS.md` holds the instructions for AI agents. The program writes it.
 - `.github/workflows/standard.yml` asks GitHub to run the check on every change.
 
-```mermaid
-flowchart TD
-  A[Rules of this repository] --> B[The program creates AGENTS.md]
-  B --> C[A person or an agent changes something]
-  C --> D{Does it pass the check?}
-  D -->|Yes| E[The change can be accepted]
-  D -->|No| C
-```
+![The rules become instructions, a person or an AI makes a change, and the check accepts it or sends it back to be fixed.](docs/images/check-flow.en.svg)
 
 In words: the rules become instructions, someone makes a change, and the check decides whether it is ready or goes back to be fixed.
 
