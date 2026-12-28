@@ -271,9 +271,9 @@ def check_explanation(repo: Path) -> dict:
     text = path.read_text(encoding="utf-8")
     problems = [f"names {token}, which does not exist" for token in standard.missing_doc_paths(repo, text)]
     problems += ["still has TODO(owner) lines"] if standard.OWNER_TODO in text else []
-    problems += ["README.md does not link it"] if "docs/how-it-works.md" not in (repo / "README.md").read_text(encoding="utf-8") else []
+    problems += ["README.md does not link it"] if not re.search(r"docs/how-it-works(\.es)?\.md", (repo / "README.md").read_text(encoding="utf-8")) else []
     return R("S.how-it-works", "contract", "FAIL" if problems else "PASS", severity="medium",
-             evidence="; ".join(problems) or "docs/how-it-works.md exists, README.md links it and every path it names exists",
+             evidence="; ".join(problems) or "docs/how-it-works.md exists, README.md links it or its Spanish version and every path it names exists",
              expected="the explanation of how the repository works is present and true to the files")
 
 
