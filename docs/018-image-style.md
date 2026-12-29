@@ -37,11 +37,13 @@ Change a color in `style.yml`, build again, and every image changes together.
 
 ## Official icons
 
-![Seventeen official icons with their name: four of SAP, six of Microsoft, BigQuery, Python, JavaScript, TypeScript, HTML5, Git and GitHub.](images/brands.en.svg)
+![Nineteen official icons with their name: four of SAP, six of Microsoft, three of Google Cloud, Python, JavaScript, TypeScript, HTML5, Git and GitHub.](images/brands.en.svg)
 
-An official icon goes in a white card, with its original colors and shape. This is how it looks inside an image:
+An official icon goes in a white card, with its original colors and shape. This is how those of SAP look with those of Microsoft inside an image, and those of Google Cloud:
 
 ![SAP HANA Cloud keeps the sales, Azure Data Factory copies them and Power BI shows them in a report.](images/sales-report.en.svg)
+
+![Cloud Storage receives the files, BigQuery analyzes them and Looker shows them in a report.](images/files-report.en.svg)
 
 | Icons | Owner and origin | What it is allowed for |
 | --- | --- | --- |
@@ -49,7 +51,7 @@ An official icon goes in a white card, with its original colors and shape. This 
 | Azure Data Factory, Azure SQL Database | [Microsoft](https://learn.microsoft.com/en-us/azure/architecture/icons/) | Diagrams, training and documentation |
 | Power Apps, Power Automate | [Microsoft](https://learn.microsoft.com/en-us/power-platform/guidance/icons) | Diagrams, training and documentation |
 | Microsoft Fabric, Power BI | [Microsoft](https://learn.microsoft.com/en-us/fabric/fundamentals/icons) | Diagrams, training and documentation |
-| BigQuery | [Google](https://cloud.google.com/icons) | Diagrams and technical documentation |
+| BigQuery, Cloud Storage, Looker | [Google](https://cloud.google.com/icons) | Diagrams and technical documentation |
 | Python | [Python Software Foundation](https://www.python.org/community/logos/) | To refer to the language, with the logo unaltered |
 | JavaScript | [Christopher Williams](https://github.com/voodootikigod/logo.js) | MIT, an open license. It is the logo of the community, the language has no official one |
 | TypeScript | [Microsoft](https://www.typescriptlang.org/branding/) | To refer to the language, with the logo unaltered |
@@ -59,12 +61,30 @@ An official icon goes in a white card, with its original colors and shape. This 
 
 Each brand belongs to its owner. Its icon being here does not mean that the owner supports this project. The logos of the companies SAP and Microsoft need a separate permission ([SAP](https://www.sap.com/about/legal/trademark.html), [Microsoft](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)), so the company is named only in text.
 
-To add an icon:
+### Where to look for an icon
+
+Look first in the icon repositories that already exist:
+
+| Repository | What it has | What it is used for |
+| --- | --- | --- |
+| [sap-pptx-template](https://github.com/SVN11X/sap-pptx-template) | 128 official icons of SAP | Copy the icon |
+| [gcp-pptx-template](https://github.com/SVN11X/gcp-pptx-template) | 45 official icons of Google Cloud | Copy the icon |
+| [iconatlas](https://github.com/SVN11X/iconatlas) | A catalog of more than 50,000 icons of many libraries | Find any other |
+
+With those repositories cloned next to this one, two commands search and copy:
+
+```bash
+python scripts/icons.py find "cloud storage"
+python scripts/icons.py add cloud-storage
+```
+
+The second one copies the file unchanged and writes its origin in `docs/images/brands.yml`. Then add it to the table of this page, in both languages.
+
+The brands that iconatlas shows often come from libraries made by other people. They help to recognize the icon, they are not the original. In that case:
 
 1. Download it from the page of its owner and read what it is allowed for. If it is not allowed, write only the name.
 2. Save it unchanged in `docs/images/brands/`.
 3. Write in `docs/images/brands.yml` its origin, its terms, the date and its `sha256` fingerprint, a code that changes when the file changes.
-4. Add it to the table of this page, in both languages.
 
 The program stops when the origin is missing, when the file is not the original or when the card does not show the full name.
 

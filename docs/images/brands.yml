@@ -83,6 +83,8 @@ icons:
   power-apps: {name: "Power Apps", source: power-platform, sha256: c357907ad0a2d24a6d8c82b23fe4d2aaa4a4524076991f74770fc043a4cc455a}
   power-automate: {name: "Power Automate", source: power-platform, sha256: 2025db7bb3feec49d75681934b8561fb958cf11bdf0e2acf6e2b28db5c755e8d}
   bigquery: {name: "BigQuery", source: google-cloud, sha256: 6c088a2a7afbfcab01918c959aad90d76835093cfc2ec8314bf7ba25b85aaae8}
+  cloud-storage: {name: "Cloud Storage", source: google-cloud, sha256: df42fc4b652cb133a4150bea7988aa965651d2c52fdfd141b6e8a359552eec8e}
+  looker: {name: "Looker", source: google-cloud, sha256: e35fa3f9751713cde3e78f3604c1cbc9106396be89a88b313abae7195feccb0a}
   python: {name: "Python", source: python, sha256: baec8662a1461c2cacc326b54d2727cb2f1ce07ba02d00f5b826d035104f649f}
   javascript: {name: "JavaScript", source: javascript, sha256: a70a3d8d36ea6b0e614a04ec30d5a4fb2bf36d515492cb84050ded2b84d14393}
   typescript: {name: "TypeScript", source: typescript, sha256: 57dfde8fe68a5c12c4e13fe966a98fa20ead2698c097a0e52b1539d10053ecef}

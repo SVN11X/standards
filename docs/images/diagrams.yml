@@ -24,8 +24,8 @@ diagrams:
     group: brands
     title: {es: "Iconos oficiales de productos", en: "Official product icons"}
     alt:
-      es: "Diecisiete iconos oficiales con su nombre: cuatro de SAP, seis de Microsoft, BigQuery, Python, JavaScript, TypeScript, HTML5, Git y GitHub."
-      en: "Seventeen official icons with their name: four of SAP, six of Microsoft, BigQuery, Python, JavaScript, TypeScript, HTML5, Git and GitHub."
+      es: "Diecinueve iconos oficiales con su nombre: cuatro de SAP, seis de Microsoft, tres de Google Cloud, Python, JavaScript, TypeScript, HTML5, Git y GitHub."
+      en: "Nineteen official icons with their name: four of SAP, six of Microsoft, three of Google Cloud, Python, JavaScript, TypeScript, HTML5, Git and GitHub."
 
   sales-report:
     format: steps
@@ -37,6 +37,17 @@ diagrams:
       - {brand: sap-hana-cloud, es: ["Se guardan", "SAP HANA Cloud"], en: ["Kept", "SAP HANA Cloud"]}
       - {brand: azure-data-factory, es: ["Se copian", "Azure Data Factory"], en: ["Copied", "Azure Data Factory"]}
       - {brand: power-bi, es: ["Se muestran", "Power BI"], en: ["Shown", "Power BI"]}
+
+  files-report:
+    format: steps
+    title: {es: "¿Cómo llega un archivo al informe?", en: "How does a file reach the report?"}
+    alt:
+      es: "Cloud Storage recibe los archivos, BigQuery los analiza y Looker los muestra en un informe."
+      en: "Cloud Storage receives the files, BigQuery analyzes them and Looker shows them in a report."
+    cards:
+      - {brand: cloud-storage, es: ["Se recibe", "Cloud Storage"], en: ["Received", "Cloud Storage"]}
+      - {brand: bigquery, es: ["Se analiza", "BigQuery"], en: ["Analyzed", "BigQuery"]}
+      - {brand: looker, es: ["Se muestra", "Looker"], en: ["Shown", "Looker"]}
 
   tools:
     format: compare
