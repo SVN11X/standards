@@ -30,6 +30,8 @@ Con este repositorio, los dos proyectos tienen las mismas carpetas:
 
 ## Elige el tipo de proyecto
 
+![Seis perfiles: web para sitios, software para programas, data-ai para datos, hardware para circuitos, docs para tesis e infra para servidores.](docs/images/project-types.es.svg)
+
 | Perfil | Para qué sirve |
 | --- | --- |
 | 🌐 `web` | Sitios y aplicaciones que se abren en el navegador. |
@@ -40,6 +42,10 @@ Con este repositorio, los dos proyectos tienen las mismas carpetas:
 | ☁️ `infra` | Servidores y servicios descritos con código. |
 
 ## Inicio rápido
+
+![Python ejecuta el programa, Git guarda cada cambio y GitHub los comparte y los revisa.](docs/images/tools.es.svg)
+
+Los iconos son los oficiales de cada herramienta ([origen y permisos](docs/018-image-style.es.md#iconos-oficiales)).
 
 Necesitas [Python](https://www.python.org/downloads/) 3.11 y [Git](https://git-scm.com/downloads). Escribe estas líneas en una terminal, la ventana donde se dan órdenes con texto:
 

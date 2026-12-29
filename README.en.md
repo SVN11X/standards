@@ -30,6 +30,8 @@ With this repository, both projects have the same folders:
 
 ## Choose the type of project
 
+![Six profiles: web for sites, software for programs, data-ai for data, hardware for circuits, docs for theses and infra for servers.](docs/images/project-types.en.svg)
+
 | Profile | What it is for |
 | --- | --- |
 | 🌐 `web` | Sites and apps that open in the browser. |
@@ -40,6 +42,10 @@ With this repository, both projects have the same folders:
 | ☁️ `infra` | Servers and services described with code. |
 
 ## Quick start
+
+![Python runs the program, Git keeps each change and GitHub shares and checks them.](docs/images/tools.en.svg)
+
+The icons are the official ones of each tool ([origin and permissions](docs/018-image-style.md#official-icons)).
 
 You need [Python](https://www.python.org/downloads/) 3.11 and [Git](https://git-scm.com/downloads). Type these lines in a terminal, the window where you give orders with text:
 

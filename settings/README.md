@@ -4,7 +4,7 @@
 
 Los ajustes de GitHub y de las herramientas de inteligencia artificial (IA), guardados en archivos.
 
-![Un archivo guarda los ajustes, una orden los aplica y los proyectos quedan configurados igual.](../docs/images/settings.es.svg)
+![Un archivo guarda los ajustes, una orden los aplica y GitHub queda igual en cada proyecto.](../docs/images/settings.es.svg)
 
 ## La idea en un minuto
 

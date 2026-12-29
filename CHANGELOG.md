@@ -11,6 +11,7 @@ All notable changes to this standard are documented here. The format follows [Ke
 - The descriptions the release publishes on GitHub, for this repository, the templates and the skills, are in Spanish.
 - Every page a README of this repository links has a Spanish version next to it (`*.es.md`), and a test keeps both with the same commands and names. AI tools keep reading the English page.
 - `scripts/diagrams.py` draws the images of this repository from one style (`docs/images/style.yml`) and their texts (`docs/images/diagrams.yml`), and its check finds an image that leaves the style. `docs/018-image-style.md` explains it. Every image is redrawn with it, and it replaces the Mermaid diagrams of `docs/`.
+- Official icons in the images: 17 of products and languages, from SAP, Microsoft, Google, Python, Git, GitHub and others, unchanged and with their origin and terms in `docs/images/brands.yml`. The check stops when one has no origin or is not the original file. Twelve icons of our own cover topics and situations.
 - `docs/016-readme.md`: how to write a README, with its sources and what they do not prove.
 
 ### Changed

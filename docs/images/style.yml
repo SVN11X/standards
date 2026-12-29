@@ -55,3 +55,17 @@ icons:
   trial: {es: "Prueba", en: "Trial", draw: '<path d="M-12 -40 H12 M-8 -40 V-12 L-34 34 Q-36 40 -28 40 H28 Q36 40 34 34 L8 -12 V-40 M-21 14 H21"/>'}
   study: {es: "Estudio", en: "Study", draw: '<path d="M-46 0 Q0 -44 46 0 Q0 44 -46 0 Z"/><circle r="13"/>'}
   puzzle: {es: "Problema", en: "Problem", draw: '<path d="M-36 -24 H-12 Q-18 -44 0 -44 Q18 -44 12 -24 H36 V0 Q18 -6 18 10 Q18 26 36 20 V42 H-36 Z"/>'}
+
+  # What a project or a situation is about. They never stand for a product: a product uses its official icon.
+  web: {group: topics, es: "Sitio web", en: "Web site", draw: '<path d="M-46 -36 H46 V36 H-46 Z M-46 -14 H46 M-34 -25 H-33 M-20 -25 H-19 M-28 4 H4 M-28 20 H-8 M18 4 H30 V20 H18 Z"/>'}
+  code: {group: topics, es: "Programa", en: "Program", draw: '<path d="M-22 -26 L-46 0 L-22 26 M22 -26 L46 0 L22 26 M10 -38 L-10 38"/>'}
+  chart: {group: topics, es: "Datos", en: "Data", draw: '<path d="M-42 -40 V40 H44 M-24 24 V4 M-4 24 V-14 M16 24 V-4 M36 24 V-32"/>'}
+  circuit: {group: topics, es: "Circuito", en: "Circuit", draw: '<path d="M-28 -28 H28 V28 H-28 Z M-10 -10 H10 V10 H-10 Z M-14 -28 V-44 M14 -28 V-44 M-14 28 V44 M14 28 V44 M-28 -14 H-44 M-28 14 H-44 M28 -14 H44 M28 14 H44"/>'}
+  thesis: {group: topics, es: "Tesis", en: "Thesis", draw: '<path d="M0 -34 L46 -12 L0 10 L-46 -12 Z M-26 0 V24 Q0 42 26 24 V0 M46 -12 V22"/>'}
+  cloud: {group: topics, es: "Nube", en: "Cloud", draw: '<path d="M-24 28 Q-46 28 -46 8 Q-46 -10 -27 -12 Q-22 -36 3 -36 Q26 -36 30 -13 Q46 -10 46 8 Q46 28 26 28 Z"/>'}
+  database: {group: topics, es: "Base de datos", en: "Database", draw: '<ellipse cy="-30" rx="34" ry="13"/><path d="M-34 -30 V30 Q-34 43 0 43 Q34 43 34 30 V-30 M-34 0 Q-34 13 0 13 Q34 13 34 0"/>'}
+  table: {group: topics, es: "Tabla", en: "Table", draw: '<path d="M-44 -36 H44 V36 H-44 Z M-44 -12 H44 M-44 12 H44 M-14 -36 V36"/>'}
+  company: {group: topics, es: "Empresa", en: "Company", draw: '<path d="M-38 42 V-42 H12 V42 M12 -10 H38 V42 M-46 42 H46 M-22 -24 H-21 M-5 -24 H-4 M-22 -4 H-21 M-5 -4 H-4 M-22 16 H-21 M-5 16 H-4 M25 10 H26 M25 26 H26"/>'}
+  team: {group: topics, es: "Equipo", en: "Team", draw: '<circle cx="-16" cy="-18" r="16"/><path d="M-46 36 Q-46 8 -16 8 Q14 8 14 36 Z M14 -33 Q32 -30 30 -15 Q29 -5 18 -2 M26 10 Q46 14 46 36 H30"/>'}
+  money: {group: topics, es: "Dinero", en: "Money", draw: '<path d="M-46 -26 H46 V26 H-46 Z M-30 0 H-29 M29 0 H30"/><circle r="13"/>'}
+  calendar: {group: topics, es: "Fecha", en: "Date", draw: '<path d="M-40 -32 H40 V40 H-40 Z M-40 -10 H40 M-20 -44 V-24 M20 -44 V-24 M-20 8 H-19 M0 8 H1 M20 8 H21 M-20 24 H-19 M0 24 H1"/>'}

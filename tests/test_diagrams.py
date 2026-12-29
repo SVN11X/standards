@@ -1,10 +1,13 @@
 """The images of docs/images/ share one style, drawn by scripts/diagrams.py."""
+import base64
 import shutil
 import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -58,6 +61,46 @@ class Diagrams(unittest.TestCase):
             found = "\n".join(diagrams.problems(folder))
         self.assertIn("hooks.es.svg: is not what", found)
         self.assertIn("other.es.svg: was not drawn", found)
+
+    def test_a_product_card_shows_its_official_icon_and_full_name(self):
+        card = {"brand": "power-bi", "es": ["Se muestran", "Power BI"], "en": ["Shown", "Power BI"]}
+        image = diagrams.draw(STYLE, spec(cards=[card, CARD]), "es")
+        ET.fromstring(image)
+        self.assertIn(base64.b64encode((diagrams.IMAGES / "brands" / "power-bi.svg").read_bytes()).decode(), image)
+        for change in ({"es": ["Se muestran", "en un informe"]}, {"brand": "unknown"}):
+            with self.subTest(change=change), self.assertRaises(diagrams.DiagramError):
+                diagrams.draw(STYLE, spec(cards=[{**card, **change}, CARD]), "es")
+
+    def test_an_official_icon_without_origin_or_changed_stops(self):
+        def edit(path, old, new):
+            path.write_bytes(path.read_bytes().replace(old, new))
+        changes = {
+            "is not the original": lambda f: edit(f / "brands" / "git.svg", b"#f03c2e", b"#0000ff"),
+            "has no license": lambda f: edit(f / "brands.yml", b'license: "Published for diagrams and technical documentation"', b'license: ""'),
+            "is missing": lambda f: (f / "brands" / "git.svg").unlink(),
+        }
+        for message, change in changes.items():
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as temp:
+                folder = Path(temp) / "images"
+                shutil.copytree(diagrams.IMAGES, folder)
+                change(folder)
+                with self.assertRaisesRegex(diagrams.DiagramError, message):
+                    diagrams.problems(folder)
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "images"
+            shutil.copytree(diagrams.IMAGES, folder)
+            (folder / "brands" / "other.svg").write_text("<svg/>", encoding="utf-8")
+            self.assertIn("brands/other.svg: is not in brands.yml", "\n".join(diagrams.problems(folder)))
+
+    def test_the_style_guide_credits_every_official_icon(self):
+        registry = yaml.safe_load((diagrams.IMAGES / "brands.yml").read_text(encoding="utf-8"))
+        for page in ("018-image-style.md", "018-image-style.es.md"):
+            text = (ROOT / "docs" / page).read_text(encoding="utf-8")
+            for name, icon in registry["icons"].items():
+                source = registry["sources"][icon["source"]]
+                rows = [row for row in text.splitlines() if row.startswith("|") and f"[{source['owner']}]({source['page']})" in row]
+                with self.subTest(page=page, icon=name):
+                    self.assertTrue(any(icon["name"] in row for row in rows))
 
     def test_every_color_can_be_read(self):
         for name, role in STYLE["roles"].items():

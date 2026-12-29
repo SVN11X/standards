@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 536" role="img" aria-labelledby="t">
+<title id="t">Seis perfiles: web para sitios, software para programas, data-ai para datos, hardware para circuitos, docs para tesis e infra para servidores.</title>
+<rect width="840" height="536" rx="14" fill="#f8fafc"/>
+<text x="420" y="54" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#0f172a" text-anchor="middle">¿Qué tipo de proyecto tienes?</text>
+<rect x="20" y="84" width="240" height="206" rx="14" fill="#dbeafe"/>
+<g transform="translate(140 154)" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-46 -36 H46 V36 H-46 Z M-46 -14 H46 M-34 -25 H-33 M-20 -25 H-19 M-28 4 H4 M-28 20 H-8 M18 4 H30 V20 H18 Z"/></g>
+<text x="140" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">web</text>
+<text x="140" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">sitios web</text>
+<rect x="300" y="84" width="240" height="206" rx="14" fill="#dbeafe"/>
+<g transform="translate(420 154)" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-22 -26 L-46 0 L-22 26 M22 -26 L46 0 L22 26 M10 -38 L-10 38"/></g>
+<text x="420" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">software</text>
+<text x="420" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">programas</text>
+<rect x="580" y="84" width="240" height="206" rx="14" fill="#dbeafe"/>
+<g transform="translate(700 154)" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-42 -40 V40 H44 M-24 24 V4 M-4 24 V-14 M16 24 V-4 M36 24 V-32"/></g>
+<text x="700" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">data-ai</text>
+<text x="700" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">análisis de datos</text>
+<rect x="20" y="310" width="240" height="206" rx="14" fill="#dbeafe"/>
+<g transform="translate(140 380)" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-28 -28 H28 V28 H-28 Z M-10 -10 H10 V10 H-10 Z M-14 -28 V-44 M14 -28 V-44 M-14 28 V44 M14 28 V44 M-28 -14 H-44 M-28 14 H-44 M28 -14 H44 M28 14 H44"/></g>
+<text x="140" y="462" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">hardware</text>
+<text x="140" y="496" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">circuitos</text>
+<rect x="300" y="310" width="240" height="206" rx="14" fill="#dbeafe"/>
+<g transform="translate(420 380)" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -34 L46 -12 L0 10 L-46 -12 Z M-26 0 V24 Q0 42 26 24 V0 M46 -12 V22"/></g>
+<text x="420" y="462" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">docs</text>
+<text x="420" y="496" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">tesis y documentos</text>
+<rect x="580" y="310" width="240" height="206" rx="14" fill="#dbeafe"/>
+<g transform="translate(700 380)" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-24 28 Q-46 28 -46 8 Q-46 -10 -27 -12 Q-22 -36 3 -36 Q26 -36 30 -13 Q46 -10 46 8 Q46 28 26 28 Z"/></g>
+<text x="700" y="462" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">infra</text>
+<text x="700" y="496" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">servidores</text>
+</svg>

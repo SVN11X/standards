@@ -1,5 +1,6 @@
 # The content of each image. `python scripts/diagrams.py build` draws NAME.es.svg and NAME.en.svg.
 # Formats: steps, compare, folders, before-after and cycle. Roles (colors) and icons come from style.yml.
+# A card about a product has `brand`, a name of brands.yml, in place of `role` and `icon`, and shows its full name.
 # In before-after, a row that starts with * is the one to look at.
 
 diagrams:
@@ -9,6 +10,58 @@ diagrams:
     alt:
       es: "Los ocho colores con su significado y los veinte iconos con su nombre."
       en: "The eight colors with their meaning and the twenty icons with their name."
+
+  situations:
+    format: catalog
+    group: topics
+    title: {es: "Iconos de temas y situaciones", en: "Icons of topics and situations"}
+    alt:
+      es: "Doce iconos propios con su nombre: sitio web, programa, datos, circuito, tesis, nube, base de datos, tabla, empresa, equipo, dinero y fecha."
+      en: "Twelve icons of our own with their name: web site, program, data, circuit, thesis, cloud, database, table, company, team, money and date."
+
+  brands:
+    format: catalog
+    group: brands
+    title: {es: "Iconos oficiales de productos", en: "Official product icons"}
+    alt:
+      es: "Diecisiete iconos oficiales con su nombre: cuatro de SAP, seis de Microsoft, BigQuery, Python, JavaScript, TypeScript, HTML5, Git y GitHub."
+      en: "Seventeen official icons with their name: four of SAP, six of Microsoft, BigQuery, Python, JavaScript, TypeScript, HTML5, Git and GitHub."
+
+  sales-report:
+    format: steps
+    title: {es: "¿Cómo llegan las ventas al informe?", en: "How do sales reach the report?"}
+    alt:
+      es: "SAP HANA Cloud guarda las ventas, Azure Data Factory las copia y Power BI las muestra en un informe."
+      en: "SAP HANA Cloud keeps the sales, Azure Data Factory copies them and Power BI shows them in a report."
+    cards:
+      - {brand: sap-hana-cloud, es: ["Se guardan", "SAP HANA Cloud"], en: ["Kept", "SAP HANA Cloud"]}
+      - {brand: azure-data-factory, es: ["Se copian", "Azure Data Factory"], en: ["Copied", "Azure Data Factory"]}
+      - {brand: power-bi, es: ["Se muestran", "Power BI"], en: ["Shown", "Power BI"]}
+
+  tools:
+    format: compare
+    title: {es: "¿Qué hace cada herramienta?", en: "What does each tool do?"}
+    alt:
+      es: "Python ejecuta el programa, Git guarda cada cambio y GitHub los comparte y los revisa."
+      en: "Python runs the program, Git keeps each change and GitHub shares and checks them."
+    cards:
+      - {brand: python, es: ["Python", "ejecuta el programa"], en: ["Python", "runs the program"]}
+      - {brand: git, es: ["Git", "guarda cada cambio"], en: ["Git", "keeps each change"]}
+      - {brand: github, es: ["GitHub", "los comparte y revisa"], en: ["GitHub", "shares and checks them"]}
+
+  project-types:
+    format: compare
+    title: {es: "¿Qué tipo de proyecto tienes?", en: "What type of project do you have?"}
+    alt:
+      es: "Seis perfiles: web para sitios, software para programas, data-ai para datos, hardware para circuitos, docs para tesis e infra para servidores."
+      en: "Six profiles: web for sites, software for programs, data-ai for data, hardware for circuits, docs for theses and infra for servers."
+    cards:
+      - {role: rule, icon: web, es: ["web", "sitios web"], en: ["web", "web sites"]}
+      - {role: rule, icon: code, es: ["software", "programas"], en: ["software", "programs"]}
+      - {role: rule, icon: chart, es: ["data-ai", "análisis de datos"], en: ["data-ai", "data analysis"]}
+      - {role: rule, icon: circuit, es: ["hardware", "circuitos"], en: ["hardware", "circuits"]}
+      - {role: rule, icon: thesis, es: ["docs", "tesis y documentos"], en: ["docs", "theses, documents"]}
+      - {role: rule, icon: cloud, es: ["infra", "servidores"], en: ["infra", "servers"]}
 
   hooks:
     format: compare
@@ -108,12 +161,12 @@ diagrams:
     format: steps
     title: {es: "¿Cómo se configura todo igual?", en: "How is it all set up the same?"}
     alt:
-      es: "Un archivo guarda los ajustes, una orden los aplica y los proyectos quedan configurados igual."
-      en: "A file keeps the settings, a command applies them and the projects end up configured the same way."
+      es: "Un archivo guarda los ajustes, una orden los aplica y GitHub queda igual en cada proyecto."
+      en: "A file keeps the settings, a command applies them and GitHub ends up the same in each project."
     cards:
       - {role: rule, icon: document, es: ["Un archivo", "guarda los ajustes"], en: ["A file", "keeps the settings"]}
       - {role: work, icon: command, es: ["Una orden", "los aplica"], en: ["A command", "applies them"]}
-      - {role: ok, icon: approved, es: ["Los proyectos", "quedan iguales"], en: ["The projects", "end up the same"]}
+      - {brand: github, es: ["GitHub", "igual en cada proyecto"], en: ["GitHub", "same in each project"]}
 
   skills:
     format: steps
@@ -157,9 +210,9 @@ diagrams:
       es: "Un sitio web recibe src, assets, tests y scripts. Un circuito recibe electronics, firmware, mechanical y production. Una tesis recibe content, figures, bibliography y templates."
       en: "A web site receives src, assets, tests and scripts. A circuit receives electronics, firmware, mechanical and production. A thesis receives content, figures, bibliography and templates."
     cards:
-      - {name: web, es: "un sitio web", en: "a web site", rows: [src, assets, tests, scripts]}
-      - {name: hardware, es: "un circuito", en: "a circuit", rows: [electronics, firmware, mechanical, production]}
-      - {name: docs, es: "una tesis", en: "a thesis", rows: [content, figures, bibliography, templates]}
+      - {name: web, icon: web, es: "un sitio web", en: "a web site", rows: [src, assets, tests, scripts]}
+      - {name: hardware, icon: circuit, es: "un circuito", en: "a circuit", rows: [electronics, firmware, mechanical, production]}
+      - {name: docs, icon: thesis, es: "una tesis", en: "a thesis", rows: [content, figures, bibliography, templates]}
 
   delegation:
     format: cycle

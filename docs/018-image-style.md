@@ -12,7 +12,8 @@ Every image drawn for this repository looks like one family, whoever draws it. N
 | --- | --- |
 | `docs/images/style.yml` | The style: colors, text sizes, borders and icons |
 | `docs/images/diagrams.yml` | The content: the texts of each image in Spanish and English |
-| `scripts/diagrams.py` | The program that joins both and draws the images |
+| `docs/images/brands.yml` | The official icons of products: where they come from and what they are allowed for |
+| `scripts/diagrams.py` | The program that joins everything and draws the images |
 
 Change a color in `style.yml`, build again, and every image changes together.
 
@@ -24,6 +25,49 @@ Change a color in `style.yml`, build again, and every image changes together.
 - **A title that asks a question.** It says what the image answers.
 - **Short texts.** A detail has two lines at most. The program stops when a text does not fit.
 
+## Which icon to use
+
+| If the image is about | Use | Example |
+| --- | --- | --- |
+| A technology or a language | Its official icon, with its full name | Power BI, Python |
+| A topic or a situation | An icon of our own, from `style.yml` | A company, a database |
+| An action or a state | An icon of our own, from `style.yml` | Check, approve |
+
+![Twelve icons of our own with their name: web site, program, data, circuit, thesis, cloud, database, table, company, team, money and date.](images/situations.en.svg)
+
+## Official icons
+
+![Seventeen official icons with their name: four of SAP, six of Microsoft, BigQuery, Python, JavaScript, TypeScript, HTML5, Git and GitHub.](images/brands.en.svg)
+
+An official icon goes in a white card, with its original colors and shape. This is how it looks inside an image:
+
+![SAP HANA Cloud keeps the sales, Azure Data Factory copies them and Power BI shows them in a report.](images/sales-report.en.svg)
+
+| Icons | Owner and origin | What it is allowed for |
+| --- | --- | --- |
+| SAP HANA Cloud, SAP Datasphere, SAP Analytics Cloud, SAP Integration Suite | [SAP](https://github.com/SAP/btp-solution-diagrams) | Apache 2.0, an open license |
+| Azure Data Factory, Azure SQL Database | [Microsoft](https://learn.microsoft.com/en-us/azure/architecture/icons/) | Diagrams, training and documentation |
+| Power Apps, Power Automate | [Microsoft](https://learn.microsoft.com/en-us/power-platform/guidance/icons) | Diagrams, training and documentation |
+| Microsoft Fabric, Power BI | [Microsoft](https://learn.microsoft.com/en-us/fabric/fundamentals/icons) | Diagrams, training and documentation |
+| BigQuery | [Google](https://cloud.google.com/icons) | Diagrams and technical documentation |
+| Python | [Python Software Foundation](https://www.python.org/community/logos/) | To refer to the language, with the logo unaltered |
+| JavaScript | [Christopher Williams](https://github.com/voodootikigod/logo.js) | MIT, an open license. It is the logo of the community, the language has no official one |
+| TypeScript | [Microsoft](https://www.typescriptlang.org/branding/) | To refer to the language, with the logo unaltered |
+| HTML5 | [W3C](https://www.w3.org/html/logo/) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), an open license |
+| Git | [Jason Long](https://git-scm.com/community/logos) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), an open license |
+| GitHub | [GitHub](https://brand.github.com/foundations/logo) | To show that a project uses GitHub, with the logo unaltered |
+
+Each brand belongs to its owner. Its icon being here does not mean that the owner supports this project. The logos of the companies SAP and Microsoft need a separate permission ([SAP](https://www.sap.com/about/legal/trademark.html), [Microsoft](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks)), so the company is named only in text.
+
+To add an icon:
+
+1. Download it from the page of its owner and read what it is allowed for. If it is not allowed, write only the name.
+2. Save it unchanged in `docs/images/brands/`.
+3. Write in `docs/images/brands.yml` its origin, its terms, the date and its `sha256` fingerprint, a code that changes when the file changes.
+4. Add it to the table of this page, in both languages.
+
+The program stops when the origin is missing, when the file is not the original or when the card does not show the full name.
+
 ## The five formats
 
 | Format | When to use it | Example |
@@ -34,7 +78,7 @@ Change a color in `style.yml`, build again, and every image changes together.
 | `before-after` | A problem and how it ends | [Where the tests are](images/situation.en.svg) |
 | `cycle` | Something that can go back to be fixed | [How a change is checked](images/check-flow.en.svg) |
 
-`palette` draws only the image at the top of this page.
+`palette` and `catalog` draw only the lists of colors and icons of this page.
 
 ## Make or change an image
 

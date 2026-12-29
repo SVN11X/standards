@@ -4,7 +4,7 @@
 
 The settings of GitHub and of the artificial intelligence (AI) tools, kept in files.
 
-![A file keeps the settings, a command applies them and the projects end up configured the same way.](../docs/images/settings.en.svg)
+![A file keeps the settings, a command applies them and GitHub ends up the same in each project.](../docs/images/settings.en.svg)
 
 ## The idea in one minute
 

@@ -1,12 +1,15 @@
 """Draw every image of docs/images/ in one style.
 
 The style (colors, sizes, icons) is docs/images/style.yml and the content of each image is docs/images/diagrams.yml.
+The official icons of products are docs/images/brands/, unchanged, and docs/images/brands.yml says where each one comes from.
 An image is never edited by hand: change one of those files and build again.
 
 Usage: python scripts/diagrams.py build
        python scripts/diagrams.py check
 """
 import argparse
+import base64
+import hashlib
 import sys
 import unicodedata
 from html import escape
@@ -23,6 +26,7 @@ WIDTHS = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 
     278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334,
     260, 334, 584]
 CARD_TOP = 84
+ICON = 92
 
 
 class DiagramError(ValueError):
@@ -65,6 +69,12 @@ class Canvas:
     def icon(self, x, y, name, color):
         self.lines(self.pick("icons", name)["draw"], color, f' transform="translate({x:g} {y:g})"')
 
+    def brand(self, x, y, name):
+        """The official icon of a product, byte by byte, so its shape and colors stay as its owner drew them."""
+        data = base64.b64encode(self.pick("brands", name)["svg"]).decode()
+        self.parts.append(f'<image x="{x - ICON / 2:g}" y="{y - ICON / 2:g}" width="{ICON}" height="{ICON}" '
+                          f'href="data:image/svg+xml;base64,{data}"/>')
+
     def lines(self, drawing, color, extra=""):
         self.parts.append(f'<g{extra} fill="none" stroke="{color}" stroke-width="{self.style["stroke"]}" '
                           f'stroke-linecap="round" stroke-linejoin="round">{drawing}</g>')
@@ -91,10 +101,18 @@ class Canvas:
         return 176 + 30 * max(len(self.wrap(card[self.lang][1], width - 20)) for card in cards)
 
     def card(self, x, y, w, h, card, number=None):
-        role, middle = self.pick("roles", card["role"]), x + w / 2
+        product = card.get("brand")
+        role, middle = self.pick("roles", "neutral" if product else card["role"]), x + w / 2
         label, detail = card[self.lang]
-        self.box(x, y, w, h, role["fill"])
-        self.icon(middle, y + 70, card["icon"], role["line"])
+        if product:
+            name = self.pick("brands", product)["name"]
+            if name not in (label, detail):
+                raise DiagramError(f"The card of '{product}' must show its full name, '{name}'")
+            self.box(x, y, w, h, self.c["surface"], self.c["border"])
+            self.brand(middle, y + 70, product)
+        else:
+            self.box(x, y, w, h, role["fill"])
+            self.icon(middle, y + 70, card["icon"], role["line"])
         self.text(middle, y + 152, label, "label", bold=True, room=w - 20)
         for i, row in enumerate(self.wrap(detail, w - 20)):
             self.text(middle, y + 186 + 30 * i, row, "detail", color=self.t["soft"], room=w - 20)
@@ -120,10 +138,10 @@ class Canvas:
 
 def cards(canvas: Canvas, spec: dict, ordered: bool) -> float:
     items = spec["cards"]
-    if len(items) not in ((2, 3) if ordered else (2, 3, 4)):
+    if len(items) not in ((2, 3) if ordered else (2, 3, 4, 6)):
         raise DiagramError(f"This format does not hold {len(items)} cards")
     c = canvas.c
-    columns = 3 if len(items) == 3 else 2
+    columns = 3 if len(items) in (3, 6) else 2
     width = (c["width"] - 2 * c["margin"] - (columns - 1) * c["gap"]) / columns
     height = canvas.card_height(items, width)
     for i, item in enumerate(items):
@@ -141,14 +159,16 @@ def folders(canvas: Canvas, spec: dict) -> float:
     if len(spec["cards"]) != 3:
         raise DiagramError("Folders shows three places")
     width = (c["width"] - 2 * c["margin"] - 2 * c["gap"]) / 3
-    height = 104 + 48 * max(len(place["rows"]) for place in spec["cards"])
+    top = CARD_TOP + 104
+    height = 208 + 48 * max(len(place["rows"]) for place in spec["cards"])
     for i, place in enumerate(spec["cards"]):
         x = c["margin"] + i * (width + c["gap"])
         canvas.box(x, CARD_TOP, width, height, rule["fill"])
-        canvas.text(x + width / 2, CARD_TOP + 42, place["name"], "label", bold=True, room=width - 20)
-        canvas.text(x + width / 2, CARD_TOP + 74, place[canvas.lang], "detail", color=canvas.t["soft"], room=width - 20)
+        canvas.icon(x + width / 2, CARD_TOP + 66, place["icon"], rule["line"])
+        canvas.text(x + width / 2, top + 42, place["name"], "label", bold=True, room=width - 20)
+        canvas.text(x + width / 2, top + 74, place[canvas.lang], "detail", color=canvas.t["soft"], room=width - 20)
         for k, row in enumerate(place["rows"]):
-            canvas.folder_row(x + 8, CARD_TOP + 94 + 48 * k, width - 16, row, c["surface"])
+            canvas.folder_row(x + 8, top + 94 + 48 * k, width - 16, row, c["surface"])
     return CARD_TOP + height + c["margin"]
 
 
@@ -209,12 +229,29 @@ def palette(canvas: Canvas, spec: dict) -> float:
         canvas.parts.append(f'<circle cx="{x + 34}" cy="{top + 30}" r="15" fill="{role["line"]}"/>')
         canvas.text(x + 66, top + 39, role[lang], "detail", anchor="start", room=310)
     y += 72 * -(-len(style["roles"]) // 2) + 16
-    for i, (name, icon) in enumerate(style["icons"].items()):
-        x, top = 20 + 205 * (i % 4), y + 166 * (i // 4)
-        canvas.box(x, top, 185, 150, style["canvas"]["surface"], style["canvas"]["border"])
-        canvas.icon(x + 92, top + 60, name, style["roles"]["neutral"]["line"])
-        canvas.text(x + 92, top + 134, icon[lang], "detail", room=175)
-    return y + 166 * -(-len(style["icons"]) // 4) + 4
+    return grid(canvas, y, 4, [(name, icon[lang]) for name, icon in style["icons"].items() if icon.get("group") is None], canvas.icon)
+
+
+def catalog(canvas: Canvas, spec: dict) -> float:
+    """The icons of one group of style.yml, or the official ones of brands.yml."""
+    if spec["group"] == "brands":
+        found = [(name, brand["name"]) for name, brand in canvas.style["brands"].items()]
+        return grid(canvas, CARD_TOP, 3, found, lambda x, y, name, _: canvas.brand(x, y, name))
+    found = [(name, icon[canvas.lang]) for name, icon in canvas.style["icons"].items() if icon.get("group") == spec["group"]]
+    if not found:
+        raise DiagramError(f"No icon belongs to the group '{spec['group']}'")
+    return grid(canvas, CARD_TOP, 4, found, canvas.icon)
+
+
+def grid(canvas: Canvas, y: float, columns: int, found: list, put) -> float:
+    """Boxes with an icon and its name."""
+    c, step = canvas.c, 820 / columns
+    for i, (name, text) in enumerate(found):
+        x, top, width = c["margin"] + step * (i % columns), y + 166 * (i // columns), step - 20
+        canvas.box(x, top, width, 150, c["surface"], c["border"])
+        put(x + width / 2, top + 60, name, canvas.pick("roles", "neutral")["line"])
+        canvas.text(x + width / 2, top + 134, text, "detail", room=width - 10)
+    return y + 166 * -(-len(found) // columns) + 4
 
 
 FORMATS = {
@@ -224,6 +261,7 @@ FORMATS = {
     "before-after": before_after,
     "cycle": cycle,
     "palette": palette,
+    "catalog": catalog,
 }
 
 
@@ -235,7 +273,24 @@ def draw(style: dict, spec: dict, lang: str) -> str:
 
 
 def load(folder: Path) -> tuple[dict, dict]:
-    return tuple(yaml.safe_load((folder / name).read_text(encoding="utf-8")) for name in ("style.yml", "diagrams.yml"))
+    style, content, brands = (yaml.safe_load((folder / name).read_text(encoding="utf-8")) for name in ("style.yml", "diagrams.yml", "brands.yml"))
+    style["brands"] = {name: {**brand, "svg": official(folder, name, brand, brands["sources"])} for name, brand in brands["icons"].items()}
+    return style, content
+
+
+def official(folder: Path, name: str, brand: dict, sources: dict) -> bytes:
+    """The file of an official icon. It stops when nobody wrote where it comes from or when it is not the original."""
+    source = sources.get(brand.get("source"), {})
+    missing = [key for key in ("owner", "page", "terms", "license", "checked") if not source.get(key)]
+    if missing:
+        raise DiagramError(f"The icon '{name}' has no {', '.join(missing)} in the sources of brands.yml")
+    path = folder / "brands" / f"{name}.svg"
+    if not path.is_file():
+        raise DiagramError(f"brands/{name}.svg is missing")
+    svg = path.read_bytes()
+    if hashlib.sha256(svg).hexdigest() != brand.get("sha256"):
+        raise DiagramError(f"brands/{name}.svg is not the original file of its owner. Download it again")
+    return svg
 
 
 def render(folder: Path) -> dict[str, str]:
@@ -253,6 +308,7 @@ def render(folder: Path) -> dict[str, str]:
 def problems(folder: Path) -> list[str]:
     """Images that differ from what the program draws, and images nobody declared."""
     expected = render(folder)
+    known = load(folder)[0]["brands"]
     pending = {f"{name}.{lang}.svg" for name in load(folder)[1].get("pending") or [] for lang in LANGUAGES}
     found = {path.name: path.read_text(encoding="utf-8") for path in folder.glob("*.svg")}
     out = [f"{name}: is missing. Run: python scripts/diagrams.py build" for name in expected if name not in found]
@@ -260,6 +316,7 @@ def problems(folder: Path) -> list[str]:
             for name, text in expected.items() if name in found and found[name] != text]
     out += [f"{name}: was not drawn by the program. Add it to diagrams.yml" for name in sorted(found) if name not in expected and name not in pending]
     out += [f"{name}: is in pending but is drawn already or does not exist" for name in sorted(pending) if name in expected or name not in found]
+    out += [f"brands/{path.name}: is not in brands.yml. Write where it comes from" for path in sorted((folder / "brands").glob("*.svg")) if path.stem not in known]
     return out
 
 
