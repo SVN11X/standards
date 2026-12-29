@@ -1,3 +1,5 @@
+[Lee esta página en español](review.es.md)
+
 # Prompt: review a change
 
 Copy everything below the line into the chat. Attach `AGENTS.md`, `.standard.yml`, `docs/goals.md`, any decision records the change mentions, and the diff or the changed files.

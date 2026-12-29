@@ -23,7 +23,7 @@ Fetch rules only from SVN11X/standards at a pinned tag, the same source the chec
 
 ## Ground rules
 
-- Talk to the owner in their language. Write every repository artifact in English.
+- Talk to the owner in their language. Write every repository artifact in English, except the root `README.md`, which is in Spanish with its English version in `README.en.md`.
 - The owner writes the intent: `docs/goals.md`, `DESIGN.md` for web, and the standard's `preferences.md`. Ask questions, transcribe and format the answers, but never invent content. Leave `TODO(owner)` where an answer is missing.
 - Moving, renaming or deleting files is a yellow change. Propose the plan and wait for confirmation.
 - Use `git mv` for every move so the history follows the file.

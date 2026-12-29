@@ -61,7 +61,7 @@ try {
     }
 
     $slug = ((git remote get-url origin) -replace '^.*github\.com[:/]', '' -replace '\.git$', '').Trim()
-    gh repo edit $slug --description "How SVN11X repositories are organized, documented and reviewed, by people and by any AI tool." --enable-wiki=false --enable-projects=false --add-topic repository-standard --add-topic agents-md --add-topic github-templates --add-topic ai-agents
+    gh repo edit $slug --description "Reglas para que todos mis proyectos tengan el mismo orden, y un programa que revisa si se cumplen." --enable-wiki=false --enable-projects=false --add-topic repository-standard --add-topic agents-md --add-topic github-templates --add-topic ai-agents
     Assert-Ok "gh repo edit"
     $notes = Join-Path ([System.IO.Path]::GetTempPath()) ("notes-" + [guid]::NewGuid().ToString() + ".md")
     & $python scripts\standard.py notes . $version --output $notes

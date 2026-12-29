@@ -1,3 +1,5 @@
+[Lee esta página en español](hal.es.md)
+
 # Hardware abstraction layer (HAL)
 
 - Status: use

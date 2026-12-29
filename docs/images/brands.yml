@@ -1,0 +1,93 @@
+# The official icons of products and languages. The files of brands/ are the ones their owners publish, never edited.
+# `python scripts/diagrams.py check` stops when an icon has no source here or when its file is not the original.
+# A company whose logo needs a permission nobody asked for is named in text, with no logo: SAP and Microsoft.
+# docs/018-image-style.md explains how to add one.
+
+sources:
+  azure:
+    owner: Microsoft
+    page: https://learn.microsoft.com/en-us/azure/architecture/icons/
+    terms: https://learn.microsoft.com/en-us/azure/architecture/icons/
+    license: "Permitted in architectural diagrams, training materials and documentation. Accepted by the owner of this repository"
+    checked: 2026-12-28
+  power-platform:
+    owner: Microsoft
+    page: https://learn.microsoft.com/en-us/power-platform/guidance/icons
+    terms: https://learn.microsoft.com/en-us/power-platform/guidance/icons
+    license: "Permitted in architectural diagrams, training materials and documentation. Accepted by the owner of this repository"
+    checked: 2026-12-28
+  fabric:
+    owner: Microsoft
+    page: https://learn.microsoft.com/en-us/fabric/fundamentals/icons
+    terms: https://learn.microsoft.com/en-us/fabric/fundamentals/icons
+    license: "Permitted in architectural diagrams, training materials and documentation. The package is MIT, brands/licenses/MIT-Microsoft-Fabric.txt"
+    checked: 2026-12-28
+  sap:
+    owner: SAP
+    page: https://github.com/SAP/btp-solution-diagrams
+    terms: https://github.com/SAP/btp-solution-diagrams/blob/main/LICENSE
+    license: "Apache-2.0, brands/licenses/Apache-2.0-SAP.txt"
+    checked: 2026-12-28
+  google-cloud:
+    owner: Google
+    page: https://cloud.google.com/icons
+    terms: https://cloud.google.com/icons
+    license: "Published for diagrams and technical documentation"
+    checked: 2026-12-28
+  python:
+    owner: Python Software Foundation
+    page: https://www.python.org/community/logos/
+    terms: https://www.python.org/psf/trademarks/
+    license: "Unaltered logo allowed to refer to the language"
+    checked: 2026-12-28
+  git:
+    owner: Jason Long
+    page: https://git-scm.com/community/logos
+    terms: https://creativecommons.org/licenses/by/3.0/
+    license: "CC-BY-3.0"
+    checked: 2026-12-28
+  github:
+    owner: GitHub
+    page: https://brand.github.com/foundations/logo
+    terms: https://github.com/logos
+    license: "Allowed to show that a project integrates with GitHub, unaltered"
+    checked: 2026-12-28
+  html5:
+    owner: W3C
+    page: https://www.w3.org/html/logo/
+    terms: https://creativecommons.org/licenses/by/3.0/
+    license: "CC-BY-3.0"
+    checked: 2026-12-28
+  javascript:
+    owner: Christopher Williams
+    page: https://github.com/voodootikigod/logo.js
+    terms: https://github.com/voodootikigod/logo.js
+    license: "MIT, the notice is inside the file. The community logo: the language has no official one"
+    checked: 2026-12-28
+  typescript:
+    owner: Microsoft
+    page: https://www.typescriptlang.org/branding/
+    terms: https://www.typescriptlang.org/branding/
+    license: "Published to refer to the language, unmodified and never as the logo of another product"
+    checked: 2026-12-28
+
+icons:
+  sap-hana-cloud: {name: "SAP HANA Cloud", source: sap, sha256: e0eecac402afa2837c0e28efb097ef55d09503bfde1791b7125a0f27409417db}
+  sap-datasphere: {name: "SAP Datasphere", source: sap, sha256: 5e552bf409e0f0d232c519dd5be104b425275575cdc6062e0acf9c4d9568874f}
+  sap-analytics-cloud: {name: "SAP Analytics Cloud", source: sap, sha256: c2b4af2b00267cbe0cda56c9c621fbc216351748d8029ff31ec908bdb0de034b}
+  sap-integration-suite: {name: "SAP Integration Suite", source: sap, sha256: cf746c06d0a2d3f5d9eb2e740dd83b7b3850084e6f87af113f6e79203dd276a5}
+  azure-data-factory: {name: "Azure Data Factory", source: azure, sha256: a16a9c345c72e9342874425ea5883900df601ec815e5babbcf67085d5e2fa582}
+  azure-sql: {name: "Azure SQL Database", source: azure, sha256: a26124a2b188ccf910520c935c726f7364e0f5935d7a4319ebcab9c80a40e475}
+  fabric: {name: "Microsoft Fabric", source: fabric, sha256: ef80d2edbfc1b045241d2e9550b7930b648d8018e0274116a3df6d6ccf3adbf9}
+  power-bi: {name: "Power BI", source: fabric, sha256: 264abad01f50acaffb697b3ede22215b7d87f387c1af92f0a0b14117d2c2e4f1}
+  power-apps: {name: "Power Apps", source: power-platform, sha256: c357907ad0a2d24a6d8c82b23fe4d2aaa4a4524076991f74770fc043a4cc455a}
+  power-automate: {name: "Power Automate", source: power-platform, sha256: 2025db7bb3feec49d75681934b8561fb958cf11bdf0e2acf6e2b28db5c755e8d}
+  bigquery: {name: "BigQuery", source: google-cloud, sha256: 6c088a2a7afbfcab01918c959aad90d76835093cfc2ec8314bf7ba25b85aaae8}
+  cloud-storage: {name: "Cloud Storage", source: google-cloud, sha256: df42fc4b652cb133a4150bea7988aa965651d2c52fdfd141b6e8a359552eec8e}
+  looker: {name: "Looker", source: google-cloud, sha256: e35fa3f9751713cde3e78f3604c1cbc9106396be89a88b313abae7195feccb0a}
+  python: {name: "Python", source: python, sha256: baec8662a1461c2cacc326b54d2727cb2f1ce07ba02d00f5b826d035104f649f}
+  javascript: {name: "JavaScript", source: javascript, sha256: a70a3d8d36ea6b0e614a04ec30d5a4fb2bf36d515492cb84050ded2b84d14393}
+  typescript: {name: "TypeScript", source: typescript, sha256: 57dfde8fe68a5c12c4e13fe966a98fa20ead2698c097a0e52b1539d10053ecef}
+  html5: {name: "HTML5", source: html5, sha256: c62bf88b08aabe3f04950aa858e45201453c67095df4a1c23fe1166f1249aa38}
+  git: {name: "Git", source: git, sha256: 1080a5430edb6278dc03e4b04efc16c8bed5b943408d648ad721a28836814220}
+  github: {name: "GitHub", source: github, sha256: 693d7abe6f899646cc2e96856723b45e95f71885a54910b2749f6decdf7e1ee1}

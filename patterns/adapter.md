@@ -1,3 +1,5 @@
+[Lee esta página en español](adapter.es.md)
+
 # Adapter
 
 - Status: use

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 586" role="img" aria-labelledby="t">
+<title id="t">Twelve icons of our own with their name: web site, program, data, circuit, thesis, cloud, database, table, company, team, money and date.</title>
+<rect width="840" height="586" rx="14" fill="#f8fafc"/>
+<text x="420" y="54" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#0f172a" text-anchor="middle">Icons of topics and situations</text>
+<rect x="20" y="84" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(112.5 144)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-46 -36 H46 V36 H-46 Z M-46 -14 H46 M-34 -25 H-33 M-20 -25 H-19 M-28 4 H4 M-28 20 H-8 M18 4 H30 V20 H18 Z"/></g>
+<text x="112.5" y="218" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Web site</text>
+<rect x="225" y="84" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(317.5 144)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-22 -26 L-46 0 L-22 26 M22 -26 L46 0 L22 26 M10 -38 L-10 38"/></g>
+<text x="317.5" y="218" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Program</text>
+<rect x="430" y="84" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(522.5 144)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-42 -40 V40 H44 M-24 24 V4 M-4 24 V-14 M16 24 V-4 M36 24 V-32"/></g>
+<text x="522.5" y="218" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Data</text>
+<rect x="635" y="84" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(727.5 144)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-28 -28 H28 V28 H-28 Z M-10 -10 H10 V10 H-10 Z M-14 -28 V-44 M14 -28 V-44 M-14 28 V44 M14 28 V44 M-28 -14 H-44 M-28 14 H-44 M28 -14 H44 M28 14 H44"/></g>
+<text x="727.5" y="218" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Circuit</text>
+<rect x="20" y="250" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(112.5 310)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -34 L46 -12 L0 10 L-46 -12 Z M-26 0 V24 Q0 42 26 24 V0 M46 -12 V22"/></g>
+<text x="112.5" y="384" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Thesis</text>
+<rect x="225" y="250" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(317.5 310)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-24 28 Q-46 28 -46 8 Q-46 -10 -27 -12 Q-22 -36 3 -36 Q26 -36 30 -13 Q46 -10 46 8 Q46 28 26 28 Z"/></g>
+<text x="317.5" y="384" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Cloud</text>
+<rect x="430" y="250" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(522.5 310)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cy="-30" rx="34" ry="13"/><path d="M-34 -30 V30 Q-34 43 0 43 Q34 43 34 30 V-30 M-34 0 Q-34 13 0 13 Q34 13 34 0"/></g>
+<text x="522.5" y="384" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Database</text>
+<rect x="635" y="250" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(727.5 310)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-44 -36 H44 V36 H-44 Z M-44 -12 H44 M-44 12 H44 M-14 -36 V36"/></g>
+<text x="727.5" y="384" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Table</text>
+<rect x="20" y="416" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(112.5 476)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-38 42 V-42 H12 V42 M12 -10 H38 V42 M-46 42 H46 M-22 -24 H-21 M-5 -24 H-4 M-22 -4 H-21 M-5 -4 H-4 M-22 16 H-21 M-5 16 H-4 M25 10 H26 M25 26 H26"/></g>
+<text x="112.5" y="550" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Company</text>
+<rect x="225" y="416" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(317.5 476)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-16" cy="-18" r="16"/><path d="M-46 36 Q-46 8 -16 8 Q14 8 14 36 Z M14 -33 Q32 -30 30 -15 Q29 -5 18 -2 M26 10 Q46 14 46 36 H30"/></g>
+<text x="317.5" y="550" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Team</text>
+<rect x="430" y="416" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(522.5 476)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-46 -26 H46 V26 H-46 Z M-30 0 H-29 M29 0 H30"/><circle r="13"/></g>
+<text x="522.5" y="550" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Money</text>
+<rect x="635" y="416" width="185" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+<g transform="translate(727.5 476)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-40 -32 H40 V40 H-40 Z M-40 -10 H40 M-20 -44 V-24 M20 -44 V-24 M-20 8 H-19 M0 8 H1 M20 8 H21 M-20 24 H-19 M0 24 H1"/></g>
+<text x="727.5" y="550" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#0f172a" text-anchor="middle">Date</text>
+</svg>

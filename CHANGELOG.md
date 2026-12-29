@@ -4,6 +4,23 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- `README.md` is in Spanish and `README.en.md` is its English version, by decision of the owner. Both templates start for a reader who knows nothing about the topic and add detail section by section.
+- The check warns when `README.en.md` is missing, when a README does not link the other, is in another language, has no picture or uses Mermaid, and when `github.description` is in English. The missing file becomes an error in 2.0.0.
+- The descriptions the release publishes on GitHub, for this repository, the templates and the skills, are in Spanish.
+- Every page a README of this repository links has a Spanish version next to it (`*.es.md`), and a test keeps both with the same commands and names. AI tools keep reading the English page.
+- `scripts/diagrams.py` draws the images of this repository from one style (`docs/images/style.yml`) and their texts (`docs/images/diagrams.yml`), and its check finds an image that leaves the style. `docs/018-image-style.md` explains it. Every image is redrawn with it, and it replaces the Mermaid diagrams of `docs/`.
+- `scripts/icons.py` looks for an icon in `sap-pptx-template`, `gcp-pptx-template` and `iconatlas`, and copies the official ones of SAP and Google Cloud with their origin.
+- Official icons in the images: 19 of products and languages, from SAP, Microsoft, Google, Python, Git, GitHub and others, unchanged and with their origin and terms in `docs/images/brands.yml`. The check stops when one has no origin or is not the original file. Twelve icons of our own cover topics and situations.
+- `docs/016-readme.md`: how to write a README, with its sources and what they do not prove.
+
+### Changed
+
+- The README of each folder of this repository is a short introduction in Spanish, with its English version and an image. The detail of `hooks`, `scripts`, `settings`, `radar` and `skills` moved to `docs/reference/`.
+- The README of this repository is short and has an illustration. Its commands and detail moved to `docs/017-using-the-standard.md`.
+- The `flagship` tier accepts the Spanish headings `Inicio rápido`, `Contribuir` and `Licencia`, and reads both READMEs.
+
 ### Fixed
 
 - `sync_repos.py` also updates the README template of a repository that generates its README. The pull request of `featured-in` failed because only the generated file changed.

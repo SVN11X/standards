@@ -1,3 +1,5 @@
+[Lee esta página en español](010-multiagent-autopilot.es.md)
+
 # 010. Multi-agent Autopilot
 
 One instruction in plain words becomes a validated plan, several agents work on it at once in separate worktrees, and one pull request comes out. `standards` does the coordination as a plain process. Claude is asked once, for the plan, and no Claude session stays open while the work runs.

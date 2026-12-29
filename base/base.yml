@@ -55,11 +55,23 @@ tiers:
         - Quick start
         - Contributing
         - License
+      heading_translations:
+        Quick start: Inicio rápido
+        Contributing: Contribuir
+        License: Licencia
       require_example_block: true
     github_contract:
       require_description: true
       min_topics: 3
       require_release: true
+
+# The README comes in two languages. README.md is in Spanish and README.en.md is the same page in English.
+# The check warns when a page or a link between them is missing, when a page is in another language and when it has
+# no picture. A missing README.en.md becomes an error from the version in required_from.
+readme_languages:
+  README.md: es
+  README.en.md: en
+  required_from: 2.0.0
 
 # The explanation of how the repository works inside. The check warns when it is missing, keeps a broken path
 # or is still a draft, and makes the missing file an error from the version in required_from.
@@ -99,7 +111,10 @@ fixed:
   - Never commit secrets, tokens, personal data, executables, or files over 5 MB outside Git LFS.
   - Leave the repository passing the standard check.
   - Credit every third-party asset, model, dataset, font or icon set with its source, author and license, in LICENSES/ or docs/credits.md.
-  - Write diagrams as text in Mermaid syntax, so GitHub and sites render the same source. Use an image only when that is not possible.
+  - Write the diagrams of docs/ and sites as text in Mermaid syntax. A README never uses Mermaid. It shows its own image, kept in docs/images/.
+  - README.md is in Spanish and README.en.md holds the same content in English. Change both in the same commit.
+  - The GitHub description (github.description) is in Spanish, in one sentence without technical words.
+  - A README starts for a reader who knows nothing about the topic, with one picture near the top, and leaves commands and internals for later sections or docs/.
   - Keep docs/how-it-works.md true. A change to the main flow updates it in the same change, and every path it names exists.
   - Read and write text with an explicit UTF-8 encoding and LF line endings. Windows defaults to cp1252 and CRLF.
   - Before publishing an image, a video or a document, open every one and look for card numbers, passwords, addresses and device ids such as MAC addresses.
@@ -140,6 +155,7 @@ placeholder_hosts:
 # Files allowed at the repository root. Files starting with a dot are always allowed. Anything else is an error.
 root_files:
   - README.md
+  - README.en.md
   - LICENSE
   - LICENSE.*
   - LICENSE-*

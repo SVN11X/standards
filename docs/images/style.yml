@@ -1,0 +1,71 @@
+# The style of every image drawn for this repository. scripts/diagrams.py reads it and draws with nothing else.
+# Change a value here and run `python scripts/diagrams.py build`: every image changes together.
+# docs/018-image-style.md explains it.
+
+canvas:
+  width: 840
+  margin: 20
+  gap: 40
+  radius: 14
+  background: "#f8fafc"
+  surface: "#ffffff"
+  border: "#cbd5e1"
+
+text:
+  font: "Segoe UI, Helvetica, Arial, sans-serif"
+  mono: "Consolas, Menlo, monospace"
+  title: 32
+  label: 28
+  detail: 24
+  color: "#0f172a"
+  soft: "#334155"
+
+stroke: 5
+
+# A color means the same in every image. The text and the icon always say it too.
+roles:
+  rule: {line: "#1d4ed8", fill: "#dbeafe", es: "Regla o instrucción", en: "Rule or instruction"}
+  work: {line: "#7c2d12", fill: "#ffedd5", es: "Trabajo en marcha", en: "Work in progress"}
+  check: {line: "#6b21a8", fill: "#f3e8ff", es: "Revisión automática", en: "Automatic check"}
+  person: {line: "#0f766e", fill: "#ccfbf1", es: "Te toca a ti", en: "Your turn"}
+  ok: {line: "#166534", fill: "#dcfce7", es: "Correcto o listo", en: "Correct or ready"}
+  problem: {line: "#9f1239", fill: "#ffe4e6", es: "Problema", en: "Problem"}
+  neutral: {line: "#475569", fill: "#e2e8f0", es: "Elemento sin estado", en: "Item with no state"}
+  highlight: {line: "#b45309", fill: "#fde68a", es: "Mira aquí", en: "Look here"}
+
+# One drawing per idea, inside a square from -46 to 46. Lines only, never a filled shape.
+icons:
+  rules: {es: "Reglas", en: "Rules", draw: '<path d="M-46 -34 Q-22 -46 0 -32 Q22 -46 46 -34 V32 Q22 20 0 34 Q-22 20 -46 32 Z"/><path d="M0 -32 V34 M-32 -16 L-14 -18 M-32 0 L-14 -2 M14 -18 L32 -16 M14 -2 L32 0"/>'}
+  document: {es: "Documento", en: "Document", draw: '<path d="M-30 -42 H12 L32 -22 V42 H-30 Z M12 -42 V-22 H32 M-16 -6 H18 M-16 10 H18 M-16 26 H6"/>'}
+  change: {es: "Cambio", en: "Change", draw: '<path d="M-38 38 L-32 12 L20 -40 L40 -20 L-12 32 Z M8 -28 L28 -8 M-32 12 L-12 32"/>'}
+  check: {es: "Revisión", en: "Check", draw: '<path d="M0 -44 L38 -30 V0 Q36 28 0 44 Q-36 28 -38 0 V-30 Z M-17 0 L-4 14 L19 -14"/>'}
+  approved: {es: "Aprobado", en: "Approved", draw: '<circle r="40"/><path d="M-18 1 L-5 15 L20 -13"/>'}
+  failed: {es: "Falla", en: "Failure", draw: '<circle r="40"/><path d="M-15 -15 L15 15 M15 -15 L-15 15"/>'}
+  question: {es: "Pregunta", en: "Question", draw: '<circle r="40"/><path d="M-13 -12 Q-12 -24 1 -24 Q14 -23 14 -11 Q13 -2 1 4 V10 M1 22 V23"/>'}
+  secret: {es: "Contraseña", en: "Password", draw: '<circle cx="-22" cy="0" r="18"/><path d="M-4 0 H42 V16 M24 0 V13"/>'}
+  notice: {es: "Aviso", en: "Notice", draw: '<path d="M-34 24 Q-24 14 -24 -8 Q-22 -36 0 -36 Q22 -36 24 -8 Q24 14 34 24 Z M-9 34 Q0 44 9 34 M0 -36 V-43"/>'}
+  person: {es: "Persona", en: "Person", draw: '<circle cy="-20" r="20"/><path d="M-38 42 Q-38 10 0 10 Q38 10 38 42 Z"/>'}
+  ai: {es: "IA", en: "AI", draw: '<path d="M-36 -22 H36 V36 H-36 Z M0 -22 V-42 M-14 0 V8 M14 0 V8 M-14 22 H14 M-46 0 V14 M46 0 V14"/>'}
+  folder: {es: "Carpeta", en: "Folder", draw: '<path d="M-44 -32 H-12 L-2 -20 H44 V34 H-44 Z M-44 -6 H44"/>'}
+  request: {es: "Petición", en: "Request", draw: '<path d="M-44 -36 H44 V20 H-6 L-26 40 V20 H-44 Z M-26 -16 H26 M-26 2 H10"/>'}
+  share: {es: "Reparto", en: "Sharing", draw: '<circle cy="-32" r="10"/><circle cx="-36" cy="32" r="10"/><circle cy="32" r="10"/><circle cx="36" cy="32" r="10"/><path d="M0 -22 V22 M0 -6 Q-36 -6 -36 22 M0 -6 Q36 -6 36 22"/>'}
+  copy: {es: "Copia", en: "Copy", draw: '<path d="M-14 -42 H36 V22 H-14 Z M-14 -22 H-36 V42 H14 V22"/>'}
+  command: {es: "Orden", en: "Command", draw: '<path d="M-46 -36 H46 V36 H-46 Z M-28 -14 L-12 0 L-28 14 M0 16 H24"/>'}
+  publish: {es: "Publicar", en: "Publish", draw: '<path d="M0 22 V-38 M-20 -18 L0 -38 L20 -18 M-38 14 V38 H38 V14"/>'}
+  trial: {es: "Prueba", en: "Trial", draw: '<path d="M-12 -40 H12 M-8 -40 V-12 L-34 34 Q-36 40 -28 40 H28 Q36 40 34 34 L8 -12 V-40 M-21 14 H21"/>'}
+  study: {es: "Estudio", en: "Study", draw: '<path d="M-46 0 Q0 -44 46 0 Q0 44 -46 0 Z"/><circle r="13"/>'}
+  puzzle: {es: "Problema", en: "Problem", draw: '<path d="M-36 -24 H-12 Q-18 -44 0 -44 Q18 -44 12 -24 H36 V0 Q18 -6 18 10 Q18 26 36 20 V42 H-36 Z"/>'}
+
+  # What a project or a situation is about. They never stand for a product: a product uses its official icon.
+  web: {group: topics, es: "Sitio web", en: "Web site", draw: '<path d="M-46 -36 H46 V36 H-46 Z M-46 -14 H46 M-34 -25 H-33 M-20 -25 H-19 M-28 4 H4 M-28 20 H-8 M18 4 H30 V20 H18 Z"/>'}
+  code: {group: topics, es: "Programa", en: "Program", draw: '<path d="M-22 -26 L-46 0 L-22 26 M22 -26 L46 0 L22 26 M10 -38 L-10 38"/>'}
+  chart: {group: topics, es: "Datos", en: "Data", draw: '<path d="M-42 -40 V40 H44 M-24 24 V4 M-4 24 V-14 M16 24 V-4 M36 24 V-32"/>'}
+  circuit: {group: topics, es: "Circuito", en: "Circuit", draw: '<path d="M-28 -28 H28 V28 H-28 Z M-10 -10 H10 V10 H-10 Z M-14 -28 V-44 M14 -28 V-44 M-14 28 V44 M14 28 V44 M-28 -14 H-44 M-28 14 H-44 M28 -14 H44 M28 14 H44"/>'}
+  thesis: {group: topics, es: "Tesis", en: "Thesis", draw: '<path d="M0 -34 L46 -12 L0 10 L-46 -12 Z M-26 0 V24 Q0 42 26 24 V0 M46 -12 V22"/>'}
+  cloud: {group: topics, es: "Nube", en: "Cloud", draw: '<path d="M-24 28 Q-46 28 -46 8 Q-46 -10 -27 -12 Q-22 -36 3 -36 Q26 -36 30 -13 Q46 -10 46 8 Q46 28 26 28 Z"/>'}
+  database: {group: topics, es: "Base de datos", en: "Database", draw: '<ellipse cy="-30" rx="34" ry="13"/><path d="M-34 -30 V30 Q-34 43 0 43 Q34 43 34 30 V-30 M-34 0 Q-34 13 0 13 Q34 13 34 0"/>'}
+  table: {group: topics, es: "Tabla", en: "Table", draw: '<path d="M-44 -36 H44 V36 H-44 Z M-44 -12 H44 M-44 12 H44 M-14 -36 V36"/>'}
+  company: {group: topics, es: "Empresa", en: "Company", draw: '<path d="M-38 42 V-42 H12 V42 M12 -10 H38 V42 M-46 42 H46 M-22 -24 H-21 M-5 -24 H-4 M-22 -4 H-21 M-5 -4 H-4 M-22 16 H-21 M-5 16 H-4 M25 10 H26 M25 26 H26"/>'}
+  team: {group: topics, es: "Equipo", en: "Team", draw: '<circle cx="-16" cy="-18" r="16"/><path d="M-46 36 Q-46 8 -16 8 Q14 8 14 36 Z M14 -33 Q32 -30 30 -15 Q29 -5 18 -2 M26 10 Q46 14 46 36 H30"/>'}
+  money: {group: topics, es: "Dinero", en: "Money", draw: '<path d="M-46 -26 H46 V26 H-46 Z M-30 0 H-29 M29 0 H30"/><circle r="13"/>'}
+  calendar: {group: topics, es: "Fecha", en: "Date", draw: '<path d="M-40 -32 H40 V40 H-40 Z M-40 -10 H40 M-20 -44 V-24 M20 -44 V-24 M-20 8 H-19 M0 8 H1 M20 8 H21 M-20 24 H-19 M0 24 H1"/>'}

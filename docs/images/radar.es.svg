@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 536" role="img" aria-labelledby="t">
+<title id="t">Cuatro estados: adopt se puede usar, trial está en prueba, assess es solo para aprender y hold no se usa.</title>
+<rect width="840" height="536" rx="14" fill="#f8fafc"/>
+<text x="420" y="54" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#0f172a" text-anchor="middle">¿Se puede usar esta herramienta?</text>
+<rect x="20" y="84" width="380" height="206" rx="14" fill="#dcfce7"/>
+<g transform="translate(210 154)" fill="none" stroke="#166534" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle r="40"/><path d="M-18 1 L-5 15 L20 -13"/></g>
+<text x="210" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">adopt</text>
+<text x="210" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">úsala si la necesitas</text>
+<rect x="440" y="84" width="380" height="206" rx="14" fill="#ffedd5"/>
+<g transform="translate(630 154)" fill="none" stroke="#7c2d12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-12 -40 H12 M-8 -40 V-12 L-34 34 Q-36 40 -28 40 H28 Q36 40 34 34 L8 -12 V-40 M-21 14 H21"/></g>
+<text x="630" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">trial</text>
+<text x="630" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">a prueba en un proyecto</text>
+<rect x="20" y="310" width="380" height="206" rx="14" fill="#e2e8f0"/>
+<g transform="translate(210 380)" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-46 0 Q0 -44 46 0 Q0 44 -46 0 Z"/><circle r="13"/></g>
+<text x="210" y="462" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">assess</text>
+<text x="210" y="496" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">léela, no la instales aún</text>
+<rect x="440" y="310" width="380" height="206" rx="14" fill="#ffe4e6"/>
+<g transform="translate(630 380)" fill="none" stroke="#9f1239" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle r="40"/><path d="M-15 -15 L15 15 M15 -15 L-15 15"/></g>
+<text x="630" y="462" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">hold</text>
+<text x="630" y="496" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">no la uses</text>
+</svg>

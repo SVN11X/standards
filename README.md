@@ -1,153 +1,103 @@
+[Read this page in English](README.en.md)
+
 # standards
 
-How SVN11X repositories are organized, documented and reviewed. One source of truth for people and for any AI tool (Claude, Codex, Copilot, Cursor, Gemini).
+Un conjunto de reglas para que todos mis proyectos de software estén ordenados igual, y un programa que revisa que se cumplan.
 
-## Read first
+![Tres pasos: las reglas viven en un solo lugar, los proyectos las reciben y una revisión automática avisa si algo no cumple.](docs/images/overview.es.svg)
 
-`SETUP.md` sets up the standard with any AI tool. `docs/how-it-works.md` explains how this repository works inside. The `docs/` folder explains the standard in order: `000-philosophy.md`, `001-profiles.md`, `002-intent.md`, `003-autopilot-and-hooks.md`, `004-radar.md`, `005-verification-and-orchestration.md`, `006-model-analyzer.md`, `007-autonomous-execution.md`, `009-natural-language-autopilot.md`, `010-multiagent-autopilot.md`, `011-request-router.md`, `012-learning-visuals-writing.md`, `013-desktop-ux.md`, `014-token-use.md` and `015-antigravity.md`.
+## La idea en un minuto
 
-## How a repository uses it
+Tienes dos proyectos del mismo tipo y vuelves a ellos después de unos meses. En uno, las pruebas que confirman que el programa funciona están en la carpeta `pruebas`. En el otro están en `revisar`. Pierdes tiempo buscando, y un asistente de inteligencia artificial (IA) también puede guardar un archivo donde no va.
 
-Each repository carries three things:
+![Antes, el proyecto A guarda las pruebas en la carpeta pruebas y el proyecto B en revisar. Después, los dos las guardan en tests.](docs/images/situation.es.svg)
 
-- `.standard.yml` declares the profile, the answers to the setup questions and the pinned version of this standard.
-- `AGENTS.md` is generated from this repo and from the repository's own `docs/goals.md`. AI tools read it at the start of every session. People can read it too.
-- `.github/workflows/standard.yml` calls the shared check in this repo on every push and pull request.
+Con este repositorio, los dos proyectos tienen las mismas carpetas:
 
-A rule an agent can miss belongs in `.standard.yml` under `guardrails`, where the check enforces it on every push and pull request. `forbidden` lists patterns that may not appear in some files, such as `useEffect(` in React components. `boundaries` lists modules and what each may import inside the repository, read from Python and JavaScript or TypeScript imports. A change that breaks one is an error of the check, and the generated `AGENTS.md` lists every guardrail. Keeping the files of one feature in one folder lets a boundary name it.
+1. **📖 Reglas.** Escribes una sola vez cómo se ordena un proyecto.
+2. **📁 Proyectos.** Un programa crea las carpetas y deja las instrucciones para personas y asistentes de IA.
+3. **✅ Revisión.** Si un cambio deja un archivo fuera de lugar, el programa avisa.
 
-```yaml
-guardrails:
-  forbidden:
-    - {id: no-use-effect, pattern: "\\buseEffect\\(", paths: ["src/*.tsx"], why: "Derive the state or use an event handler."}
-  boundaries:
-    - {module: src/features/signup, may_import: [src/shared], why: "A feature reaches another only through shared."}
-  aliases: {"@/": "src/"}
-```
+## Palabras que vas a encontrar
 
-Each repository also keeps its intent in `docs/`: goals, glossary, assumptions, decisions and specs. The owner writes the goals. AI tools may ask, transcribe and format, never invent.
+| Palabra | Qué significa |
+| --- | --- |
+| Repositorio | La carpeta de un proyecto, con la historia de todos sus cambios. |
+| GitHub | El sitio web donde se guardan y comparten los repositorios. |
+| Agente de IA | Un asistente que lee el proyecto y propone o hace cambios. |
+| Perfil | El tipo de proyecto. Decide qué reglas y carpetas recibe. |
+| Pull request | Una propuesta de cambio que se revisa antes de aceptarla. |
 
-## Profiles
+## Elige el tipo de proyecto
 
-A profile describes what a repository produces.
+![Seis perfiles: web para sitios, software para programas, data-ai para datos, hardware para circuitos, docs para tesis e infra para servidores.](docs/images/project-types.es.svg)
 
-- `web`: sites and apps used in a browser.
-- `software`: programs and libraries.
-- `data-ai`: data pipelines, analysis and machine learning.
-- `hardware`: electronics, firmware and mechanical parts.
-- `docs`: documents and research.
-- `infra`: infrastructure defined as code.
+| Perfil | Para qué sirve |
+| --- | --- |
+| 🌐 `web` | Sitios y aplicaciones que se abren en el navegador. |
+| 💻 `software` | Programas y librerías, que son piezas de código para reutilizar. |
+| 📊 `data-ai` | Análisis de datos y modelos que aprenden de ellos. |
+| 🔌 `hardware` | Electrónica y piezas físicas. |
+| 📄 `docs` | Documentos, tesis e investigación. |
+| ☁️ `infra` | Servidores y servicios descritos con código. |
 
-A mixed repository picks a main profile and declares parts. A part is a subfolder that follows another profile and has its own nested `AGENTS.md`.
+## Inicio rápido
 
-Every profile has three kinds of practice. Fixed rules always apply. Some techniques are allowed only with a reason written in `docs/decisions/`. Everything else is a setup question, answered once and stored in `.standard.yml`.
+![Python ejecuta el programa, Git guarda cada cambio y GitHub los comparte y los revisa.](docs/images/tools.es.svg)
 
-## Start a new repository
+Los iconos son los oficiales de cada herramienta ([origen y permisos](docs/018-image-style.es.md#iconos-oficiales)).
 
-From a template: open `template-<profile>` on GitHub and click "Use this template". Then answer the setup questions, with the `repo-setup` skill in Claude or with `prompts/intake.md` in any other AI.
-
-From the command line:
+Necesitas [Python](https://www.python.org/downloads/) 3.11 y [Git](https://git-scm.com/downloads). Escribe estas líneas en una terminal, la ventana donde se dan órdenes con texto:
 
 ```bash
+git clone https://github.com/SVN11X/standards
+cd standards
 pip install pyyaml
-python scripts/standard.py init ../my-site --profile web --name my-site --interactive
-```
-
-## Skills
-
-The `repo-setup` and `code-review` skills are published at [SVN11X/skills](https://github.com/SVN11X/skills), which is also a plugin marketplace: install it once in claude.ai or Claude Code and turn on automatic sync. The skills read the rules from this repository at the version each repository pins, so most changes here reach them without republishing. `prompts/global-instructions.md` has the text that tells each tool to use them.
-
-## Adopt the standard in an existing repository
-
-The check fails while files sit outside the layout: loose files at the root, undeclared folders and undeclared hidden folders are errors. To fix a messy repository:
-
-1. `python scripts/standard.py migrate <repo> --profile <profile>` writes `docs/migration-plan.yml` with every proposed move, the decisions left to the owner, and the lines that mention each moved file. Nothing moves yet.
-2. Review and edit the plan, for example to translate names to English.
-3. `python scripts/standard.py migrate <repo> --apply` moves the files with `git mv` and adds the missing standard files.
-4. Fix the listed references, resolve the decisions, then run `agents` and `check`.
-
-The `repo-setup` skill follows the same steps.
-
-## GitHub settings
-
-Everything GitHub shows around the files follows the standard too. Each repository keeps its About panel (description, website, topics) in `.standard.yml` under `github`. `settings/repository.yml` sets the rest: features on or off, merge settings, security features and labels.
-
-```bash
-python scripts/standard.py github ../my-site            # shows what would change
-python scripts/standard.py github ../my-site --apply    # applies it with your GitHub login
-```
-
-The check warns when the About panel on GitHub differs from `.standard.yml`. Pushing a `v*` tag creates a GitHub release with the notes of that version from `CHANGELOG.md`.
-
-## Enforce it
-
-`scripts/protect-repo.ps1 -Repo OWNER/REPO` (or `protect-repo.sh`) applies `settings/ruleset-main.json`. From then on, changes reach the default branch only through a pull request whose standard check passed.
-
-## Check a repository locally
-
-```bash
+python scripts/standard.py init ../my-site --profile web --name my-site
 python scripts/standard.py check ../my-site
 ```
 
-## Verify everything in one run
+La cuarta línea crea el proyecto `my-site`. La última lo revisa y termina con un resultado como este:
 
-```bash
-python scripts/verify.py --level deep --live
+```text
+WARNING README.md: 7 TODO(owner) items for the owner to write.
+WARNING docs/goals.md: 7 TODO(owner) items for the owner to write.
+...
+0 errors, 7 warnings
 ```
 
-It runs the selftest, the unit tests, the adversarial suite, the linters it finds and, with `--live`, the executors of this machine: Ollama, OpenCode with the free models you checked, and the MCP servers in trial. It installs nothing. The verdict and a JSON and Markdown report go inside the git folder. On Windows, `scripts/verify-all.ps1` runs the same. Without `--live`, nothing outside the machine is touched. See `docs/005-verification-and-orchestration.md`.
+`errors` son problemas que hay que corregir. `warnings` son avisos: aquí señalan los textos que solo tú puedes escribir, marcados con `TODO(owner)`.
 
-## Hand work to other models
+## Un paso más: qué pasa por dentro
 
-`scripts/orchestrate.py` decides who does a task (a program without AI, Ollama, OpenCode on a free model, or Claude) and runs it with its own checks. Record once which folders may use free remote models and which free models you checked:
+Cada proyecto guarda tres archivos que lo conectan con las reglas:
 
-```bash
-python scripts/orchestrate.py consent --path C:/my_drive/Portafolio --class personal-public --free-model <id from opencode models>
-python scripts/orchestrate.py doctor --full
-python scripts/orchestrate.py route edit-small --repo ../my-site
-python scripts/orchestrate.py route --all --repo ../my-site
-```
+- `.standard.yml` dice qué perfil usa y qué versión de las reglas sigue.
+- `AGENTS.md` contiene las instrucciones para los agentes de IA. Lo escribe el programa.
+- `.github/workflows/standard.yml` pide a GitHub que haga la revisión en cada cambio.
 
-The check of a free OpenCode model lasts 30 days. It renews itself from the official models page when the page supports it (`scripts/free_models.py`, see `docs/006-model-analyzer.md`).
+![Las reglas se convierten en instrucciones, una persona o una IA hace un cambio y la revisión lo acepta o lo devuelve para corregirlo.](docs/images/check-flow.es.svg)
 
-`route --all` prints who does each task type on this machine, with the exact model and the reason. Three cost modes decide what a run may use: `local-only`, `free-strict` and `existing-subscription`. In a free mode a task that no allowed executor can take is blocked with the reason, and nothing paid is used on its own.
+En palabras: las reglas se convierten en instrucciones, alguien hace un cambio y la revisión decide si está listo o si vuelve a corregirse.
 
-## Find the best model for each task
+## Para profundizar
 
-`scripts/analyze.py` finds every model the local Ollama has installed and every model the providers of `settings/providers.yml` list, tests the ones that are allowed on synthetic tasks graded by a program, and writes a report with a proposed split. It never downloads a model or uses a paid endpoint. `prepare` shows each model found with its state and the reason.
+| Si quieres | Lee |
+| --- | --- |
+| Configurarlo con tu herramienta de IA | [Configuración](SETUP.es.md) |
+| Entender las ideas detrás de las reglas | [Filosofía](docs/000-philosophy.es.md) |
+| Ver todos los comandos y ordenar un proyecto que ya existe | [Uso del estándar](docs/017-using-the-standard.es.md) |
+| Conocer cada parte del código | [Cómo funciona](docs/how-it-works.es.md) |
+| Escribir un README como este | [Guía de README](docs/016-readme.es.md) |
 
-```bash
-python scripts/analyze.py prepare
-python scripts/analyze.py plan
-python scripts/analyze.py run
-python scripts/analyze.py report
-```
+Estas guías están en español. Los documentos numerados de [docs](docs/) se leen en orden y cada uno se apoya en los anteriores.
 
-`docs/006-model-analyzer.md` has the cost modes, the bench classes and the night guide.
+Cada carpeta tiene su propia introducción: [agents](agents/README.md), [base](base/README.md), [hooks](hooks/README.md), [patterns](patterns/README.md), [profiles](profiles/README.md), [prompts](prompts/README.md), [radar](radar/README.md), [scripts](scripts/README.md), [settings](settings/README.md) y [skills](skills/README.md).
 
-## Change the standard
+## Contribuir
 
-1. Edit the YAML files, templates or skills here.
-2. Add an entry to `CHANGELOG.md` and raise `version` in `base/base.yml`.
-3. Run `scripts/release.ps1` in Windows PowerShell or `scripts/release.sh` in bash. It runs the selftest, commits, tags the version, moves the major tag, pushes, and publishes the skills and the templates. `release.ps1 -KeepMajor` leaves the major tag where it is and needs no force push, so an agent the owner authorized can run it. Then it updates the local standards plugin in Claude Code and, when `agy` is installed, in Antigravity.
-4. The release ends with `python scripts/sync_repos.py run --merge`. Each repository pins an exact version, and each one that is behind gets a pull request with the new pin and its regenerated `AGENTS.md`. `merge_when_green.py` merges it when its checks pass and the owner allowed merges. A repository that fails the new check gets a draft. `sync_repos.py plan` lists who is behind and changes nothing.
+Abre un [issue](https://github.com/SVN11X/standards/issues), un aviso público, para contar un problema o una idea. Antes de proponer un cambio lee las [reglas para agentes](AGENTS.es.md).
 
-The tag `v1` stays where it is and no repository should pin it. Moving it needs a force push. A breaking change gets a new major version, and the sync leaves out a repository that is ahead.
+## Licencia
 
-## Layout
-
-- `base/`: rules and files shared by every profile, and the `AGENTS.md` templates.
-- `profiles/`: one folder per profile with `profile.yml` (folders, fixed rules, reasons, setup questions) and its extra files.
-- `patterns/`: one card per design pattern.
-- `prompts/`: prompts to paste into AI tools that do not have the skills.
-- `skills/`: source of the skills. The published copies live in SVN11X/skills.
-- `agents/`: Claude Code subagents published with the skills, each with a fixed model.
-- `hooks/`: Claude Code hooks published with the skills: guardrails, secret scan, executors at startup, rules after compaction, notifications and the autopilot.
-- `radar/`: evaluated tools with their status.
-- `docs/`: the standard explained in reading order.
-- `scripts/`: `standard.py` (init, agents, check, migrate, subprofile, templates, package-skills, skills-repo, antigravity-plugin, selftest), `verify.py`, `adversarial.py`, `orchestrate.py`, `analyze.py`, `providers.py`, `bench_tasks.py`, `preserve.py`, `safe_patch.py`, `memory.py`, `handoff.py`, and `release`, `publish-templates`, `publish-skills`, `install-antigravity`, `agy-assigned`, `protect-repo`, `setup-opencode`, `verify-all` and `analyze-models`, each in `.sh` and `.ps1`.
-- `schemas/`: JSON Schema of the verification report.
-- `tests/`: unit tests of the scripts with fake executors, run with `python -m unittest discover -s tests`, `tests/web/gallery.test.mjs`, which checks the pattern gallery in a browser, `tests/web/effects.test.mjs`, which checks the named effects page, and `tests/web/control.test.mjs`, which checks the Autopilot view of Standards AI Control the same way.
-- `settings/`: repository and tool settings as code, such as the branch ruleset, the OpenCode setup, the routing, privacy and cost policy (`orchestration.yml`), the settings of models (`models.yml`), the remote providers (`providers.yml`) and the MCP catalog.
-- `preferences.md`: the owner's taste, with good and bad examples.
-- `references.md`: the sources behind the rules.
+MIT: puedes usar, copiar y cambiar este proyecto si conservas el aviso de [LICENSE](LICENSE).

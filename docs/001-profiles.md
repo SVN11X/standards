@@ -1,3 +1,5 @@
+[Lee esta página en español](001-profiles.es.md)
+
 # 001. Profiles
 
 A profile describes what a repository produces: `web`, `software`, `data-ai`, `hardware`, `docs` or `infra`. Each profile in `profiles/<name>/profile.yml` has three kinds of practice:

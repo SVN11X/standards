@@ -1,13 +1,44 @@
+[Read this page in English](README.en.md)
+
 # profiles
 
-One folder per profile. A profile describes what a repository produces.
+Los seis tipos de proyecto, con las carpetas y las reglas de cada uno.
 
-Each `profile.yml` has:
+![Un sitio web recibe src, assets, tests y scripts. Un circuito recibe electronics, firmware, mechanical y production. Una tesis recibe content, figures, bibliography y templates.](../docs/images/profiles.es.svg)
 
-- `folders`: the top-level layout, with what goes in each folder, what does not and how files are named.
-- `fixed`: rules that always apply.
-- `with_reason`: techniques allowed only with a reason written in `docs/decisions/`.
-- `options`: setup questions. Each choice can add rules, folders and files.
-- `patterns`, `skills`, `license`, `gitignore`, `required_files`, `files`.
+## La idea en un minuto
 
-The generator copies the rules into `AGENTS.md`, so keep each rule to one concrete, checkable line.
+Una tesis necesita un lugar para la bibliografía. Un circuito necesita uno para los planos que van a fábrica. Darles las mismas carpetas dejaría unas vacías y otras faltando.
+
+Un perfil es el tipo de proyecto. Al elegirlo, el programa crea las carpetas y las reglas que le corresponden.
+
+## Elige un perfil
+
+| Perfil | Para qué sirve |
+| --- | --- |
+| 🌐 `web` | Sitios y aplicaciones del navegador |
+| 💻 `software` | Programas y librerías |
+| 📊 `data-ai` | Análisis de datos y modelos que aprenden de ellos |
+| 🔌 `hardware` | Electrónica y piezas físicas |
+| 📄 `docs` | Documentos, tesis e investigación |
+| ☁️ `infra` | Servidores y servicios descritos con código |
+
+## Un paso más: qué hay en `profile.yml`
+
+Cada perfil es una carpeta con un archivo `profile.yml`. Sus partes principales son:
+
+- `folders`: las carpetas, qué va en cada una y qué no.
+- `fixed`: las reglas que siempre se aplican.
+- `with_reason`: técnicas permitidas solo con una razón escrita en `docs/decisions/`.
+- `options`: las preguntas iniciales. Cada respuesta puede sumar reglas, carpetas y archivos.
+- `patterns`, `skills`, `license`, `gitignore`, `required_files` y `files`: lo demás que recibe el proyecto.
+
+El programa copia las reglas en `AGENTS.md`. Por eso cada una ocupa una línea y se puede comprobar.
+
+## Para profundizar
+
+| Si quieres | Lee |
+| --- | --- |
+| Leer más sobre los perfiles | [Perfiles](../docs/001-profiles.es.md) |
+
+[Volver al inicio](../README.md)

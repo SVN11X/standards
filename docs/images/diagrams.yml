@@ -1,0 +1,241 @@
+# The content of each image. `python scripts/diagrams.py build` draws NAME.es.svg and NAME.en.svg.
+# Formats: steps, compare, folders, before-after and cycle. Roles (colors) and icons come from style.yml.
+# A card about a product has `brand`, a name of brands.yml, in place of `role` and `icon`, and shows its full name.
+# In before-after, a row that starts with * is the one to look at.
+
+diagrams:
+  style:
+    format: palette
+    title: {es: "Colores e iconos", en: "Colors and icons"}
+    alt:
+      es: "Los ocho colores con su significado y los veinte iconos con su nombre."
+      en: "The eight colors with their meaning and the twenty icons with their name."
+
+  situations:
+    format: catalog
+    group: topics
+    title: {es: "Iconos de temas y situaciones", en: "Icons of topics and situations"}
+    alt:
+      es: "Doce iconos propios con su nombre: sitio web, programa, datos, circuito, tesis, nube, base de datos, tabla, empresa, equipo, dinero y fecha."
+      en: "Twelve icons of our own with their name: web site, program, data, circuit, thesis, cloud, database, table, company, team, money and date."
+
+  brands:
+    format: catalog
+    group: brands
+    title: {es: "Iconos oficiales de productos", en: "Official product icons"}
+    alt:
+      es: "Diecinueve iconos oficiales con su nombre: cuatro de SAP, seis de Microsoft, tres de Google Cloud, Python, JavaScript, TypeScript, HTML5, Git y GitHub."
+      en: "Nineteen official icons with their name: four of SAP, six of Microsoft, three of Google Cloud, Python, JavaScript, TypeScript, HTML5, Git and GitHub."
+
+  sales-report:
+    format: steps
+    title: {es: "¿Cómo llegan las ventas al informe?", en: "How do sales reach the report?"}
+    alt:
+      es: "SAP HANA Cloud guarda las ventas, Azure Data Factory las copia y Power BI las muestra en un informe."
+      en: "SAP HANA Cloud keeps the sales, Azure Data Factory copies them and Power BI shows them in a report."
+    cards:
+      - {brand: sap-hana-cloud, es: ["Se guardan", "SAP HANA Cloud"], en: ["Kept", "SAP HANA Cloud"]}
+      - {brand: azure-data-factory, es: ["Se copian", "Azure Data Factory"], en: ["Copied", "Azure Data Factory"]}
+      - {brand: power-bi, es: ["Se muestran", "Power BI"], en: ["Shown", "Power BI"]}
+
+  files-report:
+    format: steps
+    title: {es: "¿Cómo llega un archivo al informe?", en: "How does a file reach the report?"}
+    alt:
+      es: "Cloud Storage recibe los archivos, BigQuery los analiza y Looker los muestra en un informe."
+      en: "Cloud Storage receives the files, BigQuery analyzes them and Looker shows them in a report."
+    cards:
+      - {brand: cloud-storage, es: ["Se recibe", "Cloud Storage"], en: ["Received", "Cloud Storage"]}
+      - {brand: bigquery, es: ["Se analiza", "BigQuery"], en: ["Analyzed", "BigQuery"]}
+      - {brand: looker, es: ["Se muestra", "Looker"], en: ["Shown", "Looker"]}
+
+  tools:
+    format: compare
+    title: {es: "¿Qué hace cada herramienta?", en: "What does each tool do?"}
+    alt:
+      es: "Python ejecuta el programa, Git guarda cada cambio y GitHub los comparte y los revisa."
+      en: "Python runs the program, Git keeps each change and GitHub shares and checks them."
+    cards:
+      - {brand: python, es: ["Python", "ejecuta el programa"], en: ["Python", "runs the program"]}
+      - {brand: git, es: ["Git", "guarda cada cambio"], en: ["Git", "keeps each change"]}
+      - {brand: github, es: ["GitHub", "los comparte y revisa"], en: ["GitHub", "shares and checks them"]}
+
+  project-types:
+    format: compare
+    title: {es: "¿Qué tipo de proyecto tienes?", en: "What type of project do you have?"}
+    alt:
+      es: "Seis perfiles: web para sitios, software para programas, data-ai para datos, hardware para circuitos, docs para tesis e infra para servidores."
+      en: "Six profiles: web for sites, software for programs, data-ai for data, hardware for circuits, docs for theses and infra for servers."
+    cards:
+      - {role: rule, icon: web, es: ["web", "sitios web"], en: ["web", "web sites"]}
+      - {role: rule, icon: code, es: ["software", "programas"], en: ["software", "programs"]}
+      - {role: rule, icon: chart, es: ["data-ai", "análisis de datos"], en: ["data-ai", "data analysis"]}
+      - {role: rule, icon: circuit, es: ["hardware", "circuitos"], en: ["hardware", "circuits"]}
+      - {role: rule, icon: thesis, es: ["docs", "tesis y documentos"], en: ["docs", "theses, documents"]}
+      - {role: rule, icon: cloud, es: ["infra", "servidores"], en: ["infra", "servers"]}
+
+  hooks:
+    format: compare
+    title: {es: "¿Cuándo actúan los hooks?", en: "When do hooks act?"}
+    alt:
+      es: "Tres momentos: antes de una orden riesgosa pregunta, al guardar un archivo busca contraseñas y cuando te necesita suena un aviso."
+      en: "Three moments: before a risky command it asks, when a file is saved it looks for passwords, and when it needs you a sound plays."
+    cards:
+      - {role: check, icon: question, es: ["Antes de actuar", "pregunta si hay riesgo"], en: ["Before acting", "it asks if there is a risk"]}
+      - {role: check, icon: secret, es: ["Al guardar", "busca contraseñas en el archivo"], en: ["On saving", "it looks for passwords in the file"]}
+      - {role: person, icon: notice, es: ["Si te necesita", "suena un aviso para ti"], en: ["If it needs you", "a sound plays for you"]}
+
+  situation:
+    format: before-after
+    title: {es: "¿Dónde están las pruebas?", en: "Where are the tests?"}
+    alt:
+      es: "Antes, cada proyecto guarda las pruebas en una carpeta distinta. Después, todos las guardan en tests."
+      en: "Before, each project keeps its tests in a different folder. After, all of them keep the tests in the tests folder."
+    before:
+      es: {label: "Antes", places: [{name: "Proyecto A", rows: ["cosas", "*pruebas", "final_v2"]}, {name: "Proyecto B", rows: ["codigo", "notas", "*revisar"]}]}
+      en: {label: "Before", places: [{name: "Project A", rows: ["stuff", "*my_tests", "final_v2"]}, {name: "Project B", rows: ["code", "notes", "*to_check"]}]}
+    after:
+      es: {label: "Después", places: [{name: "Proyecto A", rows: ["docs", "src", "*tests"]}, {name: "Proyecto B", rows: ["docs", "src", "*tests"]}]}
+      en: {label: "After", places: [{name: "Project A", rows: ["docs", "src", "*tests"]}, {name: "Project B", rows: ["docs", "src", "*tests"]}]}
+
+  check-flow:
+    format: cycle
+    title: {es: "¿Cómo se revisa un cambio?", en: "How is a change checked?"}
+    alt:
+      es: "Las reglas se convierten en instrucciones, alguien hace un cambio y la revisión lo acepta o pide corregirlo."
+      en: "The rules become instructions, someone makes a change, and the check accepts it or asks for a fix."
+    cards:
+      - {role: rule, icon: rules, es: ["Reglas", "de este repositorio"], en: ["Rules", "of this repository"]}
+      - {role: rule, icon: document, es: ["Instrucciones", "para cada proyecto"], en: ["Instructions", "for each project"]}
+      - {role: work, icon: change, es: ["Un cambio", "de una persona o IA"], en: ["A change", "by a person or AI"]}
+    check: {role: check, icon: check, es: ["Revisión", "automática"], en: ["Check", "automatic"]}
+    result: {role: ok, icon: approved, es: ["Cambio listo", "se puede aceptar"], en: ["Change ready", "it can be accepted"]}
+    pass: {es: "Sí cumple", en: "It passes"}
+    back: {es: "No cumple: se corrige", en: "It fails: fix it"}
+
+  overview:
+    format: steps
+    title: {es: "¿Cómo se mantiene el orden?", en: "How is the order kept?"}
+    alt:
+      es: "Tres pasos: las reglas viven en un solo lugar, los proyectos las reciben y una revisión automática avisa si algo no cumple."
+      en: "Three steps: the rules live in one place, the projects receive them and an automatic check warns when something does not comply."
+    cards:
+      - {role: rule, icon: rules, es: ["Reglas", "en un solo lugar"], en: ["Rules", "in one place"]}
+      - {role: neutral, icon: folder, es: ["Proyectos", "que las reciben"], en: ["Projects", "that receive them"]}
+      - {role: check, icon: check, es: ["Revisión", "que avisa sola"], en: ["Check", "that warns by itself"]}
+
+  agents:
+    format: steps
+    title: {es: "¿Cómo se reparte una tarea?", en: "How is a task shared out?"}
+    alt:
+      es: "Una tarea grande se reparte entre varios agentes y cada uno devuelve un resumen."
+      en: "A large task is split among several agents and each one returns a summary."
+    cards:
+      - {role: person, icon: request, es: ["Una tarea", "con varias partes"], en: ["One task", "with several parts"]}
+      - {role: work, icon: share, es: ["Varios agentes", "una parte cada uno"], en: ["Several agents", "one part each"]}
+      - {role: ok, icon: document, es: ["Un resumen", "de cada agente"], en: ["A summary", "from each agent"]}
+
+  base:
+    format: steps
+    title: {es: "¿Cómo empieza un proyecto?", en: "How does a project start?"}
+    alt:
+      es: "La carpeta base guarda lo común, el programa lo copia y cada proyecto nuevo empieza con ello."
+      en: "The base folder keeps what is common, the program copies it and each new project starts with it."
+    cards:
+      - {role: rule, icon: folder, es: ["Esta carpeta", "guarda lo común"], en: ["This folder", "keeps what is common"]}
+      - {role: work, icon: copy, es: ["Se copia", "al crear un proyecto"], en: ["It is copied", "to a new project"]}
+      - {role: ok, icon: approved, es: ["Cada proyecto", "empieza completo"], en: ["Each project", "starts complete"]}
+
+  patterns:
+    format: steps
+    title: {es: "¿Cuándo se usa un patrón?", en: "When is a pattern used?"}
+    alt:
+      es: "Primero hay un problema concreto, después se consulta la ficha y al final se escribe la razón para usarla."
+      en: "First there is a concrete problem, then the card is read, and at the end the reason to use it is written down."
+    cards:
+      - {role: problem, icon: puzzle, es: ["Un problema", "concreto y real"], en: ["A problem", "concrete and real"]}
+      - {role: rule, icon: rules, es: ["Una ficha", "con una solución"], en: ["A card", "with a solution"]}
+      - {role: person, icon: change, es: ["Una razón", "por escrito"], en: ["A reason", "in writing"]}
+
+  prompts:
+    format: steps
+    title: {es: "¿Cómo se usa un texto?", en: "How is a text used?"}
+    alt:
+      es: "Copias un texto de esta carpeta, lo pegas en tu chat de IA y la IA trabaja siguiendo estas reglas."
+      en: "You copy a text from this folder, paste it into your AI chat, and the AI works following these rules."
+    cards:
+      - {role: person, icon: copy, es: ["Copias", "un texto de aquí"], en: ["You copy", "a text from here"]}
+      - {role: person, icon: request, es: ["Lo pegas", "en tu chat de IA"], en: ["You paste it", "in your AI chat"]}
+      - {role: work, icon: ai, es: ["La IA trabaja", "con estas reglas"], en: ["The AI works", "with these rules"]}
+
+  settings:
+    format: steps
+    title: {es: "¿Cómo se configura todo igual?", en: "How is it all set up the same?"}
+    alt:
+      es: "Un archivo guarda los ajustes, una orden los aplica y GitHub queda igual en cada proyecto."
+      en: "A file keeps the settings, a command applies them and GitHub ends up the same in each project."
+    cards:
+      - {role: rule, icon: document, es: ["Un archivo", "guarda los ajustes"], en: ["A file", "keeps the settings"]}
+      - {role: work, icon: command, es: ["Una orden", "los aplica"], en: ["A command", "applies them"]}
+      - {brand: github, es: ["GitHub", "igual en cada proyecto"], en: ["GitHub", "same in each project"]}
+
+  skills:
+    format: steps
+    title: {es: "¿Qué hace la IA con tu petición?", en: "What does the AI do with a request?"}
+    alt:
+      es: "Pides algo con tus palabras, la IA lee la guía de esa tarea y sigue sus pasos."
+      en: "You ask for something in your words, the AI reads the guide for that task and follows its steps."
+    cards:
+      - {role: person, icon: request, es: ["Pides algo", "con tus palabras"], en: ["You ask", "in your own words"]}
+      - {role: rule, icon: rules, es: ["La IA lee", "la guía de esa tarea"], en: ["The AI reads", "the guide for that task"]}
+      - {role: work, icon: ai, es: ["Sigue los pasos", "y comprueba"], en: ["It follows it", "and checks"]}
+
+  radar:
+    format: compare
+    title: {es: "¿Se puede usar esta herramienta?", en: "Can this tool be used?"}
+    alt:
+      es: "Cuatro estados: adopt se puede usar, trial está en prueba, assess es solo para aprender y hold no se usa."
+      en: "Four statuses: adopt can be used, trial is being tested, assess is only to learn from, and hold is not used."
+    cards:
+      - {role: ok, icon: approved, es: ["adopt", "úsala si la necesitas"], en: ["adopt", "use it if you need it"]}
+      - {role: work, icon: trial, es: ["trial", "a prueba en un proyecto"], en: ["trial", "on trial in one project"]}
+      - {role: neutral, icon: study, es: ["assess", "léela, no la instales aún"], en: ["assess", "read it, do not install yet"]}
+      - {role: problem, icon: failed, es: ["hold", "no la uses"], en: ["hold", "do not use it"]}
+
+  scripts:
+    format: compare
+    title: {es: "¿Qué hacen los programas?", en: "What do the programs do?"}
+    alt:
+      es: "Cuatro grupos de programas: crear un proyecto, revisar si cumple, repartir tareas entre modelos de IA y publicar una versión."
+      en: "Four groups of programs: create a project, check that it complies, share tasks among AI models and publish a version."
+    cards:
+      - {role: work, icon: folder, es: ["Crear", "un proyecto ordenado"], en: ["Create", "an organized project"]}
+      - {role: check, icon: check, es: ["Revisar", "si cumple las reglas"], en: ["Check", "that it follows the rules"]}
+      - {role: work, icon: share, es: ["Repartir", "tareas entre modelos de IA"], en: ["Share out", "tasks among AI models"]}
+      - {role: ok, icon: publish, es: ["Publicar", "una versión nueva"], en: ["Publish", "a new version"]}
+
+  profiles:
+    format: folders
+    title: {es: "¿Qué carpetas recibe cada uno?", en: "Which folders does each one get?"}
+    alt:
+      es: "Un sitio web recibe src, assets, tests y scripts. Un circuito recibe electronics, firmware, mechanical y production. Una tesis recibe content, figures, bibliography y templates."
+      en: "A web site receives src, assets, tests and scripts. A circuit receives electronics, firmware, mechanical and production. A thesis receives content, figures, bibliography and templates."
+    cards:
+      - {name: web, icon: web, es: "un sitio web", en: "a web site", rows: [src, assets, tests, scripts]}
+      - {name: hardware, icon: circuit, es: "un circuito", en: "a circuit", rows: [electronics, firmware, mechanical, production]}
+      - {name: docs, icon: thesis, es: "una tesis", en: "a thesis", rows: [content, figures, bibliography, templates]}
+
+  delegation:
+    format: cycle
+    title: {es: "¿Quién hace una tarea?", en: "Who does a task?"}
+    alt:
+      es: "Una tarea llega, el programa elige quién la hace, se trabaja en una copia aparte y una revisión acepta el resultado o prueba con otro."
+      en: "A task arrives, the program chooses who does it, the work happens in a separate copy, and a check accepts the result or tries another one."
+    cards:
+      - {role: person, icon: request, es: ["Una tarea", "que tú pides"], en: ["A task", "that you ask for"]}
+      - {role: rule, icon: share, es: ["Se elige", "quién puede hacerla"], en: ["A choice", "of who can do it"]}
+      - {role: work, icon: copy, es: ["Se trabaja", "en una copia aparte"], en: ["The work", "in a separate copy"]}
+    check: {role: check, icon: check, es: ["Revisión", "cambios y pruebas"], en: ["Check", "changes and tests"]}
+    result: {role: ok, icon: approved, es: ["Se integra", "en el proyecto"], en: ["It is added", "to the project"]}
+    pass: {es: "Sí cumple", en: "It passes"}
+    back: {es: "No cumple: prueba otro", en: "It fails: try another"}

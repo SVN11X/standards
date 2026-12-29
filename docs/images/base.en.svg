@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 340" role="img" aria-labelledby="t">
+<title id="t">The base folder keeps what is common, the program copies it and each new project starts with it.</title>
+<rect width="840" height="340" rx="14" fill="#f8fafc"/>
+<text x="420" y="54" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#0f172a" text-anchor="middle">How does a project start?</text>
+<rect x="20" y="84" width="240" height="236" rx="14" fill="#dbeafe"/>
+<g transform="translate(140 154)" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-44 -32 H-12 L-2 -20 H44 V34 H-44 Z M-44 -6 H44"/></g>
+<text x="140" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">This folder</text>
+<text x="140" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">keeps what</text>
+<text x="140" y="300" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">is common</text>
+<circle cx="50" cy="116" r="18" fill="#1d4ed8"/>
+<text x="50" y="125" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="300" y="84" width="240" height="236" rx="14" fill="#ffedd5"/>
+<g transform="translate(420 154)" fill="none" stroke="#7c2d12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-14 -42 H36 V22 H-14 Z M-14 -22 H-36 V42 H14 V22"/></g>
+<text x="420" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">It is copied</text>
+<text x="420" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">to a new project</text>
+<circle cx="330" cy="116" r="18" fill="#7c2d12"/>
+<text x="330" y="125" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<g fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M267 202 L293 202 M283 192 L293 202 L283 212"/></g>
+<rect x="580" y="84" width="240" height="236" rx="14" fill="#dcfce7"/>
+<g transform="translate(700 154)" fill="none" stroke="#166534" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle r="40"/><path d="M-18 1 L-5 15 L20 -13"/></g>
+<text x="700" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Each project</text>
+<text x="700" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">starts complete</text>
+<circle cx="610" cy="116" r="18" fill="#166534"/>
+<text x="610" y="125" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<g fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M547 202 L573 202 M563 192 L573 202 L563 212"/></g>
+</svg>

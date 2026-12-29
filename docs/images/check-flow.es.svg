@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 616" role="img" aria-labelledby="t">
+<title id="t">Las reglas se convierten en instrucciones, alguien hace un cambio y la revisión lo acepta o pide corregirlo.</title>
+<rect width="840" height="616" rx="14" fill="#f8fafc"/>
+<text x="420" y="54" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#0f172a" text-anchor="middle">¿Cómo se revisa un cambio?</text>
+<rect x="20" y="84" width="240" height="206" rx="14" fill="#dbeafe"/>
+<g transform="translate(140 154)" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-46 -34 Q-22 -46 0 -32 Q22 -46 46 -34 V32 Q22 20 0 34 Q-22 20 -46 32 Z"/><path d="M0 -32 V34 M-32 -16 L-14 -18 M-32 0 L-14 -2 M14 -18 L32 -16 M14 -2 L32 0"/></g>
+<text x="140" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Reglas</text>
+<text x="140" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">de este repositorio</text>
+<circle cx="50" cy="116" r="18" fill="#1d4ed8"/>
+<text x="50" y="125" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="300" y="84" width="240" height="206" rx="14" fill="#dbeafe"/>
+<g transform="translate(420 154)" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-30 -42 H12 L32 -22 V42 H-30 Z M12 -42 V-22 H32 M-16 -6 H18 M-16 10 H18 M-16 26 H6"/></g>
+<text x="420" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Instrucciones</text>
+<text x="420" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">para cada proyecto</text>
+<circle cx="330" cy="116" r="18" fill="#1d4ed8"/>
+<text x="330" y="125" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<g fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M267 187 L293 187 M283 177 L293 187 L283 197"/></g>
+<rect x="580" y="84" width="240" height="206" rx="14" fill="#ffedd5"/>
+<g transform="translate(700 154)" fill="none" stroke="#7c2d12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-38 38 L-32 12 L20 -40 L40 -20 L-12 32 Z M8 -28 L28 -8 M-32 12 L-12 32"/></g>
+<text x="700" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Un cambio</text>
+<text x="700" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">de una persona o IA</text>
+<circle cx="610" cy="116" r="18" fill="#7c2d12"/>
+<text x="610" y="125" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<g fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M547 187 L573 187 M563 177 L573 187 L563 197"/></g>
+<rect x="580" y="390" width="240" height="206" rx="14" fill="#f3e8ff"/>
+<g transform="translate(700 460)" fill="none" stroke="#6b21a8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -44 L38 -30 V0 Q36 28 0 44 Q-36 28 -38 0 V-30 Z M-17 0 L-4 14 L19 -14"/></g>
+<text x="700" y="542" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Revisión</text>
+<text x="700" y="576" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">automática</text>
+<circle cx="610" cy="422" r="18" fill="#6b21a8"/>
+<text x="610" y="431" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<rect x="20" y="390" width="240" height="206" rx="14" fill="#dcfce7"/>
+<g transform="translate(140 460)" fill="none" stroke="#166534" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle r="40"/><path d="M-18 1 L-5 15 L20 -13"/></g>
+<text x="140" y="542" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Cambio listo</text>
+<text x="140" y="576" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">se puede aceptar</text>
+<g fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M770 300 L770 380 M760 370 L770 380 L780 370"/></g>
+<g fill="none" stroke="#9f1239" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M630 380 L630 300 M640 310 L630 300 L620 310"/></g>
+<text x="610" y="348" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#9f1239" text-anchor="end">No cumple: se corrige</text>
+<g fill="none" stroke="#166534" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M570 493 L270 493 M280 503 L270 493 L280 483"/></g>
+<text x="420" y="475" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#166534" text-anchor="middle">Sí cumple</text>
+</svg>

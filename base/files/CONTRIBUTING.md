@@ -11,7 +11,7 @@ Thank you for helping improve this project. Read `AGENTS.md` and `docs/goals.md`
 ## Pull request workflow
 
 1. Fork the repository or create a focused branch from `main`.
-2. Keep changes small and scoped to one task. Write code, docs, and commit messages in English.
+2. Keep changes small and scoped to one task. Write code, docs, and commit messages in English. `README.md` is in Spanish and `README.en.md` is its English version, so change both together.
 3. Use Conventional Commits titles and messages (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`).
 4. Run the local standard check and test suite before opening a pull request:
 

@@ -1,3 +1,5 @@
+[Lee esta página en español](task.es.md)
+
 # Prompt: task for an AI without the skills
 
 Copy everything below the line into the chat. Attach `AGENTS.md`, `.standard.yml`, `docs/goals.md` and the files the task touches.

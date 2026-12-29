@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# The official icons keep the exact bytes their owners publish.
+docs/images/brands/*.svg -text

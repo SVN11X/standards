@@ -1,18 +1,39 @@
+[Read this page in English](README.en.md)
+
 # radar
 
-Tools, libraries and skills evaluated for the standard, inspired by the Thoughtworks Technology Radar. Skills check this list before adding a third-party tool to a repository. A tool that is not here is evaluated first with the `tool-radar` skill.
+La lista de herramientas que ya evalué, con una recomendación para cada una.
 
-## Status
+![Cuatro estados: adopt se puede usar, trial está en prueba, assess es solo para aprender y hold no se usa.](../docs/images/radar.es.svg)
 
-- `adopt`: use it when the problem appears. Still record the decision in the repository.
-- `trial`: use it in one repository, measure, then move it to adopt or hold.
-- `assess`: read and learn from it. Do not install it yet.
-- `hold`: do not use it in new work.
+## La idea en un minuto
 
-## Fields
+Ves en internet una herramienta que promete ahorrarte horas. Antes de instalarla quieres saber si es gratis, si envía tus datos a otro lugar y si alguien ya la probó.
 
-Every entry in `radar.yml` has: `name`, `url`, `status`, `profiles`, `kind` (library, skill, plugin, tool, app, reference), `license`, `cost`, `privacy` (what leaves the machine), `expression` (for interface tools: the `DESIGN.md` expression levels it fits, sober, balanced or expressive), `notes` and `evaluated` (date).
+El radar guarda esas respuestas. Así la misma herramienta no se investiga dos veces. La idea viene del Technology Radar de Thoughtworks.
 
-## Criteria
+## Qué guarda de cada herramienta
 
-An entry needs evidence, not hype: the repository exists, its README says what it does, the license allows the use, the cost fits "free tools" when a repository requires it, and it serves a goal in the repository's `docs/goals.md`. Prototypes and single-maintainer projects start at `assess` or `trial`. A candidate that nobody has opened yet may be listed at `assess` with `not verified` in the fields that are unknown and the check that decides its trial written in `notes`.
+| Dato | Qué responde |
+| --- | --- |
+| 🔗 `name` y `url` | Cuál es y dónde está |
+| 🚦 `status` | Si conviene usarla |
+| 💵 `cost` y `license` | Cuánto cuesta y qué permite |
+| 🔒 `privacy` | Qué datos salen de tu equipo |
+| 📅 `evaluated` | Cuándo se revisó |
+
+## Cómo se usa
+
+1. Busca la herramienta por su nombre en [radar.yml](radar.yml).
+2. Si está, mira su `status` y sus notas.
+3. Si no está, pide a la IA que la evalúe con la skill `tool-radar`.
+
+Entrar en la lista exige pruebas, no fama: que el proyecto exista, que su licencia permita el uso y que sirva para un objetivo real.
+
+## Para profundizar
+
+| Si quieres | Lee |
+| --- | --- |
+| Ver todos los campos y criterios | [Referencia del radar](../docs/reference/radar.es.md) |
+
+[Volver al inicio](../README.md)

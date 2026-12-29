@@ -22,11 +22,11 @@ for dir in "$out"/template-*; do
       git push -q --force origin main
     else
       gh repo create "$owner/$name" --public --source=. --push \
-        --description "Template for the $name profile of $owner/standards"
+        --description "Plantilla del perfil $name de $owner/standards"
     fi
     profile="${name#template-}"
     gh repo edit "$owner/$name" --template \
-      --description "Template for the $profile profile of $owner/standards. Use this template, then answer the setup questions." \
+      --description "Plantilla del perfil $profile de $owner/standards. Usa esta plantilla y responde las preguntas iniciales." \
       --enable-wiki=false --enable-projects=false --add-topic template --add-topic repository-template --add-topic "$profile"
   )
   echo "published $owner/$name"

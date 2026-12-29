@@ -4,19 +4,19 @@ An agent's report of its own work is not evidence. Evidence is an exit code, a d
 
 ## The flow
 
-```mermaid
-flowchart LR
-  task[Task] --> route[orchestrate.py route]
-  route -->|search, lint, tests, hashes| tools[Program without AI]
-  route -->|short local work| ollama[Ollama API]
-  route -->|small green edit| opencode[OpenCode in its own worktree]
-  route -->|plan or web direction| planner[Planner: the owner asks Claude]
-  route -->|nobody is allowed| blocked[Blocked with the reason]
-  ollama --> verify[Checks run by the caller]
-  opencode --> verify
-  verify -->|PASS| integrate[cherry-pick on the work branch]
-  verify -->|FAIL| fix[Next candidate or BLOCKED with the reason]
-```
+![A task arrives, the program chooses who does it, the work happens in a separate copy, and a check accepts the result or tries another one.](images/delegation.en.svg)
+
+`orchestrate.py route` chooses who does the task:
+
+| Work | Who does it |
+| --- | --- |
+| Search, lint, tests, hashes | A program without AI |
+| Short local work | The Ollama API |
+| A small green edit | OpenCode in its own worktree |
+| A plan or web direction | The planner: the owner asks Claude |
+| Nobody is allowed | Blocked with the reason |
+
+The caller checks the work of Ollama and OpenCode. What passes is cherry-picked on the work branch. What fails goes to the next candidate, or is BLOCKED with the reason.
 
 1. Detection. At startup the `session_probe` hook says whether OpenCode is installed, whether Ollama answers, how many free model checks are still fresh and the privacy class of the folder. It installs nothing and never blocks the session. The hook itself contacts nothing remote, and in the background it may start `free_models.py`, which renews those checks from the official page (`006-model-analyzer.md`). Detection alone delegates nothing.
 2. Decision. `orchestrate.py route` applies `settings/orchestration.yml` in this order: can a program without AI do it, does the cost mode allow the executor, does the privacy class allow it, can the model do what the task needs, did it pass the bench class when the task or the risk asks for proof, and only then which allowed candidate is fastest. Cost, privacy and risk are never added into one score. Yellow and red items need the owner's review, whoever does the work. A model in cooldown after a failure is skipped and the next candidate is offered, except for Colibri, which has no fallback. A local model comes from the task type's own list in `executors.ollama.prefer_by_task`, or from `executors.ollama.prefer` when it has none, and a model that failed the bench class of the task is passed over with the reason. A request that names its executor, such as "con Colibri", uses that executor or is blocked with the reason and the bench evidence of the model it serves. Bench evidence expires after `limits.bench_recheck_days`, and `orchestrate.py models` prints what is discovered, tested and authorized with the date the evidence expires. A task type that is not listed is blocked, and `plan` and `web-direction` answer `planner`. The answer can be "blocked". `006-model-analyzer.md` explains the cost modes.
