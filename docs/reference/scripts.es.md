@@ -77,6 +77,7 @@ Un script es un programa que se ejecuta desde la terminal, la ventana donde se d
 | --- | --- |
 | `learning_check.py` | Revisa un banco de preguntas: respuestas, explicaciones, posición de la correcta, longitud de las opciones, temas y fuentes. Cada regla cita su estudio. |
 | `text_check.py` | Mide si un texto es claro y fácil de leer (`check`). También prepara la prueba de comprensión con lectores (`protocol`, `evidence`). |
+| `diagrams.py` | Dibuja las imágenes de `docs/images/` con un solo estilo (`build`) y encuentra las que se salen de él (`check`). |
 | `media.py` | Busca imágenes con licencia abierta y su autor (`search`), guarda una con su descripción y su crédito (`attach`) y revisa las imágenes y vídeos de un repositorio (`audit`). |
 
 ## Publicar

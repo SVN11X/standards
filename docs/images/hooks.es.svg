@@ -1,16 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 270" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 340" role="img" aria-labelledby="t">
 <title id="t">Tres momentos: antes de una orden riesgosa pregunta, al guardar un archivo busca contraseñas y cuando te necesita suena un aviso.</title>
-<rect width="840" height="270" rx="16" fill="#f8fafc"/>
-<rect x="20" y="20" width="240" height="230" rx="14" fill="#dbeafe"/>
-<g transform="translate(140 96)" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle r="40"/><path d="M-13 -12 Q-12 -24 1 -24 Q14 -23 14 -11 Q13 -2 1 4 V10 M1 22 V23" stroke-width="7"/></g>
-<text x="140" y="184" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Antes de actuar</text>
-<text x="140" y="220" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#334155" text-anchor="middle">pregunta si hay riesgo</text>
-<rect x="300" y="20" width="240" height="230" rx="14" fill="#ffedd5"/>
-<g transform="translate(420 96)" fill="none" stroke="#7c2d12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-22" cy="0" r="18"/><path d="M-4 0 H42 V16 M24 0 V13"/></g>
-<text x="420" y="184" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Al guardar</text>
-<text x="420" y="220" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#334155" text-anchor="middle">busca contraseñas</text>
-<rect x="580" y="20" width="240" height="230" rx="14" fill="#dcfce7"/>
-<g transform="translate(700 96)" fill="none" stroke="#166534" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-34 24 Q-24 14 -24 -8 Q-22 -36 0 -36 Q22 -36 24 -8 Q24 14 34 24 Z M-9 34 Q0 44 9 34 M0 -36 V-43"/></g>
-<text x="700" y="184" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Si te necesita</text>
-<text x="700" y="220" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#334155" text-anchor="middle">suena un aviso</text>
+<rect width="840" height="340" rx="14" fill="#f8fafc"/>
+<text x="420" y="54" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#0f172a" text-anchor="middle">¿Cuándo actúan los hooks?</text>
+<rect x="20" y="84" width="240" height="236" rx="14" fill="#f3e8ff"/>
+<g transform="translate(140 154)" fill="none" stroke="#6b21a8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle r="40"/><path d="M-13 -12 Q-12 -24 1 -24 Q14 -23 14 -11 Q13 -2 1 4 V10 M1 22 V23"/></g>
+<text x="140" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Antes de actuar</text>
+<text x="140" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">pregunta si</text>
+<text x="140" y="300" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">hay riesgo</text>
+<rect x="300" y="84" width="240" height="236" rx="14" fill="#f3e8ff"/>
+<g transform="translate(420 154)" fill="none" stroke="#6b21a8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="-22" cy="0" r="18"/><path d="M-4 0 H42 V16 M24 0 V13"/></g>
+<text x="420" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Al guardar</text>
+<text x="420" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">busca contraseñas</text>
+<text x="420" y="300" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">en el archivo</text>
+<rect x="580" y="84" width="240" height="236" rx="14" fill="#ccfbf1"/>
+<g transform="translate(700 154)" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-34 24 Q-24 14 -24 -8 Q-22 -36 0 -36 Q22 -36 24 -8 Q24 14 34 24 Z M-9 34 Q0 44 9 34 M0 -36 V-43"/></g>
+<text x="700" y="236" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">Si te necesita</text>
+<text x="700" y="270" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">suena un</text>
+<text x="700" y="300" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">aviso para ti</text>
 </svg>

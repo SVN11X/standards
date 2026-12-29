@@ -11,6 +11,7 @@ The full detail of the `scripts/` folder. For an introduction, read [scripts/REA
 - `colibri.py` and `ecosystem.py`: manage the local Colibri server and install, diagnose, repair, update and verify the whole local AI setup. Run them through `standards.ps1`. A delegation starts a stopped Colibri by itself, and it stops again after idle time.
 - `learning_check.py`: audits a question bank: keys, explanations, key position, option length, topics and sources, each rule with its study.
 - `text_check.py`: readability and plain language measures of a text (`check`), and the comprehension test with readers (`protocol`, `evidence`).
+- `diagrams.py`: draws the images of `docs/images/` in one style (`build`) and finds the ones that leave it (`check`).
 - `media.py`: finds open-licensed images with their author (`search`), saves one with its alt text and credit (`attach`), and audits the media of a repository (`audit`).
 - `router.py`: says which repository, folder, recipe and tools a request is about (`route`, `tasks`, `done`, `check`). `repo_fingerprint.py` reads what a folder is from its own files, with the file behind every signal.
 - `plan_autopilot.py`: turns an instruction into a work plan, runs it and publishes one pull request (`plan`, `go`, `run`, `publish`). `planner.py` picks Claude Haiku, Sonnet, Opus or the local planner. `plan_contract.py` is the one contract that fixes, repairs and validates a draft.

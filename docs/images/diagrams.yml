@@ -1,0 +1,53 @@
+# The content of each image. `python scripts/diagrams.py build` draws NAME.es.svg and NAME.en.svg.
+# Formats: steps, compare, before-after and cycle. Roles (colors) and icons come from style.yml.
+# In before-after, a row that starts with * is the one to look at.
+
+diagrams:
+  style:
+    format: palette
+    title: {es: "Colores e iconos", en: "Colors and icons"}
+    alt:
+      es: "Los ocho colores con su significado y los doce iconos con su nombre."
+      en: "The eight colors with their meaning and the twelve icons with their name."
+
+  hooks:
+    format: compare
+    title: {es: "¿Cuándo actúan los hooks?", en: "When do hooks act?"}
+    alt:
+      es: "Tres momentos: antes de una orden riesgosa pregunta, al guardar un archivo busca contraseñas y cuando te necesita suena un aviso."
+      en: "Three moments: before a risky command it asks, when a file is saved it looks for passwords, and when it needs you a sound plays."
+    cards:
+      - {role: check, icon: question, es: ["Antes de actuar", "pregunta si hay riesgo"], en: ["Before acting", "it asks if there is a risk"]}
+      - {role: check, icon: secret, es: ["Al guardar", "busca contraseñas en el archivo"], en: ["On saving", "it looks for passwords in the file"]}
+      - {role: person, icon: notice, es: ["Si te necesita", "suena un aviso para ti"], en: ["If it needs you", "a sound plays for you"]}
+
+  situation:
+    format: before-after
+    title: {es: "¿Dónde están las pruebas?", en: "Where are the tests?"}
+    alt:
+      es: "Antes, cada proyecto guarda las pruebas en una carpeta distinta. Después, todos las guardan en tests."
+      en: "Before, each project keeps its tests in a different folder. After, all of them keep the tests in the tests folder."
+    before:
+      es: {label: "Antes", places: [{name: "Proyecto A", rows: ["cosas", "*pruebas", "final_v2"]}, {name: "Proyecto B", rows: ["codigo", "notas", "*revisar"]}]}
+      en: {label: "Before", places: [{name: "Project A", rows: ["stuff", "*my_tests", "final_v2"]}, {name: "Project B", rows: ["code", "notes", "*to_check"]}]}
+    after:
+      es: {label: "Después", places: [{name: "Proyecto A", rows: ["docs", "src", "*tests"]}, {name: "Proyecto B", rows: ["docs", "src", "*tests"]}]}
+      en: {label: "After", places: [{name: "Project A", rows: ["docs", "src", "*tests"]}, {name: "Project B", rows: ["docs", "src", "*tests"]}]}
+
+  check-flow:
+    format: cycle
+    title: {es: "¿Cómo se revisa un cambio?", en: "How is a change checked?"}
+    alt:
+      es: "Las reglas se convierten en instrucciones, alguien hace un cambio y la revisión lo acepta o pide corregirlo."
+      en: "The rules become instructions, someone makes a change, and the check accepts it or asks for a fix."
+    cards:
+      - {role: rule, icon: rules, es: ["Reglas", "de este repositorio"], en: ["Rules", "of this repository"]}
+      - {role: rule, icon: document, es: ["Instrucciones", "para cada proyecto"], en: ["Instructions", "for each project"]}
+      - {role: work, icon: change, es: ["Un cambio", "de una persona o IA"], en: ["A change", "by a person or AI"]}
+    check: {role: check, icon: check, es: ["Revisión", "automática"], en: ["Check", "automatic"]}
+    result: {role: ok, icon: approved, es: ["Cambio listo", "se puede aceptar"], en: ["Change ready", "it can be accepted"]}
+    pass: {es: "Sí cumple", en: "It passes"}
+    back: {es: "No cumple: se corrige", en: "It fails: fix it"}
+
+# Drawn before the style existed. Move each one to diagrams above and delete its line here.
+pending: [agents, base, overview, patterns, profiles, prompts, radar, scripts, settings, skills]

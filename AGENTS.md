@@ -5,6 +5,7 @@ Rules for any AI agent editing this standards repository.
 - Write everything in English, except `README.md`, which is in Spanish with its English version in `README.en.md`. Change both together. A page with a `.es.md` version next to it, which people read, changes together with that version. Reply to the owner in the language they write in.
 - Profiles live in `profiles/<name>/profile.yml`. Shared rules live in `base/base.yml`. Keep each rule to one concrete, checkable line.
 - A new rule needs a reason: a repeated mistake, a source in `references.md`, or an owner decision. Do not add rules for completeness.
+- Never draw or edit an SVG of `docs/images/` by hand. Change `diagrams.yml` or `style.yml` there and run `python scripts/diagrams.py build` (`docs/018-image-style.md`).
 - Files ending in `.tmpl` are rendered by `scripts/standard.py`. Placeholders look like `{{name}}`. GitHub expressions keep their own `${{ ... }}` form.
 - `preferences.md` is written by the owner. You may format it. Never add entries the owner did not state.
 - Generated `AGENTS.md` files must stay under 150 lines. Run `python scripts/standard.py selftest` after every change.

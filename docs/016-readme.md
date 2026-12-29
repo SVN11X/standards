@@ -23,6 +23,7 @@ Each section asks a little more of the reader than the one before. A reader can 
 
 - Show the real product when there is something to see. Before publishing a screenshot, look for personal data in it.
 - Never use Mermaid in a README. The owner rejected it on 2026-12-28. Draw an SVG with icons in `docs/images/`, with one file per language when it has text. Mermaid stays in `docs/`.
+- In this repository a program draws the images, so all share one style ([the style of the images](018-image-style.md)).
 - Show the change: before and after, with the part that matters highlighted.
 - Write the labels inside the image, next to what they name, and leave out what does not explain. Both helped learning in the experiments Mayer reviews ([Mayer's principles](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf)).
 - Draw for a phone: a width of 840 and text of 24 or more, so it is still readable at 330 px.

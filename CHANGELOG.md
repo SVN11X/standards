@@ -10,6 +10,7 @@ All notable changes to this standard are documented here. The format follows [Ke
 - The check warns when `README.en.md` is missing, when a README does not link the other, is in another language, has no picture or uses Mermaid, and when `github.description` is in English. The missing file becomes an error in 2.0.0.
 - The descriptions the release publishes on GitHub, for this repository, the templates and the skills, are in Spanish.
 - Every page a README of this repository links has a Spanish version next to it (`*.es.md`), and a test keeps both with the same commands and names. AI tools keep reading the English page.
+- `scripts/diagrams.py` draws the images of this repository from one style (`docs/images/style.yml`) and their texts (`docs/images/diagrams.yml`), and its check finds an image that leaves the style. `docs/018-image-style.md` explains it. The images of `hooks`, `situation` and `check-flow` are redrawn with it.
 - `docs/016-readme.md`: how to write a README, with its sources and what they do not prove.
 
 ### Changed
