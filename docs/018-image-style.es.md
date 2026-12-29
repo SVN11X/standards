@@ -4,7 +4,7 @@
 
 Todas las imágenes dibujadas para este repositorio parecen de la misma familia, sin importar quién las haga. Nadie elige un color o un tamaño a mano: un programa las dibuja todas con el mismo estilo.
 
-![Los ocho colores con su significado y los doce iconos con su nombre.](images/style.es.svg)
+![Los ocho colores con su significado y los veinte iconos con su nombre.](images/style.es.svg)
 
 ## Cómo funciona
 
@@ -24,12 +24,13 @@ Cambia un color en `style.yml`, vuelve a dibujar y todas las imágenes cambian a
 - **Un título que pregunta.** Dice qué responde la imagen.
 - **Textos cortos.** Un detalle ocupa dos líneas como máximo. El programa se detiene si un texto no cabe.
 
-## Los cuatro formatos
+## Los cinco formatos
 
 | Formato | Cuándo usarlo | Ejemplo |
 | --- | --- | --- |
-| `steps` (pasos) | Una cosa ocurre después de otra | Todavía sin imagen |
+| `steps` (pasos) | Una cosa ocurre después de otra | [Cómo se mantiene el orden](images/overview.es.svg) |
 | `compare` (comparación) | Varias cosas sin orden | [Cuándo actúan los hooks](images/hooks.es.svg) |
+| `folders` (carpetas) | Qué carpetas tiene cada lugar | [Qué recibe cada perfil](images/profiles.es.svg) |
 | `before-after` (antes y después) | Un problema y cómo termina | [Dónde están las pruebas](images/situation.es.svg) |
 | `cycle` (ciclo) | Algo que puede volver atrás para corregirse | [Cómo se revisa un cambio](images/check-flow.es.svg) |
 
@@ -44,6 +45,4 @@ Cambia un color en `style.yml`, vuelve a dibujar y todas las imágenes cambian a
 
 Nunca edites un SVG, el archivo de la imagen, a mano. La revisión compara cada uno con lo que dibuja el programa, y se ejecuta con las pruebas en cada cambio.
 
-## Qué falta
-
-Las imágenes de la lista `pending`, en `diagrams.yml`, se dibujaron antes de este estilo. La revisión las deja pasar hasta que se rehagan, y no acepta imágenes nuevas fuera del programa.
+Las páginas de `docs/` tampoco usan Mermaid, los diagramas escritos con texto. Así ningún diagrama se ve distinto del resto.

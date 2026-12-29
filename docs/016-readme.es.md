@@ -22,7 +22,7 @@ Cada sección pide un poco más que la anterior. Quien deja de leer en cualquier
 ## Imágenes e iconos
 
 - Muestra el producto real cuando haya algo que ver. Antes de publicar una captura, busca datos personales en ella.
-- Nunca uses Mermaid, los diagramas escritos con texto, en un README. El dueño lo rechazó el 2026-12-28. Dibuja un SVG con iconos en `docs/images/`, con un archivo por idioma si lleva texto. Mermaid sigue permitido en `docs/`.
+- Nunca uses Mermaid, los diagramas escritos con texto, en un README. El dueño lo rechazó el 2026-12-28. Dibuja un SVG con iconos en `docs/images/`, con un archivo por idioma si lleva texto. Otros repositorios pueden mantener Mermaid en `docs/`. Este no lo usa.
 - En este repositorio un programa dibuja las imágenes, y por eso todas comparten un estilo ([el estilo de las imágenes](018-image-style.es.md)).
 - Muestra el cambio: antes y después, con lo importante resaltado.
 - Escribe los nombres dentro de la imagen, junto a lo que nombran, y quita lo que no explica. Las dos cosas ayudaron a aprender en los experimentos que revisa Mayer ([principios de Mayer](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf)).

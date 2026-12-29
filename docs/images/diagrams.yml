@@ -1,5 +1,5 @@
 # The content of each image. `python scripts/diagrams.py build` draws NAME.es.svg and NAME.en.svg.
-# Formats: steps, compare, before-after and cycle. Roles (colors) and icons come from style.yml.
+# Formats: steps, compare, folders, before-after and cycle. Roles (colors) and icons come from style.yml.
 # In before-after, a row that starts with * is the one to look at.
 
 diagrams:
@@ -7,8 +7,8 @@ diagrams:
     format: palette
     title: {es: "Colores e iconos", en: "Colors and icons"}
     alt:
-      es: "Los ocho colores con su significado y los doce iconos con su nombre."
-      en: "The eight colors with their meaning and the twelve icons with their name."
+      es: "Los ocho colores con su significado y los veinte iconos con su nombre."
+      en: "The eight colors with their meaning and the twenty icons with their name."
 
   hooks:
     format: compare
@@ -49,5 +49,129 @@ diagrams:
     pass: {es: "Sí cumple", en: "It passes"}
     back: {es: "No cumple: se corrige", en: "It fails: fix it"}
 
-# Drawn before the style existed. Move each one to diagrams above and delete its line here.
-pending: [agents, base, overview, patterns, profiles, prompts, radar, scripts, settings, skills]
+  overview:
+    format: steps
+    title: {es: "¿Cómo se mantiene el orden?", en: "How is the order kept?"}
+    alt:
+      es: "Tres pasos: las reglas viven en un solo lugar, los proyectos las reciben y una revisión automática avisa si algo no cumple."
+      en: "Three steps: the rules live in one place, the projects receive them and an automatic check warns when something does not comply."
+    cards:
+      - {role: rule, icon: rules, es: ["Reglas", "en un solo lugar"], en: ["Rules", "in one place"]}
+      - {role: neutral, icon: folder, es: ["Proyectos", "que las reciben"], en: ["Projects", "that receive them"]}
+      - {role: check, icon: check, es: ["Revisión", "que avisa sola"], en: ["Check", "that warns by itself"]}
+
+  agents:
+    format: steps
+    title: {es: "¿Cómo se reparte una tarea?", en: "How is a task shared out?"}
+    alt:
+      es: "Una tarea grande se reparte entre varios agentes y cada uno devuelve un resumen."
+      en: "A large task is split among several agents and each one returns a summary."
+    cards:
+      - {role: person, icon: request, es: ["Una tarea", "con varias partes"], en: ["One task", "with several parts"]}
+      - {role: work, icon: share, es: ["Varios agentes", "una parte cada uno"], en: ["Several agents", "one part each"]}
+      - {role: ok, icon: document, es: ["Un resumen", "de cada agente"], en: ["A summary", "from each agent"]}
+
+  base:
+    format: steps
+    title: {es: "¿Cómo empieza un proyecto?", en: "How does a project start?"}
+    alt:
+      es: "La carpeta base guarda lo común, el programa lo copia y cada proyecto nuevo empieza con ello."
+      en: "The base folder keeps what is common, the program copies it and each new project starts with it."
+    cards:
+      - {role: rule, icon: folder, es: ["Esta carpeta", "guarda lo común"], en: ["This folder", "keeps what is common"]}
+      - {role: work, icon: copy, es: ["Se copia", "al crear un proyecto"], en: ["It is copied", "to a new project"]}
+      - {role: ok, icon: approved, es: ["Cada proyecto", "empieza completo"], en: ["Each project", "starts complete"]}
+
+  patterns:
+    format: steps
+    title: {es: "¿Cuándo se usa un patrón?", en: "When is a pattern used?"}
+    alt:
+      es: "Primero hay un problema concreto, después se consulta la ficha y al final se escribe la razón para usarla."
+      en: "First there is a concrete problem, then the card is read, and at the end the reason to use it is written down."
+    cards:
+      - {role: problem, icon: puzzle, es: ["Un problema", "concreto y real"], en: ["A problem", "concrete and real"]}
+      - {role: rule, icon: rules, es: ["Una ficha", "con una solución"], en: ["A card", "with a solution"]}
+      - {role: person, icon: change, es: ["Una razón", "por escrito"], en: ["A reason", "in writing"]}
+
+  prompts:
+    format: steps
+    title: {es: "¿Cómo se usa un texto?", en: "How is a text used?"}
+    alt:
+      es: "Copias un texto de esta carpeta, lo pegas en tu chat de IA y la IA trabaja siguiendo estas reglas."
+      en: "You copy a text from this folder, paste it into your AI chat, and the AI works following these rules."
+    cards:
+      - {role: person, icon: copy, es: ["Copias", "un texto de aquí"], en: ["You copy", "a text from here"]}
+      - {role: person, icon: request, es: ["Lo pegas", "en tu chat de IA"], en: ["You paste it", "in your AI chat"]}
+      - {role: work, icon: ai, es: ["La IA trabaja", "con estas reglas"], en: ["The AI works", "with these rules"]}
+
+  settings:
+    format: steps
+    title: {es: "¿Cómo se configura todo igual?", en: "How is it all set up the same?"}
+    alt:
+      es: "Un archivo guarda los ajustes, una orden los aplica y los proyectos quedan configurados igual."
+      en: "A file keeps the settings, a command applies them and the projects end up configured the same way."
+    cards:
+      - {role: rule, icon: document, es: ["Un archivo", "guarda los ajustes"], en: ["A file", "keeps the settings"]}
+      - {role: work, icon: command, es: ["Una orden", "los aplica"], en: ["A command", "applies them"]}
+      - {role: ok, icon: approved, es: ["Los proyectos", "quedan iguales"], en: ["The projects", "end up the same"]}
+
+  skills:
+    format: steps
+    title: {es: "¿Qué hace la IA con tu petición?", en: "What does the AI do with a request?"}
+    alt:
+      es: "Pides algo con tus palabras, la IA lee la guía de esa tarea y sigue sus pasos."
+      en: "You ask for something in your words, the AI reads the guide for that task and follows its steps."
+    cards:
+      - {role: person, icon: request, es: ["Pides algo", "con tus palabras"], en: ["You ask", "in your own words"]}
+      - {role: rule, icon: rules, es: ["La IA lee", "la guía de esa tarea"], en: ["The AI reads", "the guide for that task"]}
+      - {role: work, icon: ai, es: ["Sigue los pasos", "y comprueba"], en: ["It follows it", "and checks"]}
+
+  radar:
+    format: compare
+    title: {es: "¿Se puede usar esta herramienta?", en: "Can this tool be used?"}
+    alt:
+      es: "Cuatro estados: adopt se puede usar, trial está en prueba, assess es solo para aprender y hold no se usa."
+      en: "Four statuses: adopt can be used, trial is being tested, assess is only to learn from, and hold is not used."
+    cards:
+      - {role: ok, icon: approved, es: ["adopt", "úsala si la necesitas"], en: ["adopt", "use it if you need it"]}
+      - {role: work, icon: trial, es: ["trial", "a prueba en un proyecto"], en: ["trial", "on trial in one project"]}
+      - {role: neutral, icon: study, es: ["assess", "léela, no la instales aún"], en: ["assess", "read it, do not install yet"]}
+      - {role: problem, icon: failed, es: ["hold", "no la uses"], en: ["hold", "do not use it"]}
+
+  scripts:
+    format: compare
+    title: {es: "¿Qué hacen los programas?", en: "What do the programs do?"}
+    alt:
+      es: "Cuatro grupos de programas: crear un proyecto, revisar si cumple, repartir tareas entre modelos de IA y publicar una versión."
+      en: "Four groups of programs: create a project, check that it complies, share tasks among AI models and publish a version."
+    cards:
+      - {role: work, icon: folder, es: ["Crear", "un proyecto ordenado"], en: ["Create", "an organized project"]}
+      - {role: check, icon: check, es: ["Revisar", "si cumple las reglas"], en: ["Check", "that it follows the rules"]}
+      - {role: work, icon: share, es: ["Repartir", "tareas entre modelos de IA"], en: ["Share out", "tasks among AI models"]}
+      - {role: ok, icon: publish, es: ["Publicar", "una versión nueva"], en: ["Publish", "a new version"]}
+
+  profiles:
+    format: folders
+    title: {es: "¿Qué carpetas recibe cada uno?", en: "Which folders does each one get?"}
+    alt:
+      es: "Un sitio web recibe src, assets, tests y scripts. Un circuito recibe electronics, firmware, mechanical y production. Una tesis recibe content, figures, bibliography y templates."
+      en: "A web site receives src, assets, tests and scripts. A circuit receives electronics, firmware, mechanical and production. A thesis receives content, figures, bibliography and templates."
+    cards:
+      - {name: web, es: "un sitio web", en: "a web site", rows: [src, assets, tests, scripts]}
+      - {name: hardware, es: "un circuito", en: "a circuit", rows: [electronics, firmware, mechanical, production]}
+      - {name: docs, es: "una tesis", en: "a thesis", rows: [content, figures, bibliography, templates]}
+
+  delegation:
+    format: cycle
+    title: {es: "¿Quién hace una tarea?", en: "Who does a task?"}
+    alt:
+      es: "Una tarea llega, el programa elige quién la hace, se trabaja en una copia aparte y una revisión acepta el resultado o prueba con otro."
+      en: "A task arrives, the program chooses who does it, the work happens in a separate copy, and a check accepts the result or tries another one."
+    cards:
+      - {role: person, icon: request, es: ["Una tarea", "que tú pides"], en: ["A task", "that you ask for"]}
+      - {role: rule, icon: share, es: ["Se elige", "quién puede hacerla"], en: ["A choice", "of who can do it"]}
+      - {role: work, icon: copy, es: ["Se trabaja", "en una copia aparte"], en: ["The work", "in a separate copy"]}
+    check: {role: check, icon: check, es: ["Revisión", "cambios y pruebas"], en: ["Check", "changes and tests"]}
+    result: {role: ok, icon: approved, es: ["Se integra", "en el proyecto"], en: ["It is added", "to the project"]}
+    pass: {es: "Sí cumple", en: "It passes"}
+    back: {es: "No cumple: prueba otro", en: "It fails: try another"}

@@ -31,6 +31,10 @@ class Diagrams(unittest.TestCase):
     def test_the_images_of_this_repository_follow_the_style(self):
         self.assertEqual(diagrams.problems(diagrams.IMAGES), [])
 
+    def test_no_page_of_docs_has_a_native_diagram(self):
+        pages = [page.name for page in (ROOT / "docs").rglob("*.md") if "```mermaid" in page.read_text(encoding="utf-8")]
+        self.assertEqual(pages, [])
+
     def test_steps_have_numbers_and_arrows_and_compare_does_not(self):
         steps, compare = diagrams.draw(STYLE, spec(), "es"), diagrams.draw(STYLE, spec(format="compare"), "es")
         self.assertEqual((steps.count("<circle"), compare.count("<circle")), (3, 0))

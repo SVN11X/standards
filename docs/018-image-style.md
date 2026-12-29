@@ -4,7 +4,7 @@
 
 Every image drawn for this repository looks like one family, whoever draws it. Nobody chooses a color or a size by hand: a program draws them all from the same style.
 
-![The eight colors with their meaning and the twelve icons with their name.](images/style.en.svg)
+![The eight colors with their meaning and the twenty icons with their name.](images/style.en.svg)
 
 ## How it works
 
@@ -24,12 +24,13 @@ Change a color in `style.yml`, build again, and every image changes together.
 - **A title that asks a question.** It says what the image answers.
 - **Short texts.** A detail has two lines at most. The program stops when a text does not fit.
 
-## The four formats
+## The five formats
 
 | Format | When to use it | Example |
 | --- | --- | --- |
-| `steps` | One thing happens after another | No image yet |
+| `steps` | One thing happens after another | [How the order is kept](images/overview.en.svg) |
 | `compare` | Several things with no order | [When hooks act](images/hooks.en.svg) |
+| `folders` | Which folders each place has | [What each profile gets](images/profiles.en.svg) |
 | `before-after` | A problem and how it ends | [Where the tests are](images/situation.en.svg) |
 | `cycle` | Something that can go back to be fixed | [How a change is checked](images/check-flow.en.svg) |
 
@@ -44,6 +45,4 @@ Change a color in `style.yml`, build again, and every image changes together.
 
 Never edit an SVG by hand. The check compares each one with what the program draws, and it runs with the tests on every change.
 
-## What is left
-
-The images listed under `pending` in `diagrams.yml` were drawn before this style. The check lets them through until they are redrawn, and does not accept new ones outside the program.
+The pages of `docs/` have no Mermaid either, so no diagram looks different from the rest.

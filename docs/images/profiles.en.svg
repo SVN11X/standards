@@ -1,49 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 330" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 400" role="img" aria-labelledby="t">
 <title id="t">A web site receives src, assets, tests and scripts. A circuit receives electronics, firmware, mechanical and production. A thesis receives content, figures, bibliography and templates.</title>
-<rect width="840" height="330" rx="16" fill="#f8fafc"/>
-<rect x="20" y="20" width="240" height="290" rx="14" fill="#dbeafe"/>
-<text x="140" y="60" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">web</text>
-<text x="140" y="90" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#334155" text-anchor="middle">a web site</text>
-<rect x="34" y="110" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M46 120 h10 l5 5 h15 v19 h-30 z" fill="#1d4ed8"/>
-<text x="88" y="139" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">src</text>
-<rect x="34" y="158" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M46 168 h10 l5 5 h15 v19 h-30 z" fill="#1d4ed8"/>
-<text x="88" y="187" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">assets</text>
-<rect x="34" y="206" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M46 216 h10 l5 5 h15 v19 h-30 z" fill="#1d4ed8"/>
-<text x="88" y="235" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">tests</text>
-<rect x="34" y="254" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M46 264 h10 l5 5 h15 v19 h-30 z" fill="#1d4ed8"/>
-<text x="88" y="283" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">scripts</text>
-<rect x="300" y="20" width="240" height="290" rx="14" fill="#ffedd5"/>
-<text x="420" y="60" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">hardware</text>
-<text x="420" y="90" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#334155" text-anchor="middle">a circuit</text>
-<rect x="314" y="110" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M326 120 h10 l5 5 h15 v19 h-30 z" fill="#7c2d12"/>
-<text x="368" y="139" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">electronics</text>
-<rect x="314" y="158" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M326 168 h10 l5 5 h15 v19 h-30 z" fill="#7c2d12"/>
-<text x="368" y="187" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">firmware</text>
-<rect x="314" y="206" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M326 216 h10 l5 5 h15 v19 h-30 z" fill="#7c2d12"/>
-<text x="368" y="235" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">mechanical</text>
-<rect x="314" y="254" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M326 264 h10 l5 5 h15 v19 h-30 z" fill="#7c2d12"/>
-<text x="368" y="283" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">production</text>
-<rect x="580" y="20" width="240" height="290" rx="14" fill="#dcfce7"/>
-<text x="700" y="60" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">docs</text>
-<text x="700" y="90" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#334155" text-anchor="middle">a thesis</text>
-<rect x="594" y="110" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M606 120 h10 l5 5 h15 v19 h-30 z" fill="#166534"/>
-<text x="648" y="139" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">content</text>
-<rect x="594" y="158" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M606 168 h10 l5 5 h15 v19 h-30 z" fill="#166534"/>
-<text x="648" y="187" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">figures</text>
-<rect x="594" y="206" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M606 216 h10 l5 5 h15 v19 h-30 z" fill="#166534"/>
-<text x="648" y="235" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">bibliography</text>
-<rect x="594" y="254" width="212" height="42" rx="8" fill="#ffffff"/>
-<path d="M606 264 h10 l5 5 h15 v19 h-30 z" fill="#166534"/>
-<text x="648" y="283" font-family="Consolas, Menlo, monospace" font-size="23" font-weight="400" fill="#0f172a" text-anchor="start">templates</text>
+<rect width="840" height="400" rx="14" fill="#f8fafc"/>
+<text x="420" y="54" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#0f172a" text-anchor="middle">Which folders does each one get?</text>
+<rect x="20" y="84" width="240" height="296" rx="14" fill="#dbeafe"/>
+<text x="140" y="126" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">web</text>
+<text x="140" y="158" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">a web site</text>
+<rect x="28" y="178" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M36 187 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="72" y="208" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">src</text>
+<rect x="28" y="226" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M36 235 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="72" y="256" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">assets</text>
+<rect x="28" y="274" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M36 283 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="72" y="304" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">tests</text>
+<rect x="28" y="322" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M36 331 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="72" y="352" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">scripts</text>
+<rect x="300" y="84" width="240" height="296" rx="14" fill="#dbeafe"/>
+<text x="420" y="126" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">hardware</text>
+<text x="420" y="158" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">a circuit</text>
+<rect x="308" y="178" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M316 187 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="352" y="208" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">electronics</text>
+<rect x="308" y="226" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M316 235 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="352" y="256" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">firmware</text>
+<rect x="308" y="274" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M316 283 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="352" y="304" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">mechanical</text>
+<rect x="308" y="322" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M316 331 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="352" y="352" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">production</text>
+<rect x="580" y="84" width="240" height="296" rx="14" fill="#dbeafe"/>
+<text x="700" y="126" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a" text-anchor="middle">docs</text>
+<text x="700" y="158" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#334155" text-anchor="middle">a thesis</text>
+<rect x="588" y="178" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M596 187 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="632" y="208" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">content</text>
+<rect x="588" y="226" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M596 235 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="632" y="256" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">figures</text>
+<rect x="588" y="274" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M596 283 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="632" y="304" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">bibliography</text>
+<rect x="588" y="322" width="224" height="42" rx="14" fill="#ffffff"/>
+<path d="M596 331 h10 l5 5 h15 v19 h-30 z" fill="#475569"/>
+<text x="632" y="352" font-family="Consolas, Menlo, monospace" font-size="24" font-weight="400" fill="#0f172a" text-anchor="start">templates</text>
 </svg>

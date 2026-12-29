@@ -31,7 +31,7 @@ class DiagramError(ValueError):
 
 def text_width(text: str, size: int, bold: bool = False, mono: bool = False) -> float:
     if mono:
-        return len(text) * size * 0.61
+        return len(text) * size * 0.602
     letters = [c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c)]
     total = sum(WIDTHS[ord(c) - 32] if 32 <= ord(c) < 127 else 611 for c in letters)
     return total * size / 1000 * (1.08 if bold else 1)
@@ -102,6 +102,13 @@ class Canvas:
             self.parts.append(f'<circle cx="{x + 30:g}" cy="{y + 32:g}" r="18" fill="{role["line"]}"/>')
             self.text(x + 30, y + 41, str(number), "detail", bold=True, color=self.c["surface"])
 
+    def folder_row(self, x, y, w, name, fill=None, look=False):
+        if fill:
+            self.box(x, y, w, 42, fill)
+        color = self.pick("roles", "highlight" if look else "neutral")["line"]
+        self.parts.append(f'<path d="M{x + 8:g} {y + 9:g} h10 l5 5 h15 v19 h-30 z" fill="{color}"/>')
+        self.text(x + 44, y + 30, name, "detail", bold=look, anchor="start", mono=True, room=w - 48)
+
     def finish(self, height):
         width = self.c["width"]
         return "\n".join([
@@ -126,6 +133,23 @@ def cards(canvas: Canvas, spec: dict, ordered: bool) -> float:
             canvas.arrow(x - c["gap"] + 7, y + height / 2, x - 7, y + height / 2)
     rows = -(-len(items) // columns)
     return CARD_TOP + rows * height + (rows - 1) * c["margin"] + c["margin"]
+
+
+def folders(canvas: Canvas, spec: dict) -> float:
+    """Three places and the folders inside each one."""
+    c, rule = canvas.c, canvas.pick("roles", "rule")
+    if len(spec["cards"]) != 3:
+        raise DiagramError("Folders shows three places")
+    width = (c["width"] - 2 * c["margin"] - 2 * c["gap"]) / 3
+    height = 104 + 48 * max(len(place["rows"]) for place in spec["cards"])
+    for i, place in enumerate(spec["cards"]):
+        x = c["margin"] + i * (width + c["gap"])
+        canvas.box(x, CARD_TOP, width, height, rule["fill"])
+        canvas.text(x + width / 2, CARD_TOP + 42, place["name"], "label", bold=True, room=width - 20)
+        canvas.text(x + width / 2, CARD_TOP + 74, place[canvas.lang], "detail", color=canvas.t["soft"], room=width - 20)
+        for k, row in enumerate(place["rows"]):
+            canvas.folder_row(x + 8, CARD_TOP + 94 + 48 * k, width - 16, row, c["surface"])
+    return CARD_TOP + height + c["margin"]
 
 
 def cycle(canvas: Canvas, spec: dict) -> float:
@@ -169,12 +193,9 @@ def before_after(canvas: Canvas, spec: dict) -> float:
             canvas.box(x, y + 15, inner, height - 30, c["surface"], c["border"])
             canvas.text(x + 18, y + 50, place["name"], "detail", bold=True, anchor="start", room=inner - 36)
             for k, row in enumerate(place["rows"]):
-                look, top = row.startswith("*"), y + 68 + 48 * k
-                if look:
-                    canvas.box(x + 10, top, inner - 20, 42, canvas.pick("roles", "highlight")["fill"])
-                color = canvas.pick("roles", "highlight" if look else "neutral")["line"]
-                canvas.parts.append(f'<path d="M{x + 22:g} {top + 9:g} h10 l5 5 h15 v19 h-30 z" fill="{color}"/>')
-                canvas.text(x + 64, top + 30, row.lstrip("*"), "detail", bold=look, anchor="start", mono=True, room=inner - 84)
+                look = row.startswith("*")
+                canvas.folder_row(x + 10, y + 68 + 48 * k, inner - 20, row.lstrip("*"),
+                                  canvas.pick("roles", "highlight")["fill"] if look else None, look)
         y += height + c["margin"]
     return y
 
@@ -199,6 +220,7 @@ def palette(canvas: Canvas, spec: dict) -> float:
 FORMATS = {
     "steps": lambda canvas, spec: cards(canvas, spec, ordered=True),
     "compare": lambda canvas, spec: cards(canvas, spec, ordered=False),
+    "folders": folders,
     "before-after": before_after,
     "cycle": cycle,
     "palette": palette,

@@ -4,6 +4,8 @@
 
 This repository is the standard itself: rules as data, the program that applies them, and the tools around them. This file follows the rule it sets for every repository.
 
+![The rules become instructions, a person or an AI makes a change, and the check accepts it or sends it back to be fixed.](images/check-flow.en.svg)
+
 ## From start to finish
 
 The main use case is a repository that adopts the standard and stays inside it.
@@ -15,16 +17,9 @@ The main use case is a repository that adopts the standard and stays inside it.
 5. Every push and pull request of that repository calls `.github/workflows/check.yml` from here, which runs `scripts/standard.py` with `check`: structure, intent, generated files and content.
 6. The owner changes the standard here, raises the version in `base/base.yml` and releases. Each repository picks the change up through its pinned version tag.
 
-```mermaid
-flowchart LR
-  rules[base and profiles] --> engine[standard.py]
-  engine -->|init, agents| repo[A repository with AGENTS.md]
-  repo --> agent[AI tool]
-  agent --> router[orchestrate.py]
-  router --> work[Program, local model, free model or Claude]
-  work --> checks[Diff, scope and tests by the caller]
-  repo -->|push| ci[check.yml runs standard.py check]
-```
+Steps 3 and 4 in more detail:
+
+![A task arrives, the program chooses who does it, the work happens in a separate copy, and a check accepts the result or tries another one.](images/delegation.en.svg)
 
 ## Parts
 

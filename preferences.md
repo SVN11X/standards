@@ -32,6 +32,7 @@ The first entries were transcribed from rules the owner has already stated. Revi
 - A page the AI reads in English also has a Spanish version for people who do not know English, when a README leads to it.
 - A README has no native diagrams (Mermaid). It shows images made for it.
 - All the diagrams share one design and one style.
+- When a page talks about a product such as SAP or Microsoft, use its official icons.
 - The description in the right side panel of GitHub is in Spanish.
 - [core] Run parallel agents and local AI through the standards orchestrator automatically from start to finish in both Claude Code and Antigravity, immediately and without asking permission.
   - Good: launch `repo-scout`, `delegate-runner` and `item-worker` in parallel and run `orchestrate.py` / `plan_autopilot.py` / `execute.py` / `review.py` right away.

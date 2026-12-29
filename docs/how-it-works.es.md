@@ -17,16 +17,9 @@ El caso principal es un repositorio que adopta el estándar y lo sigue cumpliend
 5. **Revisar en GitHub.** Cada envío y cada pull request, una propuesta de cambio, llama a `.github/workflows/check.yml` de aquí. Ese archivo ejecuta `scripts/standard.py` con `check`: estructura, intención, archivos generados y contenido.
 6. **Actualizar.** El dueño cambia el estándar aquí, sube la versión en `base/base.yml` y publica. Cada repositorio recibe el cambio con la etiqueta de versión que tiene fijada.
 
-```mermaid
-flowchart LR
-  rules[base y perfiles] --> engine[standard.py]
-  engine -->|init, agents| repo[Un repositorio con AGENTS.md]
-  repo --> agent[Herramienta de IA]
-  agent --> router[orchestrate.py]
-  router --> work[Programa, modelo local, modelo gratuito o Claude]
-  work --> checks[Cambios, alcance y pruebas, revisados por quien delega]
-  repo -->|envío| ci[check.yml ejecuta standard.py check]
-```
+Los pasos 3 y 4, con más detalle:
+
+![Una tarea llega, el programa elige quién la hace, se trabaja en una copia aparte y una revisión acepta el resultado o prueba con otro.](images/delegation.es.svg)
 
 ## Partes
 
