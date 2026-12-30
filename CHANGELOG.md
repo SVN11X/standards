@@ -4,6 +4,12 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.32.1] - 2026-12-30
+
+### Fixed
+
+- A new repository and the templates pin the exact version that created them. They pinned `v1`, which stays at 1.27.0, and that version rejects `README.en.md`, so their first check would have failed.
+
 ## [1.32.0] - 2026-12-30
 
 ### Added
