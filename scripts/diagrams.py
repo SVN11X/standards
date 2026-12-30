@@ -4,8 +4,11 @@ The style (colors, sizes, icons) is docs/images/style.yml and the content of eac
 The official icons of products are docs/images/brands/, unchanged, and docs/images/brands.yml says where each one comes from.
 An image is never edited by hand: change one of those files and build again.
 
+Another repository keeps only its own diagrams.yml and the images. The style and the official icons come from here.
+
 Usage: python scripts/diagrams.py build
        python scripts/diagrams.py check
+       python scripts/diagrams.py build --folder ../another-repository/docs/images
 """
 import argparse
 import base64
@@ -293,8 +296,11 @@ def draw(style: dict, spec: dict, lang: str) -> str:
 
 
 def load(folder: Path) -> tuple[dict, dict]:
-    style, content, brands = (yaml.safe_load((folder / name).read_text(encoding="utf-8")) for name in ("style.yml", "diagrams.yml", "brands.yml"))
-    style["brands"] = {name: {**brand, "svg": official(folder, name, brand, brands["sources"])} for name, brand in brands["icons"].items()}
+    if not (folder / "diagrams.yml").is_file():
+        raise DiagramError(f"{folder} has no diagrams.yml. Write there the content of its images")
+    home = folder if (folder / "style.yml").is_file() else IMAGES
+    style, content, brands = (yaml.safe_load(path.read_text(encoding="utf-8")) for path in (home / "style.yml", folder / "diagrams.yml", home / "brands.yml"))
+    style["brands"] = {name: {**brand, "svg": official(home, name, brand, brands["sources"])} for name, brand in brands["icons"].items()}
     style["captures"] = {path.stem: path.read_bytes() for path in sorted((folder / "captures").glob("*.png"))}
     return style, content
 

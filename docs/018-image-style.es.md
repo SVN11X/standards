@@ -33,7 +33,7 @@ Cambia un color en `style.yml`, vuelve a dibujar y todas las imágenes cambian a
 | Un tema o una situación | Un icono propio de `style.yml` | Una empresa, una base de datos |
 | Una acción o un estado | Un icono propio de `style.yml` | Revisar, aprobar |
 
-![Doce iconos propios con su nombre: sitio web, programa, datos, circuito, tesis, nube, base de datos, tabla, empresa, equipo, dinero y fecha.](images/situations.es.svg)
+![Veinticuatro iconos propios con su nombre: sitio web, programa, datos, circuito, tesis, nube, base de datos, tabla, empresa, equipo, dinero, fecha, búsqueda, descarga, salud, comida, deporte, video, audio, presentación, robot, compra, red e imagen.](images/situations.es.svg)
 
 ## Iconos oficiales
 
@@ -118,6 +118,16 @@ El programa le pone el marco y la fecha. Cuando la pantalla real cambie, repite 
 2. Ejecuta `python scripts/diagrams.py build`. Dibuja `NAME.es.svg` y `NAME.en.svg`.
 3. Mira las dos imágenes al tamaño de un teléfono.
 4. Ejecuta `python scripts/diagrams.py check`.
+
+## Imágenes de otro repositorio
+
+Otro repositorio guarda solo `docs/images/diagrams.yml`, sus capturas y las imágenes. Los colores, los iconos y los iconos oficiales son los de esta página, así que todos los proyectos parecen de una misma familia. Desde esta carpeta:
+
+```bash
+python scripts/diagrams.py build --folder ../another-repository/docs/images
+```
+
+Una idea que no tiene icono se añade primero aquí, nunca en el otro repositorio.
 
 Nunca edites un SVG, el archivo de la imagen, a mano. La revisión compara cada uno con lo que dibuja el programa, y se ejecuta con las pruebas en cada cambio.
 

@@ -16,8 +16,8 @@ diagrams:
     group: topics
     title: {es: "Iconos de temas y situaciones", en: "Icons of topics and situations"}
     alt:
-      es: "Doce iconos propios con su nombre: sitio web, programa, datos, circuito, tesis, nube, base de datos, tabla, empresa, equipo, dinero y fecha."
-      en: "Twelve icons of our own with their name: web site, program, data, circuit, thesis, cloud, database, table, company, team, money and date."
+      es: "Veinticuatro iconos propios con su nombre: sitio web, programa, datos, circuito, tesis, nube, base de datos, tabla, empresa, equipo, dinero, fecha, búsqueda, descarga, salud, comida, deporte, video, audio, presentación, robot, compra, red e imagen."
+      en: "Twenty-four icons of our own with their name: web site, program, data, circuit, thesis, cloud, database, table, company, team, money, date, search, download, health, food, sport, video, audio, slides, robot, shopping, network and image."
 
   brands:
     format: catalog
