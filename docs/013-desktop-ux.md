@@ -1,3 +1,5 @@
+[Lee esta página en español](013-desktop-ux.es.md)
+
 # 013. Desktop UX
 
 A desktop app needs its own UX checks. A browser test proves nothing about a native window, and the web tools of `docs/012-learning-visuals-writing.md` read pages. `scripts/desktop_ux.py` measures what a program can check in a window. It also prepares and reads a usability test with people, the only proof that the app helps them. The router of `docs/011-request-router.md` adds both to the `windows-app` and `learning-app` recipes, and names the `desktop-improve` skill and the `desktop-tester` agent for a window, notice, tray or dialog.
