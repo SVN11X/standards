@@ -1,3 +1,5 @@
+[Lee esta página en español](006-model-analyzer.es.md)
+
 # 006. Cost modes and the model analyzer
 
 Free here means no extra charge for software, an API, a subscription or infrastructure. A local model still uses electricity and a machine you own. The router checks cost, it does not trust a label.

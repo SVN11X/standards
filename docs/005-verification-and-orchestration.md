@@ -1,3 +1,5 @@
+[Lee esta página en español](005-verification-and-orchestration.es.md)
+
 # 005. Verification and orchestration
 
 An agent's report of its own work is not evidence. Evidence is an exit code, a diff, a test result or a checksum that a separate program produced. Everything in this chapter follows from that rule.

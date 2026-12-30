@@ -1,3 +1,5 @@
+[Lee esta página en español](008-local-control-patch.es.md)
+
 # Local benchmark controls and pending decisions
 
 This patch extends Standards AI Control without replacing the analyzer, executor,

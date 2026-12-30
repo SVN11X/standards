@@ -1,3 +1,5 @@
+[Lee esta página en español](012-learning-visuals-writing.es.md)
+
 # 012. Learning, visual assets and writing
 
 Three checks for what a page is for. Does it teach? Do its images and clips reach every reader, with their credit? Does its text help the reader do the task? Each check has a program for what can be measured. It also has a method for what only people can show. The router of `docs/011-request-router.md` sends a request to them.

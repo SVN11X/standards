@@ -1,3 +1,5 @@
+[Lee esta página en español](014-token-use.es.md)
+
 # 014. Token use
 
 Spending fewer tokens is worth something only if the result stays as good. This file says how the standard measures what each task costs, where it saves tokens and how a change is proven not to lower quality. The owner asked for it on 2026-11-22.

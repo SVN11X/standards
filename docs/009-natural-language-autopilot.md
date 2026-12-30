@@ -1,3 +1,5 @@
+[Lee esta página en español](009-natural-language-autopilot.es.md)
+
 # 009. Natural language autopilot and guarded GitHub publication
 
 This is an additive extension to `workplan.py` and `execute.py`. It does not change the existing permission policy, existing task/benchmark evidence, default cost mode or repository protections.

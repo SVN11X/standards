@@ -1,3 +1,5 @@
+[Lee esta página en español](011-request-router.es.md)
+
 # 011. Request router
 
 A request in plain words gets a decision before any work starts: which repository and folder it is about, what kind of request it is, which recipe fits and which tool on this machine provides each capability. A program decides. No model is asked.

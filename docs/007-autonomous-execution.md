@@ -1,3 +1,5 @@
+[Lee esta página en español](007-autonomous-execution.es.md)
+
 # 007. Autonomous execution
 
 Claude is the planner, not an automatic executor. It writes a work plan, the owner starts it by hand, and free or local executors do the work under the same gate as every other delegation. This chapter describes what the code does today. The history of the change is in `docs/improvement-plan.md` and `CHANGELOG.md`.
