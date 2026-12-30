@@ -548,7 +548,6 @@ def build_config(repo: Path, config: dict, profile: dict, settings: dict) -> dic
         part_options[part] = {key: as_text(current.get(key, spec.get("default")))
                               for key, spec in (part_profile.get("options") or {}).items()}
 
-    major = base_config()["version"].split(".")[0]
     owner = settings.get("owner") or config.get("owner") or DEFAULT_OWNER
     name = settings.get("name") or config.get("name") or repo.name
     current = dict(config.get("github") or {})
@@ -568,7 +567,7 @@ def build_config(repo: Path, config: dict, profile: dict, settings: dict) -> dic
         content_language = ask("Language of user-facing content (for example en, es)", None, "en")
     setup_done = settings.get("interactive") or settings.get("setup_done")
     out = {
-        "standard": settings.get("standard") or config.get("standard") or f"{DEFAULT_REPO}@v{major}",
+        "standard": settings.get("standard") or config.get("standard") or f"{DEFAULT_REPO}@v{base_config()['version']}",
         "owner": owner,
         "name": name,
         "profile": profile["name"],
@@ -2449,7 +2448,7 @@ def main(argv: list[str] | None = None) -> int:
     init.add_argument("--name")
     init.add_argument("--owner")
     init.add_argument("--license", help="MIT, Apache-2.0, GPL-3.0, CERN-OHL-P-2.0, CC-BY-4.0 or none")
-    init.add_argument("--standard", help="for example SVN11X/standards@v1")
+    init.add_argument("--standard", help="for example SVN11X/standards@v1.32.1. The version of this copy by default")
     init.add_argument("--content-language", help="language code of user-facing content, for example es")
     init.add_argument("--description", help="one sentence in Spanish for the GitHub About panel")
     init.add_argument("--option", action="append", metavar="KEY=VALUE")
