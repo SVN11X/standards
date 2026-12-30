@@ -102,6 +102,15 @@ class Diagrams(unittest.TestCase):
                 with self.subTest(page=page, icon=name):
                     self.assertTrue(any(icon["name"] in row for row in rows))
 
+    def test_a_capture_has_its_file_and_its_date(self):
+        capture = {"format": "capture", "file": "terminal", "date": "2026-12-30"}
+        image = diagrams.draw(STYLE, spec(**capture), "es")
+        ET.fromstring(image)
+        self.assertIn("Captura propia, 2026-12-30", image)
+        for change in ({"date": None}, {"file": "unknown"}):
+            with self.subTest(change=change), self.assertRaises(diagrams.DiagramError):
+                diagrams.draw(STYLE, spec(**{**capture, **change}), "es")
+
     def test_every_color_can_be_read(self):
         for name, role in STYLE["roles"].items():
             with self.subTest(role=name):

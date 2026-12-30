@@ -57,16 +57,11 @@ python scripts/standard.py init ../my-site --profile web --name my-site
 python scripts/standard.py check ../my-site
 ```
 
-The fourth line creates the project `my-site`. The last one checks it and ends with a result like this:
+The fourth line creates the project `my-site`. The last one checks it and ends with `0 errors, 7 warnings`, as in this terminal:
 
-```text
-WARNING README.md: 7 TODO(owner) items for the owner to write.
-WARNING docs/goals.md: 7 TODO(owner) items for the owner to write.
-...
-0 errors, 7 warnings
-```
+![A terminal runs the check of my-site and ends with 0 errors and 7 warnings.](docs/images/capture-check.en.svg)
 
-`errors` are problems to fix. `warnings` are notices: here they point to the texts only you can write, marked with `TODO(owner)`.
+`errors` are problems to fix. `warnings` are notices: here most of them point to the texts that only you can write, marked with `TODO(owner)`. The other two ask you to finish the setup.
 
 ## One step further: what happens inside
 
@@ -78,7 +73,9 @@ Each project keeps three files that connect it to the rules:
 
 ![The rules become instructions, a person or an AI makes a change, and the check accepts it or sends it back to be fixed.](docs/images/check-flow.en.svg)
 
-In words: the rules become instructions, someone makes a change, and the check decides whether it is ready or goes back to be fixed.
+In words: the rules become instructions, someone makes a change, and the check decides whether it is ready or goes back to be fixed. This is how a change that passed its four checks looks on GitHub:
+
+![A change proposal accepted on GitHub, with its four checks in green.](docs/images/capture-pull-request.en.svg)
 
 ## Go deeper
 

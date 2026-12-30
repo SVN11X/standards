@@ -57,16 +57,11 @@ python scripts/standard.py init ../my-site --profile web --name my-site
 python scripts/standard.py check ../my-site
 ```
 
-La cuarta línea crea el proyecto `my-site`. La última lo revisa y termina con un resultado como este:
+La cuarta línea crea el proyecto `my-site`. La última lo revisa y termina con `0 errors, 7 warnings`, como en esta terminal:
 
-```text
-WARNING README.md: 7 TODO(owner) items for the owner to write.
-WARNING docs/goals.md: 7 TODO(owner) items for the owner to write.
-...
-0 errors, 7 warnings
-```
+![Una terminal ejecuta la revisión de my-site y termina con 0 errores y 7 avisos.](docs/images/capture-check.es.svg)
 
-`errors` son problemas que hay que corregir. `warnings` son avisos: aquí señalan los textos que solo tú puedes escribir, marcados con `TODO(owner)`.
+`errors` son problemas que hay que corregir. `warnings` son avisos: aquí casi todos señalan textos que solo tú puedes escribir, marcados con `TODO(owner)`. Los otros dos piden terminar la configuración.
 
 ## Un paso más: qué pasa por dentro
 
@@ -78,7 +73,9 @@ Cada proyecto guarda tres archivos que lo conectan con las reglas:
 
 ![Las reglas se convierten en instrucciones, una persona o una IA hace un cambio y la revisión lo acepta o lo devuelve para corregirlo.](docs/images/check-flow.es.svg)
 
-En palabras: las reglas se convierten en instrucciones, alguien hace un cambio y la revisión decide si está listo o si vuelve a corregirse.
+En palabras: las reglas se convierten en instrucciones, alguien hace un cambio y la revisión decide si está listo o si vuelve a corregirse. Así se ve en GitHub un cambio que pasó sus cuatro revisiones:
+
+![Una propuesta de cambio aceptada en GitHub, con sus cuatro revisiones en verde.](docs/images/capture-pull-request.es.svg)
 
 ## Para profundizar
 
