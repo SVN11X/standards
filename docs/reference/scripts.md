@@ -11,6 +11,7 @@ The full detail of the `scripts/` folder. For an introduction, read [scripts/REA
 - `colibri.py` and `ecosystem.py`: manage the local Colibri server and install, diagnose, repair, update and verify the whole local AI setup. Run them through `standards.ps1`. A delegation starts a stopped Colibri by itself, and it stops again after idle time.
 - `learning_check.py`: audits a question bank: keys, explanations, key position, option length, topics and sources, each rule with its study.
 - `text_check.py`: readability and plain language measures of a text (`check`), and the comprehension test with readers (`protocol`, `evidence`).
+- `slow_links.py`: checks the links to a site that often does not answer. It warns when the site is down and fails when a page does not exist.
 - `icons.py`: finds the icon of a product in the icon repositories cloned next to this one (`find`) and copies an official one of SAP or Google Cloud with its origin (`add`).
 - `diagrams.py`: draws the images of `docs/images/` in one style (`build`) and finds the ones that leave it (`check`).
 - `media.py`: finds open-licensed images with their author (`search`), saves one with its alt text and credit (`attach`), and audits the media of a repository (`audit`).

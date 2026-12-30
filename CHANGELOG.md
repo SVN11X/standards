@@ -4,6 +4,10 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+### Changed
+
+- The links to gameprogrammingpatterns.com are checked apart by `scripts/slow_links.py`. When the site does not answer the check warns, and when a page does not exist it still fails. The site stopped four checks on 2026-12-30.
+
 ## [1.32.1] - 2026-12-30
 
 ### Fixed
