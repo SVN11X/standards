@@ -53,7 +53,7 @@ Una ruta fijada usa ese ejecutor o queda bloqueada, y no tiene alternativa de re
 
 ## Qué se encuentra y qué añaden los archivos
 
-Nada se cuenta contra una lista fija. El analizador busca modelos en tres lugares:
+Nada se cuenta contra una lista fija. El analizador busca modelos en cuatro lugares:
 
 - El Ollama local. Lee `/api/tags` y `/api/show` y toma todos los modelos instalados, estén o no en el catálogo. Con lo que informa Ollama distingue un modelo de chat de un modelo de embeddings (que convierte texto en números para comparar), y si acepta imágenes y herramientas. Un modelo que funciona en los servidores de Ollama (una etiqueta de nube, o uno con un equipo remoto) aparece como remoto y nunca se trata como local. No se prueba un modelo cuyo tamaño, con espacio para su contexto (el texto que puede tener presente a la vez), no cabe en la memoria gráfica (VRAM) más una parte de la memoria RAM.
 - OpenCode, para los modelos gratuitos que ofrece como agente de programación. Un modelo que `opencode models` ya no incluye se informa como retirado.
@@ -201,7 +201,7 @@ El router ya usa el historial: entre los modelos que permitiste, toma el que apr
 
 ## Elegir un modelo por tipo de tarea
 
-Tres archivos se reparten el trabajo. `settings/recipes.yml` y `scripts/router.py` dicen qué necesita una petición. `settings/models.yml` describe los candidatos: uso de los datos, licencia, tipo y qué probar primero. `settings/orchestration.yml` y `scripts/orchestrate.py` eligen quién ejecuta la tarea.
+Cinco archivos se reparten el trabajo. `settings/recipes.yml` y `scripts/router.py` dicen qué necesita una petición. `settings/models.yml` describe los candidatos: uso de los datos, licencia, tipo y qué probar primero. `settings/orchestration.yml` y `scripts/orchestrate.py` eligen quién ejecuta la tarea.
 
 `executors.ollama.prefer_by_task` da a un tipo de tarea su propio orden de modelos locales. Un tipo de tarea sin lista hereda `executors.ollama.prefer`, así que una política sin esa clave decide las rutas como antes y el historial de bench se lee igual. Un modelo de la lista se usa solo cuando está instalado, es local, responde en chat y puede hacer lo que la tarea necesita. Además, no debe haber fallado la clase de bench de la tarea. Si no tiene un historial de aprobación, debe funcionar entero en la GPU. Un modelo de tipo `embedding`, `reranker` o `speech` en el catálogo nunca recibe una tarea de chat. Estar instalado o haber sido añadido al catálogo nunca convierte a un modelo en candidato: la entrada del catálogo lo deja disponible para una ejecución que pidas con `analyze.py --models`.
 

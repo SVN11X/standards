@@ -16,7 +16,7 @@ Cuando OpenCode u `orchestrate.py delegate api` necesiten Gemini, deben usar el 
 
 - `plugin.json`: el manifiesto (el archivo que describe el plugin), que cumple `https://antigravity.google/schemas/v1/plugin.json` (`name`, `displayName`, `version`, `description`, `suggestedPrompts`, `author`, `homepage`, `repository`, `license`, `keywords`).
 - `hooks.json`: colocado en la raíz del plugin como se exige a los plugins nativos, invoca `python hooks/antigravity_hook.py <event>` con rutas relativas.
-- `hooks/`: `antigravity_hook.py` más los módulos compartidos (`guard.py`, `secret_scan.py`, `session_probe.py`, `route_prompt.py`, `shift_notice.py`, `autopilot.py`, `style.py`, `context_log.py`, `reinject.py`, `model_gate.py`, `learn_capture.py`).
+- `hooks/`: `antigravity_hook.py` más los módulos compartidos (`guard.py`, `secret_scan.py`, `session_probe.py`, `route_prompt.py`, `shift_notice.py`, `autopilot.py`, `style.py`, `context_log.py`, `reinject.py`, `model_gate.py`, `learn_capture.py`, `install_gate.py`).
 - `skills/`: todos los skills (guías de pasos que el asistente carga para una tarea) incluidos más `/assigned-tasks`, también `repo-setup/standard/` con los scripts (programas), schemas (reglas de formato de los datos), perfiles y ajustes incluidos.
 - `agents/`: copias traducidas de `agents/*.md` que usan el frontmatter (los datos de cabecera del archivo) de Antigravity y los nombres exactos de sus herramientas (`view_file`, `find_by_name`, `list_dir`, `grep_search`, `run_command`, `replace_file_content`, `multi_replace_file_content`, `write_to_file`, `send_message`).
 - `README.md` y `LICENSE`.

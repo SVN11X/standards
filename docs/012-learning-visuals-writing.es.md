@@ -36,7 +36,7 @@ La primera ejecución informó tres hallazgos falsos, y cada uno es ahora una pr
 - `attach` guarda un resultado en el repositorio y escribe su crédito en `assets/CREDITS.json`. Rechaza una imagen sin texto alternativo (la descripción que se lee cuando no se ve la imagen), salvo que `--decorative` diga que no aporta nada. También rechaza una licencia que el dueño no permitió, una imagen con licencia y sin autor, y una ruta fuera del repositorio. Muestra el código `img` con ancho y alto.
 - `audit` lee archivos HTML, Markdown y de componentes. Enumera las imágenes sin texto alternativo, con un texto alternativo vago como "imagen", o sin ancho y alto. Enumera los archivos pesados y los SVG (imágenes escritas como texto) con scripts (código que se ejecuta). Enumera los videos sin subtítulos o sin imagen de portada, y los videos que suenan solos. También enumera el material que ningún crédito cubre. Un crédito cuenta si viene de `assets/CREDITS.json`, de una página de créditos que nombra el archivo o su carpeta, o de una anotación REUSE (un estándar para declarar la licencia de cada archivo).
 
-El router tiene cinco capacidades visuales:
+El router tiene siete capacidades visuales:
 
 | Capacidad | Proveedores |
 | --- | --- |

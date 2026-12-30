@@ -53,7 +53,7 @@ A pinned route uses that executor or is blocked, and it has no fallback. The ans
 
 ## What is found, and what the files add
 
-Nothing is counted against a fixed list. The analyzer finds models in three places:
+Nothing is counted against a fixed list. The analyzer finds models in four places:
 
 - The local Ollama. It reads `/api/tags` and `/api/show` and takes every installed model, in the catalog or not. From what Ollama reports it tells a chat model from an embedding model, and whether it takes images and tools. A model that runs on Ollama's servers (a cloud tag, or one with a remote host) is listed as remote and never treated as local. A model whose size, with room for its context, does not fit in the graphics memory plus a share of the RAM is not tested.
 - OpenCode, for the free models it serves as a coding agent. A model that `opencode models` no longer lists is reported as retired.
@@ -201,7 +201,7 @@ The router already uses the history: among the models you allowed, it takes the 
 
 ## Choosing a model per task type
 
-Three files split the work. `settings/recipes.yml` and `scripts/router.py` say what a request needs. `settings/models.yml` describes the candidates: data use, license, kind and what to try first. `settings/orchestration.yml` and `scripts/orchestrate.py` choose who runs the task.
+Five files split the work. `settings/recipes.yml` and `scripts/router.py` say what a request needs. `settings/models.yml` describes the candidates: data use, license, kind and what to try first. `settings/orchestration.yml` and `scripts/orchestrate.py` choose who runs the task.
 
 `executors.ollama.prefer_by_task` gives a task type its own order of local models. A task type without a list inherits `executors.ollama.prefer`, so a policy without the key routes as before and the bench history reads the same. A listed model is used only when it is installed, local, answers chat, can do what the task needs, has not failed the bench class of the task and, without a passing history, runs fully on the GPU. A model of kind `embedding`, `reranker` or `speech` in the catalog never gets a chat task. Being installed or being added to the catalog never makes a model a candidate: the catalog entry makes it available for a run you ask for with `analyze.py --models`.
 

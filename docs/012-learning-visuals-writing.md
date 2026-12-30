@@ -36,7 +36,7 @@ The first run reported three false findings, and each is now a test. Code option
 - `attach` saves one result in the repository and writes its credit to `assets/CREDITS.json`. It refuses an image with no alt text, unless `--decorative` says it adds nothing. It also refuses a license the owner did not allow, a licensed image with no author and a path outside the repository. It prints the `img` markup with width and height.
 - `audit` reads HTML, Markdown and component files. It lists images without alt text, with a vague alt such as "imagen", or without width and height. It lists heavy files and SVG with scripts. It lists video without captions or poster, and video that plays sound on its own. It also lists media that no credit covers. A credit counts from `assets/CREDITS.json`, from a credits page that names the file or its folder, or from a REUSE annotation.
 
-The router has five visual capabilities:
+The router has seven visual capabilities:
 
 | Capability | Providers |
 | --- | --- |
