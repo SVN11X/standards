@@ -88,7 +88,7 @@ The brands that iconatlas shows often come from libraries made by other people. 
 
 The program stops when the origin is missing, when the file is not the original or when the card does not show the full name.
 
-## The five formats
+## The six formats
 
 | Format | When to use it | Example |
 | --- | --- | --- |
@@ -97,8 +97,20 @@ The program stops when the origin is missing, when the file is not the original 
 | `folders` | Which folders each place has | [What each profile gets](images/profiles.en.svg) |
 | `before-after` | A problem and how it ends | [Where the tests are](images/situation.en.svg) |
 | `cycle` | Something that can go back to be fixed | [How a change is checked](images/check-flow.en.svg) |
+| `capture` | What a person will see on their screen | [What appears when it checks](images/capture-check.en.svg) |
 
 `palette` and `catalog` draw only the lists of colors and icons of this page.
+
+## Screenshots
+
+A screenshot shows something real, so it is never drawn or retouched. It is only cropped.
+
+1. Take it signed out when the page is public. Look for emails, paths of your computer, passwords and messages before saving it.
+2. Save it as a PNG in `docs/images/captures/`.
+3. In `diagrams.yml` use the format `capture`, with the name of the file in `file` and the day in `date`.
+4. Write in the page what it shows too. Someone who cannot see it must understand the same.
+
+The program adds the frame and the date. When the real screen changes, take it again.
 
 ## Make or change an image
 

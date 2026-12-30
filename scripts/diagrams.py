@@ -10,6 +10,7 @@ Usage: python scripts/diagrams.py build
 import argparse
 import base64
 import hashlib
+import struct
 import sys
 import unicodedata
 from html import escape
@@ -27,6 +28,7 @@ WIDTHS = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 
     260, 334, 584]
 CARD_TOP = 84
 ICON = 92
+CAPTURE = {"es": "Captura propia,", "en": "Our own screenshot,"}
 
 
 class DiagramError(ValueError):
@@ -243,6 +245,23 @@ def catalog(canvas: Canvas, spec: dict) -> float:
     return grid(canvas, CARD_TOP, 4, found, canvas.icon)
 
 
+def capture(canvas: Canvas, spec: dict) -> float:
+    """A real screenshot of our own, in the frame of the other images, with a line that says what it is and its date."""
+    if not spec.get("date"):
+        raise DiagramError("A capture needs its date")
+    c, png = canvas.c, canvas.style["captures"].get(spec["file"])
+    if not png or png[:8] != b"\x89PNG\r\n\x1a\n":
+        raise DiagramError(f"captures/{spec['file']}.png is missing or is not a PNG")
+    wide, high = struct.unpack(">II", png[16:24])
+    width = c["width"] - 2 * c["margin"]
+    height = round(width * high / wide)
+    canvas.parts.append(f'<image x="{c["margin"]}" y="{CARD_TOP}" width="{width}" height="{height}" '
+                        f'href="data:image/png;base64,{base64.b64encode(png).decode()}"/>')
+    canvas.parts.append(f'<rect x="{c["margin"]}" y="{CARD_TOP}" width="{width}" height="{height}" fill="none" stroke="{c["border"]}" stroke-width="2"/>')
+    canvas.text(c["width"] / 2, CARD_TOP + height + 38, f"{CAPTURE[canvas.lang]} {spec['date']}", "detail", color=canvas.t["soft"], room=width)
+    return CARD_TOP + height + 60
+
+
 def grid(canvas: Canvas, y: float, columns: int, found: list, put) -> float:
     """Boxes with an icon and its name."""
     c, step = canvas.c, 820 / columns
@@ -262,6 +281,7 @@ FORMATS = {
     "cycle": cycle,
     "palette": palette,
     "catalog": catalog,
+    "capture": capture,
 }
 
 
@@ -275,6 +295,7 @@ def draw(style: dict, spec: dict, lang: str) -> str:
 def load(folder: Path) -> tuple[dict, dict]:
     style, content, brands = (yaml.safe_load((folder / name).read_text(encoding="utf-8")) for name in ("style.yml", "diagrams.yml", "brands.yml"))
     style["brands"] = {name: {**brand, "svg": official(folder, name, brand, brands["sources"])} for name, brand in brands["icons"].items()}
+    style["captures"] = {path.stem: path.read_bytes() for path in sorted((folder / "captures").glob("*.png"))}
     return style, content
 
 
@@ -316,6 +337,8 @@ def problems(folder: Path) -> list[str]:
             for name, text in expected.items() if name in found and found[name] != text]
     out += [f"{name}: was not drawn by the program. Add it to diagrams.yml" for name in sorted(found) if name not in expected and name not in pending]
     out += [f"{name}: is in pending but is drawn already or does not exist" for name in sorted(pending) if name in expected or name not in found]
+    used = {spec.get("file") for spec in load(folder)[1]["diagrams"].values()}
+    out += [f"captures/{path.name}: no image uses it" for path in sorted((folder / "captures").glob("*.png")) if path.stem not in used]
     out += [f"brands/{path.name}: is not in brands.yml. Write where it comes from" for path in sorted((folder / "brands").glob("*.svg")) if path.stem not in known]
     return out
 
