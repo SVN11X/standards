@@ -4,6 +4,8 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.32.0] - 2026-12-30
+
 ### Added
 
 - `README.md` is in Spanish and `README.en.md` is its English version, by decision of the owner. Both templates start for a reader who knows nothing about the topic and add detail section by section.
