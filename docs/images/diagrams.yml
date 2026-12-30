@@ -1,7 +1,7 @@
 # The content of each image. `python scripts/diagrams.py build` draws NAME.es.svg and NAME.en.svg.
 # Formats: steps, compare, folders, before-after, cycle and capture. Roles (colors) and icons come from style.yml.
 # A card about a product has `brand`, a name of brands.yml, in place of `role` and `icon`, and shows its full name.
-# In before-after, a row that starts with * is the one to look at.
+# In before-after, a row that starts with * is the one to look at. `marker: dot` is for rows that are not folders.
 
 diagrams:
   style:

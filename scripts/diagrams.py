@@ -125,6 +125,13 @@ class Canvas:
             self.parts.append(f'<circle cx="{x + 30:g}" cy="{y + 32:g}" r="18" fill="{role["line"]}"/>')
             self.text(x + 30, y + 41, str(number), "detail", bold=True, color=self.c["surface"])
 
+    def idea_row(self, x, y, w, text, fill=None, bold=False):
+        """A row that is not a folder: a dot and plain letters."""
+        if fill:
+            self.box(x, y, w, 40, fill)
+        self.parts.append(f'<circle cx="{x + 22:g}" cy="{y + 20:g}" r="6" fill="{self.t["soft"]}"/>')
+        self.text(x + 42, y + 28, text, "detail", bold=bold, anchor="start", room=w - 50)
+
     def folder_row(self, x, y, w, name, fill=None, look=False):
         if fill:
             self.box(x, y, w, 42, fill)
@@ -205,6 +212,9 @@ def before_after(canvas: Canvas, spec: dict) -> float:
     """The same two places with the problem and without it. A row that starts with * is the one to look at."""
     c, y = canvas.c, CARD_TOP
     side, inner = 190, 290
+    if spec.get("marker", "folder") not in ("folder", "dot"):
+        raise DiagramError("The marker of before-after is folder or dot")
+    dots = spec.get("marker") == "dot"
     for key, role, icon in (("before", "problem", "failed"), ("after", "ok", "approved")):
         part, colors = spec[key][canvas.lang], canvas.pick("roles", role)
         if len(part["places"]) != 2:
@@ -219,8 +229,8 @@ def before_after(canvas: Canvas, spec: dict) -> float:
             canvas.text(x + 18, y + 50, place["name"], "detail", bold=True, anchor="start", room=inner - 36)
             for k, row in enumerate(place["rows"]):
                 look = row.startswith("*")
-                canvas.folder_row(x + 10, y + 68 + 48 * k, inner - 20, row.lstrip("*"),
-                                  canvas.pick("roles", "highlight")["fill"] if look else None, look)
+                fill = canvas.pick("roles", "highlight")["fill"] if look else None
+                (canvas.idea_row if dots else canvas.folder_row)(x + 10, y + 68 + 48 * k, inner - 20, row.lstrip("*"), fill, look)
         y += height + c["margin"]
     return y
 

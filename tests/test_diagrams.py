@@ -124,6 +124,15 @@ class Diagrams(unittest.TestCase):
                 (folder / name).write_text(text, encoding="utf-8", newline="\n")
             self.assertEqual(diagrams.problems(folder), [])
 
+    def test_before_after_shows_folders_or_ideas(self):
+        side = {lang: {"label": "Antes", "places": [{"name": "Uno", "rows": ["a", "*b"]}] * 2} for lang in ("es", "en")}
+        change = spec(format="before-after", before=side, after=side)
+        folders, ideas = (diagrams.draw(STYLE, {**change, "marker": marker}, "es") for marker in ("folder", "dot"))
+        self.assertEqual(diagrams.draw(STYLE, change, "es"), folders)
+        self.assertGreater(ideas.count('r="6"'), folders.count('r="6"'))
+        with self.assertRaises(diagrams.DiagramError):
+            diagrams.draw(STYLE, {**change, "marker": "star"}, "es")
+
     def test_every_color_can_be_read(self):
         for name, role in STYLE["roles"].items():
             with self.subTest(role=name):
