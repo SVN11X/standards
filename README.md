@@ -61,7 +61,7 @@ La cuarta línea crea el proyecto `my-site`. La última lo revisa y termina con 
 
 ![Una terminal ejecuta la revisión de my-site y termina con 0 errores y 7 avisos.](docs/images/capture-check.es.svg)
 
-`errors` son problemas que hay que corregir. `warnings` son avisos: aquí señalan los textos que solo tú puedes escribir, marcados con `TODO(owner)`.
+`errors` son problemas que hay que corregir. `warnings` son avisos: aquí casi todos señalan textos que solo tú puedes escribir, marcados con `TODO(owner)`. Los otros dos piden terminar la configuración.
 
 ## Un paso más: qué pasa por dentro
 

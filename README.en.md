@@ -61,7 +61,7 @@ The fourth line creates the project `my-site`. The last one checks it and ends w
 
 ![A terminal runs the check of my-site and ends with 0 errors and 7 warnings.](docs/images/capture-check.en.svg)
 
-`errors` are problems to fix. `warnings` are notices: here they point to the texts only you can write, marked with `TODO(owner)`.
+`errors` are problems to fix. `warnings` are notices: here most of them point to the texts that only you can write, marked with `TODO(owner)`. The other two ask you to finish the setup.
 
 ## One step further: what happens inside
 
