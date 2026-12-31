@@ -208,6 +208,17 @@ diagrams:
       - {role: rule, icon: rules, es: ["La IA lee", "la guía de esa tarea"], en: ["The AI reads", "the guide for that task"]}
       - {role: work, icon: ai, es: ["Sigue los pasos", "y comprueba"], en: ["It follows it", "and checks"]}
 
+  skills-publish:
+    format: steps
+    title: {es: "¿Cómo llega una skill a tu IA?", en: "How does a skill reach your AI?"}
+    alt:
+      es: "Una skill se escribe en standards, se publica en este repositorio y tu IA la recibe al actualizar."
+      en: "A skill is written in standards, published in this repository, and your AI receives it when it updates."
+    cards:
+      - {role: rule, icon: rules, es: ["Se escribe", "en standards"], en: ["Written", "in standards"]}
+      - {role: work, icon: publish, es: ["Se publica", "en skills"], en: ["Published", "in skills"]}
+      - {role: ok, icon: ai, es: ["Tu IA la recibe", "al actualizar"], en: ["Your AI gets it", "when it updates"]}
+
   radar:
     format: compare
     title: {es: "¿Se puede usar esta herramienta?", en: "Can this tool be used?"}

@@ -1,0 +1,84 @@
+[Lee esta página en español](README.md)
+
+# skills
+
+Guides that teach artificial intelligence (AI) to do a specific task well, ready to install.
+
+![You ask for something in your words, the AI reads the guide for that task and follows its steps.](docs/images/skills.en.svg)
+
+## The idea in one minute
+
+You write "improve this web page". Without a guide, the AI may change the colors and call it done. With the guides of this repository, this happens:
+
+1. **💬 You ask.** You write what you need in your own words.
+2. **📖 The AI reads.** It finds the `web-improve` guide, which explains how to improve a page.
+3. **✅ It works and checks.** It measures if the page reads well on a phone, fixes it and measures again.
+
+## Words you will find
+
+| Word | What it means |
+| --- | --- |
+| Skill | A folder with instructions that the AI reads when the task needs them. |
+| AI agent | An assistant that reads your project and proposes or makes changes. |
+| Plugin | A package that adds functions to a program. This one brings all the skills. |
+| Repository | The folder of a project, with the history of its changes. |
+
+## What you can ask for
+
+| If you want to | Skill |
+| --- | --- |
+| 🏗️ Create or organize a project | `repo-setup` |
+| ✨ Improve a whole project | `repo-improve` |
+| 🔍 Review a change in the code | `code-review` |
+| 🌐 Improve a web page | `web-improve` |
+| 🖥️ Improve a desktop window | `desktop-improve` |
+| 🎬 Create video, animation or 3D | `motion-create` |
+| 📄 Review a thesis or a document | `docs-review` |
+| ☁️ Study Google Cloud | `gcp-tutor` |
+| 🧭 Evaluate a new tool | `tool-radar` |
+| 📦 Review an extension before installing it | `audit-before-install` |
+| 💥 Look for failures on purpose | `adversarial-testing` |
+| 💾 Protect data during a change | `data-preservation` |
+| 📮 Deliver a change as a single file | `safe-patch` |
+| ⏱️ Compare AI models | `agent-benchmark` |
+
+## Quick start
+
+You need [Claude Code](https://code.claude.com/docs/en/overview), an AI agent used in a terminal, the window where you give orders as text. Open it and type these two lines, one at a time:
+
+```text
+/plugin marketplace add SVN11X/skills
+/plugin install standards@svn11x
+```
+
+Then ask for what you need in your own words. You do not have to remember the name of the skill.
+
+If you use another agent, such as Gemini CLI, Cursor or OpenCode, install [Node.js](https://nodejs.org/) and type this in a terminal:
+
+```bash
+npx skills add SVN11X/skills
+```
+
+## One step further: what happens inside
+
+![A skill is written in standards, published in this repository, and your AI receives it when it updates.](docs/images/skills-publish.en.svg)
+
+The skills are written and tested in [SVN11X/standards](https://github.com/SVN11X/standards). A program copies them here and your AI receives the changes when the plugin updates. This is version {{version}}.
+
+The plugin also brings helpers for parts of a task and programs that warn before a risky action.
+
+## Go deeper
+
+| If you want to | Read |
+| --- | --- |
+| Install them in claude.ai, Antigravity or another tool | [Reference](docs/reference.md#install) |
+| Know the helpers and the warnings | [Reference](docs/reference.md#subagents-for-claude-code) |
+| Understand the rules they follow | [SVN11X/standards](https://github.com/SVN11X/standards) |
+
+## Contributing
+
+Do not change the files of this repository, because each version replaces them. Report a problem or an idea in the [issues of standards](https://github.com/SVN11X/standards/issues), which are public notes.
+
+## License
+
+MIT: you may use, copy and change this project if you keep the notice in [LICENSE](LICENSE).

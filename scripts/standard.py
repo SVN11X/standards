@@ -1658,8 +1658,13 @@ def cmd_skills_repo(out_dir: Path) -> None:
         if (STANDARD_ROOT / folder).exists():
             shutil.copytree(STANDARD_ROOT / folder, repo / folder,
                             ignore=shutil.ignore_patterns("README.md", "README.en.md", "__pycache__", "antigravity_hook.py"))
-    readme = (STANDARD_ROOT / "skills" / "published-readme.md.tmpl").read_text(encoding="utf-8")
-    write_text(repo / "README.md", render(readme, {"version": version}))
+    (repo / "docs" / "images").mkdir(parents=True)
+    for template, page in (("published-readme.md.tmpl", "README.md"), ("published-readme.en.md.tmpl", "README.en.md"),
+                           ("published-reference.md.tmpl", "docs/reference.md")):
+        text = (STANDARD_ROOT / "skills" / template).read_text(encoding="utf-8")
+        write_text(repo / page, render(text, {"version": version}))
+    for image in ("skills.es.svg", "skills.en.svg", "skills-publish.es.svg", "skills-publish.en.svg"):
+        shutil.copy2(STANDARD_ROOT / "docs" / "images" / image, repo / "docs" / "images" / image)
     shutil.copy2(STANDARD_ROOT / "LICENSE", repo / "LICENSE")
     write_text(repo / ".gitattributes", "* text=auto eol=lf\n")
     owner = DEFAULT_REPO.split("/")[0]

@@ -19,7 +19,7 @@ La lista completa está en la [introducción](../../skills/README.md).
 | `audit-before-install` | Audita una skill, un complemento o un servidor MCP de terceros antes de instalarlo. Guarda el veredicto que consulta el control de instalaciones |
 | `gcp-tutor` | Enseña Google Cloud Platform (GCP) y el examen Professional Data Engineer (PDE), con bloques visuales, tablas para decidir, comprobación oficial por MCP y preguntas de repaso obligatorias |
 
-`published-readme.md.tmpl` es el README del repositorio público de skills.
+`published-readme.md.tmpl` y `published-readme.en.md.tmpl` son el README del repositorio público de skills en español y en inglés, y `published-reference.md.tmpl` es su referencia.
 
 ## Cómo se prueba una skill
 
