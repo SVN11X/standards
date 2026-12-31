@@ -1,0 +1,108 @@
+# Reference
+
+The full detail of this repository. For an introduction, read [README.en.md](../README.en.md).
+
+Skills for working with [SVN11X/standards](https://github.com/SVN11X/standards), version {{version}}. This repository is generated from the standards repository, so do not edit it by hand.
+
+| Skill | What it does | Profiles |
+|-------|--------------|----------|
+| `repo-improve` | Improve a repository as a whole: diagnose, agree on the top improvements, deliver them one pull request at a time. | all |
+| `repo-setup` | Create a repository or reorganize an existing one under the standard. | all |
+| `code-review` | Review code or a pull request against the standard, with a deep mode for security and maintainability. | all |
+| `web-improve` | Audit and improve a website: UX, interactive explanations, accessibility, performance, GitHub Pages, verified delivery. | web |
+| `motion-create` | Programmatic video (Remotion/HyperFrames), UI choreography, Three.js 3D, Blender on demand, explainers and 5-keyframe verification. | web |
+| `docs-review` | Review a thesis, paper, report or documentation for purpose, consistency, evidence, citations, figures and build. | docs |
+| `tool-radar` | Evaluate a new tool, library or skill and record it in the radar with a status. | all |
+| `audit-before-install` | Audit a third-party skill, plugin or MCP server before it is installed, with a verdict the install gate checks. | all |
+| `gcp-tutor` | Dedicated Google Cloud Platform (GCP) and Professional Data Engineer (PDE) professor with visual blocks, decision tables, official MCP verification and mandatory active recall. | all |
+| `desktop-improve` | Improve a Windows desktop app by doing the task in the real program, before and after the change. | software |
+| `adversarial-testing` | Try to break a change on purpose before it is delivered. | all |
+| `data-preservation` | Protect the data a repository already holds during a change. | all |
+| `safe-patch` | Deliver a change as one patch that is proven to apply and to pass the tests. | all |
+| `agent-benchmark` | Measure which executor does a kind of task best on this machine. | all |
+
+The skills read the rules from SVN11X/standards at the version each repository pins, so most changes to the standard reach them without reinstalling anything. This repository is also a plugin marketplace, so changes to the skills themselves arrive through automatic sync.
+
+## Subagents for Claude Code
+
+The plugin also installs subagents with a fixed model, so Claude Code picks the model by task:
+
+- On Haiku: `standard-runner` runs the check, move plans, tests and builds once the decision is made. `repo-scout` answers one question about a repository. `delegate-runner` hands a small part to a free or local model.
+- On Sonnet: `item-worker` applies one plan item with a clean context. `ci-fixer` fixes a failed check. `web-tester` and `desktop-tester` try a page or a window. `content-auditor` audits lessons, texts and images.
+- On Opus: `deep-reviewer` does read-only deep reviews, correctness and security, then maintainability.
+
+Set the main model to `opusplan` to plan on Opus and execute on Sonnet.
+
+It also installs hooks, small programs that act at a given moment. Among others, they:
+
+- Ask the owner before merges, deploys, force pushes, history rewrites, mass deletions, publishing and secrets.
+- Block a commit while the standard check fails.
+- Stop the agent when a written file contains a credential.
+- Restore the key rules of `AGENTS.md` after a compaction.
+- Play a sound when Claude Code needs the owner.
+- Keep repo-improve's autopilot working until every item is done or blocked.
+
+## Install
+
+### In claude.ai (once)
+
+1. Open Customize, then Plugins. Click +, then Add marketplace, and sync from the GitHub repository `SVN11X/skills`.
+2. From that marketplace, install the `standards` plugin.
+3. In the Personal tab of the plugins directory, open the menu next to the marketplace and turn on Sync automatically.
+
+Code execution must be on in Settings, Capabilities.
+
+### In Claude Code (once)
+
+```text
+/plugin marketplace add SVN11X/skills
+/plugin install standards@svn11x
+```
+
+Then open `/plugin`, go to Marketplaces, select `svn11x` and choose Enable auto-update.
+
+### In Antigravity (App and CLI)
+
+From a clone of [SVN11X/standards](https://github.com/SVN11X/standards), build, validate and install the native Antigravity plugin (syncs between Antigravity Desktop App and `agy` CLI):
+
+```powershell
+.\scripts\install-antigravity.ps1
+```
+
+Or run the steps directly:
+
+```bash
+python scripts/standard.py antigravity-plugin ./dist-antigravity
+agy plugin validate --strict ./dist-antigravity
+agy plugin install ./dist-antigravity
+```
+
+### In other agents (Gemini CLI, Cursor, OpenCode, Codex)
+
+With Node.js installed, this installs into Codex, Gemini CLI, GitHub Copilot, Cursor, OpenCode and compatible agents. Run it again to update.
+
+```bash
+npx skills add SVN11X/skills
+```
+
+By hand, copy each folder in `skills/` into the target tool's skills folder:
+
+- Gemini CLI: `~/.gemini/skills/` or `.gemini/skills/`
+- Cursor: `~/.cursor/skills/` or `.cursor/skills/`
+- OpenCode: `~/.opencode/skills/` or `.agents/skills/` (plus `settings/opencode/commands/` for `/route` and `/who-does-what`)
+- Codex / Copilot / portable agents: `~/.codex/skills/`, `~/.copilot/skills/`, or `.agents/skills/` inside one project.
+
+## Recommended skills from other authors
+
+These are maintained by their authors. Install them from their own source so they keep updating. The standard lists them in each repository's `AGENTS.md` when they fit the profile.
+
+| Skills | Profiles | Source |
+|--------|----------|--------|
+| antislop, antislop-ui, antislop-human, antislop-layoutmobile, antislop-copywriting, antislop-code | web, docs, software | Marketplace `miqdadbadjuber/anti-slop` (MIT) |
+| academic-paper-reviewer and related research skills | docs | `Imbad0202/academic-research-skills` (CC BY-NC 4.0) |
+| frontend-design, design | web | Anthropic's official plugin directory in Claude |
+| diagrams | docs, software, hardware | Claude's plugin directory |
+
+## Without the marketplace
+
+Each release also attaches `repo-setup.zip` and `code-review.zip`, which can be uploaded in Customize, Skills.
