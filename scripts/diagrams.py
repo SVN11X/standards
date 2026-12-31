@@ -4,8 +4,11 @@ The style (colors, sizes, icons) is docs/images/style.yml and the content of eac
 The official icons of products are docs/images/brands/, unchanged, and docs/images/brands.yml says where each one comes from.
 An image is never edited by hand: change one of those files and build again.
 
+Another repository keeps only its own diagrams.yml and the images. The style and the official icons come from here.
+
 Usage: python scripts/diagrams.py build
        python scripts/diagrams.py check
+       python scripts/diagrams.py build --folder ../another-repository/docs/images
 """
 import argparse
 import base64
@@ -122,6 +125,13 @@ class Canvas:
             self.parts.append(f'<circle cx="{x + 30:g}" cy="{y + 32:g}" r="18" fill="{role["line"]}"/>')
             self.text(x + 30, y + 41, str(number), "detail", bold=True, color=self.c["surface"])
 
+    def idea_row(self, x, y, w, text, fill=None, bold=False):
+        """A row that is not a folder: a dot and plain letters."""
+        if fill:
+            self.box(x, y, w, 40, fill)
+        self.parts.append(f'<circle cx="{x + 22:g}" cy="{y + 20:g}" r="6" fill="{self.t["soft"]}"/>')
+        self.text(x + 42, y + 28, text, "detail", bold=bold, anchor="start", room=w - 50)
+
     def folder_row(self, x, y, w, name, fill=None, look=False):
         if fill:
             self.box(x, y, w, 42, fill)
@@ -202,6 +212,9 @@ def before_after(canvas: Canvas, spec: dict) -> float:
     """The same two places with the problem and without it. A row that starts with * is the one to look at."""
     c, y = canvas.c, CARD_TOP
     side, inner = 190, 290
+    if spec.get("marker", "folder") not in ("folder", "dot"):
+        raise DiagramError("The marker of before-after is folder or dot")
+    dots = spec.get("marker") == "dot"
     for key, role, icon in (("before", "problem", "failed"), ("after", "ok", "approved")):
         part, colors = spec[key][canvas.lang], canvas.pick("roles", role)
         if len(part["places"]) != 2:
@@ -216,8 +229,8 @@ def before_after(canvas: Canvas, spec: dict) -> float:
             canvas.text(x + 18, y + 50, place["name"], "detail", bold=True, anchor="start", room=inner - 36)
             for k, row in enumerate(place["rows"]):
                 look = row.startswith("*")
-                canvas.folder_row(x + 10, y + 68 + 48 * k, inner - 20, row.lstrip("*"),
-                                  canvas.pick("roles", "highlight")["fill"] if look else None, look)
+                fill = canvas.pick("roles", "highlight")["fill"] if look else None
+                (canvas.idea_row if dots else canvas.folder_row)(x + 10, y + 68 + 48 * k, inner - 20, row.lstrip("*"), fill, look)
         y += height + c["margin"]
     return y
 
@@ -293,8 +306,11 @@ def draw(style: dict, spec: dict, lang: str) -> str:
 
 
 def load(folder: Path) -> tuple[dict, dict]:
-    style, content, brands = (yaml.safe_load((folder / name).read_text(encoding="utf-8")) for name in ("style.yml", "diagrams.yml", "brands.yml"))
-    style["brands"] = {name: {**brand, "svg": official(folder, name, brand, brands["sources"])} for name, brand in brands["icons"].items()}
+    if not (folder / "diagrams.yml").is_file():
+        raise DiagramError(f"{folder} has no diagrams.yml. Write there the content of its images")
+    home = folder if (folder / "style.yml").is_file() else IMAGES
+    style, content, brands = (yaml.safe_load(path.read_text(encoding="utf-8")) for path in (home / "style.yml", folder / "diagrams.yml", home / "brands.yml"))
+    style["brands"] = {name: {**brand, "svg": official(home, name, brand, brands["sources"])} for name, brand in brands["icons"].items()}
     style["captures"] = {path.stem: path.read_bytes() for path in sorted((folder / "captures").glob("*.png"))}
     return style, content
 

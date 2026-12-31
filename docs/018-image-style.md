@@ -33,7 +33,7 @@ Change a color in `style.yml`, build again, and every image changes together.
 | A topic or a situation | An icon of our own, from `style.yml` | A company, a database |
 | An action or a state | An icon of our own, from `style.yml` | Check, approve |
 
-![Twelve icons of our own with their name: web site, program, data, circuit, thesis, cloud, database, table, company, team, money and date.](images/situations.en.svg)
+![Twenty-four icons of our own with their name: web site, program, data, circuit, thesis, cloud, database, table, company, team, money, date, search, download, health, food, sport, video, audio, slides, robot, shopping, network and image.](images/situations.en.svg)
 
 ## Official icons
 
@@ -118,6 +118,16 @@ The program adds the frame and the date. When the real screen changes, take it a
 2. Run `python scripts/diagrams.py build`. It draws `NAME.es.svg` and `NAME.en.svg`.
 3. Look at both images at the size of a phone.
 4. Run `python scripts/diagrams.py check`.
+
+## Images of another repository
+
+Another repository keeps only `docs/images/diagrams.yml`, its captures and the images. The colors, the icons and the official icons are the ones of this page, so every project looks like one family. From this folder:
+
+```bash
+python scripts/diagrams.py build --folder ../another-repository/docs/images
+```
+
+An idea with no icon is added here first, never in the other repository.
 
 Never edit an SVG by hand. The check compares each one with what the program draws, and it runs with the tests on every change.
 

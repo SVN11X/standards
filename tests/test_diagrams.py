@@ -1,4 +1,5 @@
 """The images of docs/images/ share one style, drawn by scripts/diagrams.py."""
+import json
 import base64
 import shutil
 import sys
@@ -110,6 +111,27 @@ class Diagrams(unittest.TestCase):
         for change in ({"date": None}, {"file": "unknown"}):
             with self.subTest(change=change), self.assertRaises(diagrams.DiagramError):
                 diagrams.draw(STYLE, spec(**{**capture, **change}), "es")
+
+    def test_another_repository_keeps_only_its_content(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            with self.assertRaises(diagrams.DiagramError):
+                diagrams.problems(folder)
+            (folder / "diagrams.yml").write_text(json.dumps({"diagrams": {"idea": spec()}}), encoding="utf-8")
+            images = diagrams.render(folder)
+            self.assertEqual(images["idea.es.svg"], diagrams.draw(STYLE, spec(), "es"))
+            for name, text in images.items():
+                (folder / name).write_text(text, encoding="utf-8", newline="\n")
+            self.assertEqual(diagrams.problems(folder), [])
+
+    def test_before_after_shows_folders_or_ideas(self):
+        side = {lang: {"label": "Antes", "places": [{"name": "Uno", "rows": ["a", "*b"]}] * 2} for lang in ("es", "en")}
+        change = spec(format="before-after", before=side, after=side)
+        folders, ideas = (diagrams.draw(STYLE, {**change, "marker": marker}, "es") for marker in ("folder", "dot"))
+        self.assertEqual(diagrams.draw(STYLE, change, "es"), folders)
+        self.assertGreater(ideas.count('r="6"'), folders.count('r="6"'))
+        with self.assertRaises(diagrams.DiagramError):
+            diagrams.draw(STYLE, {**change, "marker": "star"}, "es")
 
     def test_every_color_can_be_read(self):
         for name, role in STYLE["roles"].items():

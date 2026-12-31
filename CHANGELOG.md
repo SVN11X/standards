@@ -8,6 +8,7 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 - The technical guides `docs/005` to `009` and `011` to `015` have a Spanish version next to them, so every numbered guide has both languages.
 - The README shows two real screenshots, the check in a terminal and a pull request with its checks. `diagrams.py` frames them with the format `capture` and their date.
+- `diagrams.py --folder` draws the images of another repository, which keeps only its `diagrams.yml`. Twelve new icons of situations: search, download, health, food, sport, video, audio, slides, robot, shopping, network and image.
 
 ### Changed
 
