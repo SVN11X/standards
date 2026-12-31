@@ -4,6 +4,8 @@ All notable changes to this standard are documented here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.33.0] - 2026-12-31
+
 ### Added
 
 - The technical guides `docs/005` to `009` and `011` to `015` have a Spanish version next to them, so every numbered guide has both languages.
